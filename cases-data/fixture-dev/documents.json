@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "era": "contemporary",
+  "dossier_title": "Caso Técnico de Validação (Fixture)",
+  "dossier_subtitle": "Documento sintético gerado pela fábrica HTML/CSS → PDF A4",
+  "dossier_intro": "Este dossiê de validação técnica comprova a renderização vetorial de textos, tabelas, tipografia nítida e selos SVG para impressão doméstica em formato A4.",
+  "dossier_seal_label": "VALIDAÇÃO TÉCNICA",
+  "documents": [
+    {
+      "evidence_id": "ev_doc_01",
+      "output_relative_path": "pasta-01/doc-01.pdf",
+      "archetype": "official-report",
+      "doc_code": "DOC-01",
+      "header_institution": "Agência de Investigação • Departamento Técnico",
+      "title": "Boletim Técnico de Ocorrência (Fixture)",
+      "subtitle": "Registro inicial para validação de leitura em Terminal e impressão A4",
+      "date_label": "20/12/2026 — 23h40",
+      "location_label": "Setor de Homologação",
+      "protocol_number": "PROT-FIX-0001/26",
+      "stamp_text": "CONFIDENCIAL",
+      "metadata": [
+        { "label": "Responsável Técnico", "value": "Sistema de Homologação" },
+        { "label": "Classificação", "value": "Fase Inicial (Aberto)" },
+        { "label": "Código de Referência", "value": "PLK-4E21" },
+        { "label": "Status", "value": "Verificado" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Resumo da Ocorrência Sintética",
+          "paragraphs": [
+            "Este documento comprova que os artefatos escritos do caso são renderizados diretamente de HTML/CSS vetorial para PDF A4, garantindo nitidez absoluta na leitura em tela, Modo Sala/TV e impressão doméstica.",
+            "Para fins de validação do desbloqueio no servidor, o código técnico registrado na placa do veículo de teste é PLK-4E21."
+          ]
+        },
+        {
+          "heading": "2. Notas de Auditoria",
+          "paragraphs": [
+            "Evidências pertencentes a pastas trancadas (is_initial = false) nunca são compiladas no Dossiê Inicial Imprimível."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Inspetor de Homologação",
+        "role": "Arquivo Técnico da Agência",
+        "note": "Documento gerado automaticamente via scripts/render-pdfs.ts"
+      },
+      "footnotes": [
+        "Fixture técnica sem conteúdo narrativo final."
+      ]
+    }
+  ]
+}

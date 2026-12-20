@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --surface-bg: #090a0f;
+  --surface-panel: #11131c;
+  --surface-elevated: #191d2b;
+  --border-subtle: #2a3045;
+  --border-strong: #404968;
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --accent-danger: #ef4444;
+  --accent-success: #22c55e;
+  --font-display: inherit;
+}
+
+/* Skin visual sutil por Era Histórica mantendo alto contraste dark-first para TV */
+[data-era="medieval"] {
+  --surface-bg: #100d0b;
+  --surface-panel: #181310;
+  --surface-elevated: #221b16;
+  --border-subtle: #3d3026;
+  --border-strong: #5c4838;
+  --accent-amber: #d99b38;
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+[data-era="antiquity"] {
+  --surface-bg: #0e0d0a;
+  --surface-panel: #161410;
+  --surface-elevated: #201d16;
+  --border-subtle: #3b3529;
+  --border-strong: #5a503d;
+  --accent-amber: #d49b54;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+[data-era="medieval"] h1,
+[data-era="medieval"] h2,
+[data-era="antiquity"] h1,
+[data-era="antiquity"] h2 {
+  font-family: var(--font-display);
+}
+
+html {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+}
+
+/* Modo Sala / TV: escala tipográfica ampliada para leitura confortável a 2,5m–3m */
+html[data-tv-mode="true"] {
+  font-size: clamp(1.125rem, 1.35vw, 1.45rem);
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  line-height: 1.55;
+}
+
+/* Foco altamente visível para navegação via teclado/controle no Modo Sala/TV */
+:where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent-amber);
+  outline-offset: 3px;
+}
+
+/* Controles de formulário acessíveis e sem zoom indevido em iOS */
+input,
+select,
+textarea {
+  font-size: max(1rem, 1em);
+  accent-color: var(--accent-amber);
+}
+
+/* Regras obrigatórias de <dialog> nativo (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(92vw, 38rem);
+  max-height: 88dvh;
+  background-color: var(--surface-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  padding: 0;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(4, 6, 12, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Utilitário canônico acessível para skip links e textos apenas de leitor de tela */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

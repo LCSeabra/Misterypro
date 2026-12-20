@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "slug": "fixture-dev",
+  "era": "contemporary",
+  "printable_dossier_storage_path": "fixture-dev/dossie-inicial-imprimivel.pdf",
+  "scoring": {
+    "base_points": 1000,
+    "wrong_verdict_penalty": 150,
+    "min_solved_points": 100,
+    "max_verdict_attempts": 3
+  },
+  "suspects": [
+    {
+      "id": "susp_alpha",
+      "name": "Suspeito Alfa (Fixture)",
+      "role": "Perfil Técnico A",
+      "avatar_storage_path": "fixture-dev/fotos/alfa.webp",
+      "short_bio": "Registro sintético do Suspeito Alfa para validação de interface e veredito."
+    },
+    {
+      "id": "susp_beta",
+      "name": "Suspeito Beta (Fixture)",
+      "role": "Perfil Técnico B",
+      "avatar_storage_path": "fixture-dev/fotos/beta.webp",
+      "short_bio": "Registro sintético do Suspeito Beta para validação de interface e veredito."
+    }
+  ],
+  "motives": [
+    {
+      "id": "mot_01",
+      "label": "Motivo Sintético A (Válido na Fixture)"
+    },
+    {
+      "id": "mot_02",
+      "label": "Motivo Sintético B (Falso na Fixture)"
+    }
+  ],
+  "folders": [
+    {
+      "id": "folder_01_inicial",
+      "code": "PASTA 01",
+      "title": "Dossiê Inicial (Aberto)",
+      "is_initial": true,
+      "hidden_until_unlocked": false,
+      "lock_prompt": null,
+      "unlock_answers": [],
+      "unlock_success_message": null,
+      "evidences": [
+        {
+          "id": "ev_doc_01",
+          "code": "DOC-01",
+          "title": "Documento Técnico Inicial",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fixture-dev/pasta-01/doc-01.pdf",
+          "summary": "Documento PDF de teste da Pasta 01. A chave técnica da Pasta 02 é PLK-4E21.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_foto_01",
+          "code": "IMG-01",
+          "title": "Registro Fotográfico Sintético",
+          "type": "photo",
+          "mime_type": "image/webp",
+          "storage_path": "fixture-dev/pasta-01/foto-01.webp",
+          "summary": "Imagem de teste para validação do visualizador com zoom.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        }
+      ]
+    },
+    {
+      "id": "folder_02_trancada",
+      "code": "PASTA 02",
+      "title": "Arquivo Restrito (Trancado)",
+      "is_initial": false,
+      "hidden_until_unlocked": false,
+      "lock_prompt": "Informe o código técnico presente no DOC-01 (formato placa 7 caracteres):",
+      "unlock_answers": ["PLK4E21", "PLK-4E21"],
+      "unlock_success_message": "Código validado no servidor. Pasta 02 liberada.",
+      "evidences": [
+        {
+          "id": "ev_audio_02",
+          "code": "AUD-01",
+          "title": "Áudio de Teste da Pasta 02",
+          "type": "audio",
+          "mime_type": "audio/mpeg",
+          "storage_path": "fixture-dev/pasta-02/audio-01.mp3",
+          "duration_seconds": 12,
+          "summary": "Registro de áudio sintético que contradiz o álibi do Suspeito Alfa.",
+          "transcript": "[00:00] Sistema de Teste: Esta transcrição valida a leitura ampliada no Modo Sala/TV.",
+          "is_alibi_breaker_candidate": true
+        }
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint_f01_01",
+      "folder_id": "folder_01_inicial",
+      "order": 1,
+      "title": "Dica Técnica Nível 1",
+      "penalty_points": 50,
+      "text": "Verifique o código de 7 caracteres citado no resumo do DOC-01."
+    },
+    {
+      "id": "hint_f01_02",
+      "folder_id": "folder_01_inicial",
+      "order": 2,
+      "title": "Dica Técnica Nível 2",
+      "penalty_points": 100,
+      "text": "O código técnico de desbloqueio é PLK-4E21 (hífens e maiúsculas são normalizados)."
+    }
+  ],
+  "solution": {
+    "culprit_suspect_id": "susp_alpha",
+    "motive_id": "mot_01",
+    "key_evidence_id": "ev_audio_02",
+    "debriefing_title": "Encerramento Técnico da Fixture",
+    "debriefing_markdown": "Fluxo completo validado: desbloqueio da Pasta 02, escuta do AUD-01 e acusação correta no servidor.",
+    "timeline": [
+      { "time": "22:00", "event": "Evento sintético 1 da linha do tempo." },
+      { "time": "23:00", "event": "Evento sintético 2 confirmado pelo AUD-01." }
+    ]
+  },
+  "gm_layer": null
+}

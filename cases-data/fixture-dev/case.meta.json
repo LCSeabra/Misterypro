@@ -1,0 +1,14 @@
+{
+  "slug": "fixture-dev",
+  "code": "FIXTURE #000",
+  "title": "Caso Técnico de Validação (Fixture)",
+  "subtitle": "Ambiente sintético para validação da arquitetura, RLS, Signed URLs e Terminal.",
+  "synopsis": "Dossiê técnico sintético sem conteúdo narrativo final. Usado exclusivamente para validar desbloqueio de pastas, player de áudio, dicas graduais e veredito server-only.",
+  "difficulty": "facil",
+  "estimated_minutes": 15,
+  "cover_image_url": null,
+  "status": "published",
+  "season_number": 1,
+  "order_index": 1,
+  "has_gm_mode": false
+}

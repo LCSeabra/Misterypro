@@ -1,0 +1,30 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Testing & coverage
+/coverage
+
+# Env files (never commit secrets)
+.env
+.env*.local
+
+# Local case media staging (heavy/secret binaries live in private Supabase Storage)
+cases-data/*/assets/**/*.mp3
+cases-data/*/assets/**/*.wav
+cases-data/*/assets/**/*.pdf
+cases-data/*/assets/**/*.webp
+cases-data/*/assets/**/*.png
+cases-data/*/assets/**/*.jpg
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts

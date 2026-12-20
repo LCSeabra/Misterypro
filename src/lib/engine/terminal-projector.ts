@@ -1,0 +1,275 @@
+import type { CaseBlueprint } from '@/lib/contracts/case-blueprint.schema';
+import {
+  TerminalStateDTOSchema,
+  type BadgeCode,
+  type CommunityStatsDTO,
+  type FolderDTO,
+  type HintDTO,
+  type SessionStatus,
+  type TerminalStateDTO,
+} from '@/lib/contracts/terminal-dto.schema';
+import { canRevealHint } from '@/lib/engine/hints';
+import { calculateProjectedMaxScore } from '@/lib/engine/scoring';
+import { resolveCasePresentation } from '@/lib/presentation/era-presets';
+
+export interface RawCommunityStatsRow {
+  total_finished: number;
+  total_solved: number;
+  first_try_solves: number;
+  no_hint_solves: number;
+  total_solve_duration_seconds: number;
+  first_attempt_suspect_counts: Record<string, number> | null;
+}
+
+export interface SessionProjectionRow {
+  id: string;
+  status: SessionStatus;
+  unlocked_folder_ids: readonly string[];
+  revealed_hint_ids: readonly string[];
+  verdict_attempts: number;
+  final_score: number | null;
+  earned_badges: readonly BadgeCode[];
+}
+
+export interface CaseHeaderMeta {
+  slug: string;
+  code: string;
+  title: string;
+}
+
+export interface ProjectTerminalStateInput {
+  caseMeta: CaseHeaderMeta;
+  blueprint: CaseBlueprint;
+  session: SessionProjectionRow;
+  signedUrlMap: Readonly<Record<string, string>>;
+  communityStats?: RawCommunityStatsRow | null;
+}
+
+function roundPercent(part: number, total: number): number {
+  if (total <= 0) {
+    return 0;
+  }
+  return Math.round((part / total) * 1000) / 10;
+}
+
+/**
+ * Retorna EXATAMENTE os storage_paths autorizados para assinatura nesta sessão:
+ * - Avatares de suspeitos do caso.
+ * - Evidências pertencentes estritamente às pastas em `unlockedFolderIds`.
+ *
+ * Jamais inclui arquivos de pastas trancadas, `gm_layer` ou `printable_dossier_storage_path`.
+ */
+export function collectRequiredStoragePaths(
+  blueprint: CaseBlueprint,
+  unlockedFolderIds: readonly string[],
+): string[] {
+  const unlockedSet = new Set(unlockedFolderIds);
+  const paths = new Set<string>();
+
+  for (const suspect of blueprint.suspects) {
+    paths.add(suspect.avatar_storage_path);
+  }
+
+  for (const folder of blueprint.folders) {
+    if (!unlockedSet.has(folder.id)) {
+      continue;
+    }
+    for (const evidence of folder.evidences) {
+      paths.add(evidence.storage_path);
+    }
+  }
+
+  return Array.from(paths);
+}
+
+/**
+ * Converte agregados brutos de `case_community_stats` em `CommunityStatsDTO` seguro
+ * (sem risco de divisão por zero).
+ */
+export function projectCommunityStats(
+  blueprint: CaseBlueprint,
+  rawStats: RawCommunityStatsRow | null | undefined,
+): CommunityStatsDTO {
+  const stats: RawCommunityStatsRow = rawStats ?? {
+    total_finished: 0,
+    total_solved: 0,
+    first_try_solves: 0,
+    no_hint_solves: 0,
+    total_solve_duration_seconds: 0,
+    first_attempt_suspect_counts: {},
+  };
+
+  const counts = stats.first_attempt_suspect_counts ?? {};
+  const totalAccusations = blueprint.suspects.reduce(
+    (acc, suspect) => acc + Math.max(0, Number(counts[suspect.id] ?? 0)),
+    0,
+  );
+
+  const avgSolveMinutes =
+    stats.total_solved > 0
+      ? Math.round((stats.total_solve_duration_seconds / stats.total_solved / 60) * 10) / 10
+      : 0;
+
+  return {
+    total_finished: stats.total_finished,
+    solve_rate_percent: roundPercent(stats.total_solved, stats.total_finished),
+    first_try_rate_percent: roundPercent(stats.first_try_solves, stats.total_finished),
+    no_hint_rate_percent: roundPercent(stats.no_hint_solves, stats.total_finished),
+    avg_solve_minutes: avgSolveMinutes,
+    first_attempt_suspect_breakdown: blueprint.suspects.map((suspect) => ({
+      suspect_id: suspect.id,
+      suspect_name: suspect.name,
+      percent: roundPercent(Math.max(0, Number(counts[suspect.id] ?? 0)), totalAccusations),
+    })),
+  };
+}
+
+function requireSignedUrl(signedUrlMap: Readonly<Record<string, string>>, storagePath: string): string {
+  const url = signedUrlMap[storagePath];
+  if (!url) {
+    throw new Error(`Signed URL ausente para o ativo autorizado: ${storagePath}`);
+  }
+  return url;
+}
+
+/**
+ * Barreira central anti-spoiler por lista branca:
+ * Converte `CaseBlueprint` (segredo de servidor) + estado da sessão em `TerminalStateDTO` seguro.
+ * Valida o resultado final contra `TerminalStateDTOSchema` (.strict() + invariantes anti-spoiler).
+ */
+export function projectTerminalState(input: ProjectTerminalStateInput): TerminalStateDTO {
+  const { caseMeta, blueprint, session, signedUrlMap, communityStats } = input;
+  const unlockedSet = new Set(session.unlocked_folder_ids);
+  const revealedHintSet = new Set(session.revealed_hint_ids);
+
+  const folders: FolderDTO[] = [];
+  const eligibleEvidences: Array<{ id: string; code: string; title: string }> = [];
+
+  for (const folder of blueprint.folders) {
+    const isUnlocked = unlockedSet.has(folder.id);
+
+    if (!isUnlocked && folder.hidden_until_unlocked) {
+      // Pasta oculta nunca vaza nem metadados antes de ser destravada
+      continue;
+    }
+
+    if (!isUnlocked) {
+      folders.push({
+        id: folder.id,
+        code: folder.code,
+        title: folder.title,
+        is_unlocked: false,
+        lock_prompt: folder.lock_prompt,
+        evidences: [],
+      });
+      continue;
+    }
+
+    const projectedEvidences = folder.evidences.map((ev) => {
+      if (ev.is_alibi_breaker_candidate) {
+        eligibleEvidences.push({ id: ev.id, code: ev.code, title: ev.title });
+      }
+      return {
+        id: ev.id,
+        code: ev.code,
+        title: ev.title,
+        type: ev.type,
+        mime_type: ev.mime_type,
+        signed_url: requireSignedUrl(signedUrlMap, ev.storage_path),
+        ...(ev.duration_seconds !== undefined ? { duration_seconds: ev.duration_seconds } : {}),
+        summary: ev.summary,
+        transcript: ev.transcript,
+      };
+    });
+
+    folders.push({
+      id: folder.id,
+      code: folder.code,
+      title: folder.title,
+      is_unlocked: true,
+      lock_prompt: null,
+      evidences: projectedEvidences,
+    });
+  }
+
+  const hints: HintDTO[] = blueprint.hints
+    .filter((hint) => unlockedSet.has(hint.folder_id))
+    .sort((a, b) => (a.folder_id === b.folder_id ? a.order - b.order : a.folder_id.localeCompare(b.folder_id)))
+    .map((hint) => {
+      const isRevealed = revealedHintSet.has(hint.id);
+      return {
+        id: hint.id,
+        folder_id: hint.folder_id,
+        order: hint.order,
+        title: hint.title,
+        penalty_points: hint.penalty_points,
+        is_revealed: isRevealed,
+        can_reveal:
+          session.status === 'active' &&
+          canRevealHint({
+            blueprint,
+            hint,
+            unlockedFolderIds: unlockedSet,
+            revealedHintIds: revealedHintSet,
+          }),
+        text: isRevealed ? hint.text : null,
+      };
+    });
+
+  const resolution =
+    session.status === 'active'
+      ? null
+      : {
+          final_score: session.final_score ?? 0,
+          earned_badges: [...session.earned_badges],
+          solution: {
+            culprit_suspect_id: blueprint.solution.culprit_suspect_id,
+            motive_id: blueprint.solution.motive_id,
+            key_evidence_id: blueprint.solution.key_evidence_id,
+            debriefing_title: blueprint.solution.debriefing_title,
+            debriefing_markdown: blueprint.solution.debriefing_markdown,
+            timeline: blueprint.solution.timeline.map((item) => ({
+              time: item.time,
+              event: item.event,
+            })),
+          },
+          community_stats: projectCommunityStats(blueprint, communityStats),
+        };
+
+  const dto: TerminalStateDTO = {
+    session_id: session.id,
+    case_slug: caseMeta.slug,
+    case_code: caseMeta.code,
+    case_title: caseMeta.title,
+    presentation: resolveCasePresentation(blueprint.era, blueprint.presentation_overrides),
+    status: session.status,
+    verdict_attempts: session.verdict_attempts,
+    max_verdict_attempts: blueprint.scoring.max_verdict_attempts,
+    projected_max_score: calculateProjectedMaxScore({
+      blueprint,
+      revealedHintIds: session.revealed_hint_ids,
+      wrongVerdictAttemptsSoFar: session.verdict_attempts,
+    }),
+    has_printable_dossier: blueprint.printable_dossier_storage_path.length > 0,
+    folders,
+    hints,
+    verdict_options: {
+      suspects: blueprint.suspects.map((suspect) => ({
+        id: suspect.id,
+        name: suspect.name,
+        role: suspect.role,
+        short_bio: suspect.short_bio,
+        avatar_signed_url: requireSignedUrl(signedUrlMap, suspect.avatar_storage_path),
+      })),
+      motives: blueprint.motives.map((motive) => ({
+        id: motive.id,
+        label: motive.label,
+      })),
+      eligible_evidences: eligibleEvidences,
+    },
+    resolution,
+  };
+
+  // Rede de segurança em runtime: garante conformidade estrita e ausência de campos extras
+  return TerminalStateDTOSchema.parse(dto);
+}
