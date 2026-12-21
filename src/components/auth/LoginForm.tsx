@@ -2,13 +2,16 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, KeyRound, Mail, ShieldCheck, Tv } from 'lucide-react';
+import { ArrowLeft, KeyRound, Mail, MailCheck, ShieldCheck, Tv } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 interface LoginFormProps {
   nextPath: string;
   initialAuthError?: string | null;
 }
+
+// Ativado quando o SMTP customizado (Resend) incluir {{ .Token }} nos templates do Supabase Auth
+const IS_OTP_CODE_ENABLED = process.env.NEXT_PUBLIC_AUTH_OTP_CODE_ENABLED === 'true';
 
 export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps) {
   const router = useRouter();
@@ -18,14 +21,14 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
   const otpHintId = useId();
   const otpInputRef = useRef<HTMLInputElement>(null);
 
-  const [step, setStep] = useState<'email' | 'otp'>('email');
+  const [step, setStep] = useState<'email' | 'sent'>('email');
   const [email, setEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(
     initialAuthError === 'link_invalido'
-      ? 'O link de acesso expirou ou já foi utilizado. Solicite um novo código abaixo.'
+      ? 'O link de acesso expirou ou já foi utilizado. Solicite um novo acesso abaixo.'
       : null,
   );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -39,12 +42,12 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
   }, [cooldownSeconds]);
 
   useEffect(() => {
-    if (step === 'otp') {
+    if (step === 'sent' && IS_OTP_CODE_ENABLED) {
       otpInputRef.current?.focus();
     }
   }, [step]);
 
-  async function requestOtp(targetEmail: string) {
+  async function requestMagicAccess(targetEmail: string) {
     const normalizedEmail = targetEmail.trim().toLowerCase();
     const supabase = createSupabaseBrowserClient();
     const callbackUrl = new URL('/auth/callback', window.location.origin);
@@ -78,18 +81,20 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
 
     setIsSubmitting(true);
     try {
-      await requestOtp(trimmed);
+      await requestMagicAccess(trimmed);
       setEmail(trimmed);
-      setStep('otp');
+      setStep('sent');
       setCooldownSeconds(60);
       setStatusMessage(
-        'Código de 6 dígitos e Magic Link enviados. Verifique sua caixa de entrada ou spam.',
+        IS_OTP_CODE_ENABLED
+          ? 'Código de 6 dígitos e link de acesso enviados. Verifique sua caixa de entrada ou spam.'
+          : 'Link de acesso enviado. Abra o e-mail neste mesmo navegador para entrar.',
       );
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : 'Não foi possível enviar o código agora. Tente novamente em instantes.';
+          : 'Não foi possível enviar o acesso agora. Tente novamente em instantes.';
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -136,11 +141,15 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      await requestOtp(email);
+      await requestMagicAccess(email);
       setCooldownSeconds(60);
-      setStatusMessage('Novo código de 6 dígitos enviado para o seu e-mail.');
+      setStatusMessage(
+        IS_OTP_CODE_ENABLED
+          ? 'Novo código de 6 dígitos e link enviados para o seu e-mail.'
+          : 'Novo link de acesso enviado para o seu e-mail.',
+      );
     } catch {
-      setErrorMessage('Não foi possível reenviar o código agora. Aguarde alguns instantes.');
+      setErrorMessage('Não foi possível reenviar agora. Aguarde alguns instantes.');
     } finally {
       setIsSubmitting(false);
     }
@@ -221,19 +230,30 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
             disabled={isSubmitting}
             className="min-h-12 w-full cursor-pointer rounded-lg bg-amber-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? 'Enviando acesso...' : 'Receber código de acesso'}
+            {isSubmitting
+              ? 'Enviando acesso...'
+              : IS_OTP_CODE_ENABLED
+                ? 'Receber código de acesso'
+                : 'Enviar link de acesso'}
           </button>
 
           <div className="flex items-start gap-2.5 rounded-lg border border-[#2a3045] bg-[#0b0d14] p-3.5 text-xs text-slate-400">
             <Tv className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-            <p>
-              <strong className="text-slate-200">Ideal para Modo Sala/TV:</strong> você recebe um{' '}
-              <span className="text-slate-200">código de 6 dígitos</span> para digitar aqui na TV ou
-              um <span className="text-slate-200">Magic Link</span> para entrar com um toque no celular.
-            </p>
+            {IS_OTP_CODE_ENABLED ? (
+              <p>
+                <strong className="text-slate-200">Ideal para Modo Sala/TV:</strong> você recebe um{' '}
+                <span className="text-slate-200">código de 6 dígitos</span> para digitar aqui na TV
+                ou um <span className="text-slate-200">link direto</span> para entrar com um toque.
+              </p>
+            ) : (
+              <p>
+                <strong className="text-slate-200">Acesso sem senha:</strong> enviaremos um link
+                seguro de uso único para o seu e-mail. Basta clicar para entrar diretamente.
+              </p>
+            )}
           </div>
         </form>
-      ) : (
+      ) : IS_OTP_CODE_ENABLED ? (
         <form onSubmit={handleVerifyOtp} className="space-y-5" noValidate>
           <div className="rounded-lg border border-[#2a3045] bg-[#0b0d14] px-4 py-3 text-sm text-slate-300">
             E-mail selecionado: <strong className="text-slate-100">{email}</strong>
@@ -244,7 +264,7 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
               Código OTP de 6 dígitos <span aria-hidden="true" className="text-amber-400">*</span>
             </label>
             <p id={otpHintId} className="text-xs text-slate-400">
-              Digite os 6 números enviados ao seu e-mail (ou clique no Magic Link no mesmo dispositivo).
+              Digite os 6 números enviados ao seu e-mail (ou clique no link direto no mesmo dispositivo).
             </p>
             <div className="relative mt-1">
               <KeyRound
@@ -312,6 +332,44 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
             </button>
           </div>
         </form>
+      ) : (
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-lg border border-amber-500/35 bg-amber-500/10 p-4">
+            <MailCheck className="mt-0.5 h-6 w-6 shrink-0 text-amber-400" aria-hidden="true" />
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold text-slate-100">Verifique sua caixa de entrada</p>
+              <p className="text-slate-300">
+                Enviamos um link de acesso direto para{' '}
+                <strong className="text-amber-200">{email}</strong>. Clique no link do e-mail para
+                entrar automaticamente na Agência.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-1 text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setStep('email');
+                setErrorMessage(null);
+                setStatusMessage(null);
+              }}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-slate-400 hover:text-slate-100"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Trocar e-mail
+            </button>
+
+            <button
+              type="button"
+              disabled={cooldownSeconds > 0 || isSubmitting}
+              onClick={handleResend}
+              className="min-h-11 cursor-pointer font-medium text-amber-400 hover:text-amber-300 disabled:cursor-not-allowed disabled:text-slate-500"
+            >
+              {cooldownSeconds > 0 ? `Reenviar em ${cooldownSeconds}s` : 'Reenviar link'}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
