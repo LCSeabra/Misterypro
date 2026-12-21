@@ -29,6 +29,7 @@ export interface SessionProjectionRow {
   verdict_attempts: number;
   final_score: number | null;
   earned_badges: readonly BadgeCode[];
+  investigator_notes?: string;
 }
 
 export interface CaseHeaderMeta {
@@ -251,6 +252,7 @@ export function projectTerminalState(input: ProjectTerminalStateInput): Terminal
       wrongVerdictAttemptsSoFar: session.verdict_attempts,
     }),
     has_printable_dossier: blueprint.printable_dossier_storage_path.length > 0,
+    investigator_notes: session.investigator_notes ?? '',
     folders,
     hints,
     verdict_options: {

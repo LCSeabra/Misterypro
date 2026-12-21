@@ -156,16 +156,18 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
   }
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-[#2a3045] bg-[#11131c] p-6 shadow-2xl sm:p-8">
+    <div className="w-full max-w-md rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-panel)]/95 p-6 shadow-2xl backdrop-blur sm:p-8">
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-500/35 bg-amber-500/12 text-amber-400">
           <ShieldCheck className="h-6 w-6" aria-hidden="true" />
         </div>
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
-            Acesso Restrito
+          <p className="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
+            Credencial do Arquivo
           </p>
-          <h2 className="text-xl font-bold text-slate-100">Identificação do Investigador</h2>
+          <h2 className="font-editorial text-xl font-bold text-slate-100">
+            Entrar na Agência
+          </h2>
         </div>
       </div>
 

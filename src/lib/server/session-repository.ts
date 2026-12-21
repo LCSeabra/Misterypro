@@ -6,6 +6,12 @@ import type {
   SessionStatus,
 } from '@/lib/contracts/terminal-dto.schema';
 import type { RawCommunityStatsRow } from '@/lib/engine/terminal-projector';
+import type {
+  BaseAvatarTraits,
+  DetectivePersona,
+  EraPersonasMap,
+} from '@/lib/presentation/detective-avatar';
+import type { CaseEra } from '@/lib/presentation/era-presets';
 
 export interface AuthenticatedUser {
   id: string;
@@ -20,12 +26,16 @@ export interface ProfileRecord {
   cases_solved_count: number;
   total_score: number;
   badges: BadgeCode[];
+  selected_era: CaseEra | null;
+  base_avatar: BaseAvatarTraits | null;
+  era_personas: EraPersonasMap;
 }
 
 export interface CaseCatalogRecord {
   id: string;
   slug: string;
   code: string;
+  era: CaseEra;
   title: string;
   subtitle: string;
   synopsis: string;
@@ -45,6 +55,7 @@ export interface InvestigationSessionRecord {
   status: SessionStatus;
   unlocked_folder_ids: string[];
   revealed_hint_ids: string[];
+  investigator_notes: string;
   wrong_unlock_attempts: number;
   verdict_attempts: number;
   final_score: number | null;
@@ -67,6 +78,16 @@ export type SessionEventType =
  */
 export interface SessionRepository {
   getOrCreateProfile(user: AuthenticatedUser): Promise<ProfileRecord>;
+  updateProfileSelectedEra(userId: string, selectedEra: CaseEra): Promise<ProfileRecord>;
+  upsertProfileEraPersona(
+    userId: string,
+    input: {
+      era: CaseEra;
+      persona: DetectivePersona;
+      base_avatar: BaseAvatarTraits;
+      era_personas: EraPersonasMap;
+    },
+  ): Promise<ProfileRecord>;
   listVisibleCases(): Promise<CaseCatalogRecord[]>;
   listActiveEntitledCaseIds(user: AuthenticatedUser): Promise<string[]>;
   listUserSessions(userId: string): Promise<InvestigationSessionRecord[]>;
@@ -97,6 +118,7 @@ export interface SessionRepository {
       status: SessionStatus;
       unlocked_folder_ids: string[];
       revealed_hint_ids: string[];
+      investigator_notes: string;
       wrong_unlock_attempts: number;
       verdict_attempts: number;
       final_score: number | null;

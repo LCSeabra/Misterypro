@@ -121,6 +121,7 @@ function createInMemoryRepository() {
     id: caseId,
     slug: 'fixture-dev',
     code: 'FIXTURE #000',
+    era: 'contemporary',
     title: 'Caso Técnico',
     subtitle: 'Subtítulo',
     synopsis: 'Sinopse',
@@ -166,9 +167,32 @@ function createInMemoryRepository() {
         cases_solved_count: 0,
         total_score: 0,
         badges: [],
+        selected_era: null,
+        base_avatar: null,
+        era_personas: {},
       };
       profiles.set(user.id, created);
       return created;
+    },
+    async updateProfileSelectedEra(userId, selectedEra) {
+      const current = profiles.get(userId);
+      if (!current) throw new Error('Profile missing');
+      const updated = { ...current, selected_era: selectedEra };
+      profiles.set(userId, updated);
+      return updated;
+    },
+    async upsertProfileEraPersona(userId, input) {
+      const current = profiles.get(userId);
+      if (!current) throw new Error('Profile missing');
+      const updated: ProfileRecord = {
+        ...current,
+        selected_era: input.era,
+        display_name: input.persona.codename,
+        base_avatar: input.base_avatar,
+        era_personas: input.era_personas,
+      };
+      profiles.set(userId, updated);
+      return updated;
     },
     async listVisibleCases() {
       return [caseRecord];
@@ -217,6 +241,7 @@ function createInMemoryRepository() {
         status: 'active',
         unlocked_folder_ids: [...input.unlocked_folder_ids],
         revealed_hint_ids: [],
+        investigator_notes: '',
         wrong_unlock_attempts: 0,
         verdict_attempts: 0,
         final_score: null,

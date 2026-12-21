@@ -69,12 +69,12 @@ export function AudioEvidencePlayer({ evidence, onDismiss }: AudioEvidencePlayer
   return (
     <footer
       aria-label="Player de áudio de evidência"
-      className="sticky bottom-0 z-30 border-t border-amber-500/40 bg-[#0d1018]/95 backdrop-blur"
+      className="sticky bottom-0 z-30 border-t border-[var(--accent-amber)]/45 bg-[var(--surface-header)]/95 backdrop-blur"
     >
       {showTranscript && evidence.transcript && (
         <div
           id={transcriptId}
-          className="mx-auto max-h-56 max-w-7xl overflow-y-auto border-b border-[#2a3045] bg-[#111420] px-6 py-4"
+          className="mx-auto max-h-56 max-w-7xl overflow-y-auto border-b border-[var(--border-subtle)] bg-[var(--surface-panel)] px-6 py-4"
         >
           <p className="text-xs font-semibold tracking-wider text-amber-400 uppercase">
             Transcrição — {evidence.code}: {evidence.title}

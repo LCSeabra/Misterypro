@@ -13,6 +13,7 @@ const CaseMetaSchema = z.object({
     .min(3)
     .regex(/^[a-z0-9-]+$/),
   code: z.string().min(1),
+  era: z.enum(['contemporary', 'medieval', 'antiquity']).default('contemporary'),
   title: z.string().min(1),
   subtitle: z.string().min(1),
   synopsis: z.string().min(1),
@@ -80,6 +81,12 @@ export function validateCaseDirectory(slug: string) {
   if (meta.slug !== slug || blueprint.slug !== slug) {
     errors.push(
       `Slug inconsistente: diretório='${slug}', meta='${meta.slug}', manifest='${blueprint.slug}'.`,
+    );
+  }
+
+  if (meta.era !== blueprint.era) {
+    errors.push(
+      `Era inconsistente entre catálogo e blueprint: meta.era='${meta.era}', manifest.era='${blueprint.era}'.`,
     );
   }
 

@@ -106,7 +106,7 @@ export function VerdictDialog({
       {...({ closedby: 'any' } as Record<string, string>)}
     >
       <div className="p-6">
-        <div className="flex items-start justify-between gap-4 border-b border-[#2a3045] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400">
               <Gavel className="h-5 w-5" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function VerdictDialog({
             </div>
           )}
 
-          <div className="flex flex-wrap justify-end gap-3 border-t border-[#2a3045] pt-4">
+          <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}

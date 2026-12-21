@@ -7,11 +7,11 @@ Este arquivo é a fonte única de verdade para nomes de tabelas, colunas, campos
 ## 1. Schema SQL Canônico (`supabase/migrations/0001_initial_mvp.sql`)
 
 ### Tabelas (Todas com `ENABLE ROW LEVEL SECURITY`)
-1. `public.profiles`: `id (uuid PK -> auth.users)`, `email (text)`, `display_name (text)`, `rank ('recruta' | 'investigador' | 'detetive_senior' | 'inspetor')`, `cases_solved_count (int)`, `total_score (int)`, `badges (text[])`, `created_at`, `updated_at`.
-2. `public.cases`: `id (uuid PK)`, `slug (text unique)`, `code (text unique)`, `title`, `subtitle`, `synopsis`, `difficulty ('facil' | 'medio' | 'dificil')`, `estimated_minutes (int)`, `cover_image_url`, `status ('draft' | 'published' | 'coming_soon')`, `season_number (int default 1)`, `order_index (int default 1)`, `has_gm_mode (bool default false)`, `created_at`.
+1. `public.profiles`: `id (uuid PK -> auth.users)`, `email (text)`, `display_name (text)`, `rank ('recruta' | 'investigador' | 'detetive_senior' | 'inspetor')`, `cases_solved_count (int)`, `total_score (int)`, `badges (text[])`, `selected_era ('antiquity' | 'medieval' | 'contemporary' nullable)`, `base_avatar (jsonb nullable)`, `era_personas (jsonb default '{}')`, `created_at`, `updated_at`.
+2. `public.cases`: `id (uuid PK)`, `slug (text unique)`, `code (text unique)`, `era ('antiquity' | 'medieval' | 'contemporary' default 'contemporary')`, `title`, `subtitle`, `synopsis`, `difficulty ('facil' | 'medio' | 'dificil')`, `estimated_minutes (int)`, `cover_image_url`, `status ('draft' | 'published' | 'coming_soon')`, `season_number (int default 1)`, `order_index (int default 1)`, `has_gm_mode (bool default false)`, `created_at`.
 3. `public.case_blueprints`: `case_id (uuid PK -> cases)`, `version (int)`, `blueprint (jsonb)`, `updated_at`. **ZERO policies RLS (exclusivo `service_role`).**
 4. `public.entitlements`: `id (uuid PK)`, `buyer_email (text normalized)`, `user_id (uuid nullable -> auth.users)`, `case_id (uuid -> cases)`, `access_tier ('investigator' | 'gm' | 'bundle')`, `bundle_code (text nullable)`, `status ('active' | 'revoked')`, `source_provider (text)`, `external_order_id (text)`, `granted_at`, `revoked_at`. Unique `(source_provider, external_order_id, case_id)`.
-5. `public.investigation_sessions`: `id (uuid PK)`, `case_id (uuid -> cases)`, `owner_user_id (uuid -> auth.users)`, `mode ('investigator' | 'gm')`, `room_code (char(6) unique nullable)`, `room_sync_enabled (bool default false)`, `status ('active' | 'solved' | 'closed')`, `unlocked_folder_ids (text[])`, `revealed_hint_ids (text[])`, `wrong_unlock_attempts (int)`, `verdict_attempts (int)`, `final_score (int nullable)`, `earned_badges (text[])`, `final_verdict (jsonb nullable)`, `started_at`, `completed_at`. Unique `(owner_user_id, case_id, mode)`.
+5. `public.investigation_sessions`: `id (uuid PK)`, `case_id (uuid -> cases)`, `owner_user_id (uuid -> auth.users)`, `mode ('investigator' | 'gm')`, `room_code (char(6) unique nullable)`, `room_sync_enabled (bool default false)`, `status ('active' | 'solved' | 'closed')`, `unlocked_folder_ids (text[])`, `revealed_hint_ids (text[])`, `investigator_notes (text default '', <= 12000 chars)`, `wrong_unlock_attempts (int)`, `verdict_attempts (int)`, `final_score (int nullable)`, `earned_badges (text[])`, `final_verdict (jsonb nullable)`, `started_at`, `completed_at`. Unique `(owner_user_id, case_id, mode)`.
 6. `public.session_events`: `id (uuid PK)`, `session_id (uuid -> investigation_sessions)`, `user_id (uuid -> auth.users)`, `event_type ('session_started' | 'folder_unlock_attempt' | 'hint_revealed' | 'verdict_submitted')`, `is_success (bool)`, `payload (jsonb)`, `created_at`.
 7. `public.case_community_stats`: `case_id (uuid PK -> cases)`, `total_finished (int)`, `total_solved (int)`, `first_try_solves (int)`, `no_hint_solves (int)`, `total_solve_duration_seconds (bigint)`, `first_attempt_suspect_counts (jsonb)`, `updated_at`.
 
@@ -115,6 +115,7 @@ export interface TerminalStateDTO {
   max_verdict_attempts: number;
   projected_max_score: number;
   has_printable_dossier: boolean;
+  investigator_notes: string;
   folders: Array<{
     id: string;
     code: string;
@@ -188,8 +189,11 @@ Formato padrão de erro para qualquer status `4xx`/`5xx`:
 | Endpoint | Request | Resposta `200 OK` | Erros Esperados |
 | :--- | :--- | :--- | :--- |
 | `GET /api/cases` | — | `{ profile, cases: CaseSummaryDTO[] }` | `401 UNAUTHORIZED` |
+| `PATCH /api/profile/preferences` | `{ "selected_era": "antiquity" \| "medieval" \| "contemporary" }` | `{ "profile": ProfileSummaryDTO }` | `400`, `401`, `403` |
+| `PUT /api/profile/persona` | `{ "era": CaseEra, "codename": string, "avatar": DetectiveAvatar }` | `{ "profile": ProfileSummaryDTO }` | `400`, `401`, `403` |
 | `POST /api/sessions/start` | `{ "case_slug": string }` | `{ "session_id": string, "status": "active" \| "solved" \| "closed" }` | `400`, `401`, `403 NO_ENTITLEMENT`, `404 CASE_NOT_FOUND` |
 | `GET /api/sessions/[sessionId]/state` | — | `TerminalStateDTO` | `401`, `403`, `404 SESSION_NOT_FOUND` |
+| `PATCH /api/sessions/[sessionId]/notes` | `{ "notes": string (<= 12000) }` | `{ "saved": true, "length": number }` | `400`, `401`, `403`, `404` |
 | `POST /api/sessions/[sessionId]/unlock` | `{ "folder_id": string, "answer": string }` | Acerto: `{ "unlocked": true, "message": string, "state": TerminalStateDTO }`<br>Erro: `{ "unlocked": false, "attempts_left_in_window": number }` | `400`, `401`, `403`, `409 SESSION_NOT_ACTIVE`, `429 RATE_LIMITED` |
 | `POST /api/sessions/[sessionId]/hints` | `{ "hint_id": string }` | `{ "hint_id": string, "text": string, "penalty_points": number, "projected_max_score": number }` | `400`, `401`, `403`, `409 HINT_PREREQUISITE_NOT_MET` |
 | `POST /api/sessions/[sessionId]/verdict` | `{ "suspect_id": string, "motive_id": string, "evidence_id": string }` | Aberto: `{ "resolved": false, "correct": false, "matched_count": 0 \| 1 \| 2, "attempts_used": number, "attempts_remaining": number }`<br>Encerrado: `{ "resolved": true, "correct": boolean, "redirect_to": string }` | `400`, `401`, `403`, `409 SESSION_NOT_ACTIVE` |

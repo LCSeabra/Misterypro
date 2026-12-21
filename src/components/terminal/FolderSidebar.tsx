@@ -41,7 +41,7 @@ export function FolderSidebar({
   return (
     <aside
       aria-label={`${presentation.folder_plural} e ${presentation.evidence_plural.toLowerCase()} do caso`}
-      className="flex flex-col gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4"
+      className="era-panel flex flex-col gap-4 rounded-2xl border p-4"
     >
       <button
         type="button"
@@ -49,11 +49,11 @@ export function FolderSidebar({
         aria-current={activeView === 'suspects' ? 'page' : undefined}
         className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm font-semibold transition ${
           activeView === 'suspects'
-            ? 'border-amber-500/70 bg-amber-500/15 text-amber-200'
-            : 'border-[var(--border-subtle)] bg-[var(--surface-bg)] text-slate-200 hover:border-[var(--border-strong)]'
+            ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+            : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
         }`}
       >
-        <Users className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+        <Users className="h-4 w-4 shrink-0 text-[var(--accent-amber)]" aria-hidden="true" />
         <span>{presentation.suspects_tab_label}</span>
       </button>
 
@@ -61,7 +61,7 @@ export function FolderSidebar({
         {folders.map((folder) => (
           <div
             key={folder.id}
-            className="rounded-lg border border-[#2a3045] bg-[#0b0d14] p-3"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -92,8 +92,8 @@ export function FolderSidebar({
                         aria-current={isSelected ? 'true' : undefined}
                         className={`flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-md px-3 py-2 text-left text-sm transition ${
                           isSelected
-                            ? 'bg-amber-500/20 text-amber-100 ring-1 ring-amber-500/60'
-                            : 'text-slate-300 hover:bg-[#191d2b] hover:text-slate-100'
+                            ? 'bg-[var(--accent-amber-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-amber)]/60'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         <span className="mt-0.5">

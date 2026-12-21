@@ -200,6 +200,7 @@ describe('Marco 1 — Contratos Zod (CaseBlueprint, TerminalStateDTO, PaymentWeb
       max_verdict_attempts: 3,
       projected_max_score: 1000,
       has_printable_dossier: true,
+      investigator_notes: '',
       folders: [
         {
           id: 'folder_02',

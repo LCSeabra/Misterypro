@@ -2,46 +2,147 @@
 
 :root {
   color-scheme: dark;
-  --surface-bg: #090a0f;
+  --surface-bg: #08090e;
+  --surface-header: #0d0f17;
   --surface-panel: #11131c;
   --surface-elevated: #191d2b;
-  --border-subtle: #2a3045;
-  --border-strong: #404968;
+  --surface-inset: #0b0d14;
+  --border-subtle: #282e42;
+  --border-strong: #404a68;
   --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --accent-amber: #f59e0b;
   --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --accent-secondary: #38bdf8;
   --accent-danger: #ef4444;
   --accent-success: #22c55e;
   --font-display: inherit;
+  --era-bg-image: radial-gradient(circle at 18% 0%, rgba(245, 158, 11, 0.08), transparent 45%),
+    radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.06), transparent 42%);
 }
 
-/* Skin visual sutil por Era Histórica mantendo alto contraste dark-first para TV */
-[data-era="medieval"] {
-  --surface-bg: #100d0b;
-  --surface-panel: #181310;
-  --surface-elevated: #221b16;
-  --border-subtle: #3d3026;
-  --border-strong: #5c4838;
-  --accent-amber: #d99b38;
-  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+/* ============================================================================
+   SKINS PROFUNDAS DAS 3 ERAS HISTÓRICAS (Dark-first para Modo Sala/TV)
+   Usam seletores `:where([data-era=...])` (Baseline Widely Available)
+   ============================================================================ */
+
+/* 1. Idade Antiga — Mármore Escuro, Bronze & Papiro */
+:where([data-era="antiquity"]) {
+  --surface-bg: #0c0a07;
+  --surface-header: #13100b;
+  --surface-panel: #17130d;
+  --surface-elevated: #231c13;
+  --surface-inset: #100d09;
+  --border-subtle: #3d3223;
+  --border-strong: #675339;
+  --text-primary: #f7f1e3;
+  --text-secondary: #dfd3be;
+  --text-muted: #ab9c84;
+  --accent-amber: #d8a256;
+  --accent-amber-soft: rgba(216, 162, 86, 0.16);
+  --accent-secondary: #c96d44;
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --era-bg-image:
+    radial-gradient(ellipse at 14% 0%, rgba(216, 162, 86, 0.14), transparent 48%),
+    radial-gradient(ellipse at 85% 15%, rgba(201, 109, 68, 0.1), transparent 44%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(216, 162, 86, 0.018) 0px,
+      rgba(216, 162, 86, 0.018) 1px,
+      transparent 1px,
+      transparent 72px
+    );
 }
 
-[data-era="antiquity"] {
-  --surface-bg: #0e0d0a;
-  --surface-panel: #161410;
-  --surface-elevated: #201d16;
-  --border-subtle: #3b3529;
-  --border-strong: #5a503d;
-  --accent-amber: #d49b54;
-  --font-display: Georgia, "Times New Roman", serif;
+/* 2. Idade Média — Scriptorium à Luz de Velas, Nogueira & Lacre Carmesim */
+:where([data-era="medieval"]) {
+  --surface-bg: #0e0908;
+  --surface-header: #150e0c;
+  --surface-panel: #19110e;
+  --surface-elevated: #251914;
+  --surface-inset: #110b09;
+  --border-subtle: #422e26;
+  --border-strong: #6c493b;
+  --text-primary: #f6efe4;
+  --text-secondary: #dfd1be;
+  --text-muted: #a99382;
+  --accent-amber: #dea23d;
+  --accent-amber-soft: rgba(222, 162, 61, 0.16);
+  --accent-secondary: #b83b3b;
+  --font-display: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  --era-bg-image:
+    radial-gradient(ellipse at 50% 0%, rgba(222, 162, 61, 0.13), transparent 52%),
+    radial-gradient(ellipse at 12% 75%, rgba(184, 59, 59, 0.1), transparent 46%),
+    radial-gradient(ellipse at 92% 85%, rgba(184, 59, 59, 0.08), transparent 42%);
 }
 
-[data-era="medieval"] h1,
-[data-era="medieval"] h2,
-[data-era="antiquity"] h1,
-[data-era="antiquity"] h2 {
+/* 3. Contemporânea (Anos 90–2000) — Delegacia Noturna 1998, Pastas Pardas & CRT */
+:where([data-era="contemporary"]) {
+  --surface-bg: #070a0f;
+  --surface-header: #0b1018;
+  --surface-panel: #101621;
+  --surface-elevated: #172030;
+  --surface-inset: #0a0e15;
+  --border-subtle: #253348;
+  --border-strong: #3d5270;
+  --text-primary: #eef4fb;
+  --text-secondary: #cad7e6;
+  --text-muted: #8ea1b8;
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.15);
+  --accent-secondary: #38bdf8;
+  --font-display: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --era-bg-image:
+    radial-gradient(ellipse at 15% 0%, rgba(56, 189, 248, 0.09), transparent 46%),
+    radial-gradient(ellipse at 85% 5%, rgba(245, 158, 11, 0.08), transparent 44%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(148, 163, 184, 0.025) 0px,
+      rgba(148, 163, 184, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.era-shell {
+  background-color: var(--surface-bg);
+  background-image: var(--era-bg-image);
+  color: var(--text-primary);
+}
+
+.era-panel {
+  background-color: var(--surface-panel);
+  border-color: var(--border-subtle);
+}
+
+:where([data-era="antiquity"]) .era-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(216, 162, 86, 0.16),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+:where([data-era="medieval"]) .era-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(222, 162, 61, 0.14),
+    inset 0 0 0 1px rgba(184, 59, 59, 0.14),
+    0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+:where([data-era="contemporary"]) .era-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(56, 189, 248, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+:where([data-era="medieval"], [data-era="antiquity"]) h1,
+:where([data-era="medieval"], [data-era="antiquity"]) h2,
+:where([data-era="medieval"], [data-era="antiquity"]) h3 {
   font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
 html {
@@ -79,21 +180,44 @@ textarea {
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
-  max-width: min(92vw, 38rem);
+  max-width: min(92vw, 40rem);
   max-height: 88dvh;
+  width: 100%;
   background-color: var(--surface-panel);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   padding: 0;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+}
+
+dialog.dialog-wide:modal {
+  max-width: min(94vw, 62rem);
+  max-height: 90dvh;
+  overflow: hidden;
+}
+
+dialog.dialog-lightbox:modal {
+  max-width: min(96vw, 84rem);
+  max-height: 93dvh;
+  overflow: hidden;
 }
 
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(4, 6, 12, 0.78);
-  backdrop-filter: blur(4px);
+  background-color: rgba(4, 6, 12, 0.82);
+  backdrop-filter: blur(5px);
+}
+
+/* Transições compositor-only respeitando prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .era-card-hover {
+    transition: transform 220ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out;
+  }
+  .era-card-hover:hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* Utilitário canônico acessível para skip links e textos apenas de leitor de tela */

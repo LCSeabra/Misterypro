@@ -7,6 +7,12 @@ import { z } from 'zod';
 export const CaseEraSchema = z.enum(['contemporary', 'medieval', 'antiquity']);
 export type CaseEra = z.infer<typeof CaseEraSchema>;
 
+export const ORDERED_CASE_ERAS: readonly CaseEra[] = [
+  'antiquity',
+  'medieval',
+  'contemporary',
+];
+
 export const RankLabelsSchema = z
   .object({
     recruta: z.string().min(1),
@@ -22,6 +28,16 @@ export const CasePresentationSchema = z
   .object({
     era: CaseEraSchema,
     era_badge_label: z.string().min(1),
+    era_short_label: z.string().min(1),
+    era_period_label: z.string().min(1),
+    era_tagline: z.string().min(1),
+    era_atmosphere: z.string().min(1),
+    portal_image_path: z.string().min(1),
+    hub_eyebrow: z.string().min(1),
+    hub_title: z.string().min(1),
+    hub_subtitle: z.string().min(1),
+    cases_heading: z.string().min(1),
+    empty_era_cases_notice: z.string().min(1),
     workspace_label: z.string().min(1),
     folder_singular: z.string().min(1),
     folder_plural: z.string().min(1),
@@ -36,6 +52,9 @@ export const CasePresentationSchema = z
     unlock_submit_label: z.string().min(1),
     hints_button_label: z.string().min(1),
     hints_dialog_title: z.string().min(1),
+    notebook_button_label: z.string().min(1),
+    notebook_dialog_title: z.string().min(1),
+    notebook_placeholder: z.string().min(1),
     verdict_button_label: z.string().min(1),
     verdict_dialog_title: z.string().min(1),
     verdict_submit_label: z.string().min(1),
@@ -75,7 +94,19 @@ export const CasePresentationOverridesSchema = CasePresentationSchema.omit({
 export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
   contemporary: {
     era: 'contemporary',
-    era_badge_label: 'Era Contemporânea',
+    era_badge_label: 'Contemporânea (Anos 90–2000)',
+    era_short_label: 'Anos 90–2000',
+    era_period_label: '1990 — 2004',
+    era_tagline: 'Delegacias noturnas, fitas K7, pastas pardas e terminais CRT.',
+    era_atmosphere:
+      'Cruze boletins datilografados, gravações em microcassete, extratos bancários e registros telefônicos sob a luz âmbar do plantão.',
+    portal_image_path: '/images/eras/portal-contemporary-90s.jpg',
+    hub_eyebrow: 'Departamento Central • Terminal 1998',
+    hub_title: 'Arquivos da Delegacia',
+    hub_subtitle:
+      'Acesse seus inquéritos contemporâneos, revise sua carteira funcional e abra o terminal criptografado.',
+    cases_heading: 'Inquéritos Anos 90–2000',
+    empty_era_cases_notice: 'Nenhum inquérito dos Anos 90–2000 publicado nesta estante ainda.',
     workspace_label: 'Terminal da Delegacia',
     folder_singular: 'Pasta',
     folder_plural: 'Pastas',
@@ -83,7 +114,7 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
     evidence_plural: 'Evidências',
     suspects_tab_label: 'Fichas dos Suspeitos',
     suspects_intro:
-      'Cruze o histórico de cada suspeito com os documentos, horários e gravações do dossiê.',
+      'Cruze o histórico de cada suspeito com os laudos, bilhetes, horários e gravações em fita do dossiê.',
     locked_folder_notice: 'Conteúdo sigiloso protegido no servidor.',
     unlock_button_label: 'Inserir senha para abrir',
     unlock_dialog_prefix: 'Desbloquear',
@@ -91,6 +122,10 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
     unlock_submit_label: 'Validar no servidor',
     hints_button_label: 'Dicas',
     hints_dialog_title: 'Central de Dicas Graduais',
+    notebook_button_label: 'Bloco de Notas',
+    notebook_dialog_title: 'Bloco do Detetive',
+    notebook_placeholder:
+      'Anote horários, contradições de álibis, placas, códigos deduzidos e suas principais suspeitas...',
     verdict_button_label: 'Submeter Veredito',
     verdict_dialog_title: 'Submeter Veredito Oficial',
     verdict_submit_label: 'Confirmar acusação',
@@ -98,7 +133,7 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
     verdict_motive_question: '2. Qual foi o motivo real?',
     verdict_evidence_question: '3. Qual prova derruba o álibi?',
     dossier_pdf_button_label: 'Baixar Dossiê PDF',
-    audio_badge_label: 'Evidência de Áudio Oficial',
+    audio_badge_label: 'Fita de Áudio Oficial',
     audio_transcript_heading: 'Transcrição Oficial do Áudio',
     report_badge_label: 'Relatório Oficial de Encerramento',
     report_solved_title: 'Caso Solucionado com Sucesso',
@@ -118,6 +153,19 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
   medieval: {
     era: 'medieval',
     era_badge_label: 'Idade Média',
+    era_short_label: 'Idade Média',
+    era_period_label: 'Séc. XII — XV',
+    era_tagline: 'Abadias fechadas, selos de cera carmesim e intrigas da corte.',
+    era_atmosphere:
+      'Examine pergaminhos iluminados, quebre cifras monásticas, confronte testemunhos jurados e desvende conspirações à luz de velas.',
+    portal_image_path: '/images/eras/portal-medieval.jpg',
+    hub_eyebrow: 'Scriptorium da Ordem • Selo Real',
+    hub_title: 'Crônicas & Inquéritos da Corte',
+    hub_subtitle:
+      'Consulte sua Carta-Patente e rompa os lacres dos manuscritos confiados à sua investigação.',
+    cases_heading: 'Inquéritos da Idade Média',
+    empty_era_cases_notice:
+      'Nenhum manuscrito medieval foi depositado neste scriptorium ainda. Novos inquéritos desta era estão em preparação.',
     workspace_label: 'Mesa de Inquirição',
     folder_singular: 'Lacre',
     folder_plural: 'Lacres',
@@ -133,6 +181,10 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
     unlock_submit_label: 'Verificar selo',
     hints_button_label: 'Notas do Escriba',
     hints_dialog_title: 'Anotações Confidenciais do Escriba',
+    notebook_button_label: 'Diário',
+    notebook_dialog_title: 'Diário de Inquirição',
+    notebook_placeholder:
+      'Registre contradições nos testemunhos, sinetes, horas das vigílias e cifras deduzidas...',
     verdict_button_label: 'Proferir Sentença',
     verdict_dialog_title: 'Sentença Perante a Corte',
     verdict_submit_label: 'Selar sentença',
@@ -160,6 +212,19 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
   antiquity: {
     era: 'antiquity',
     era_badge_label: 'Idade Antiga',
+    era_short_label: 'Idade Antiga',
+    era_period_label: 'Séc. V a.C. — III d.C.',
+    era_tagline: 'Fóruns de mármore, papiros lacrados e conspirações senatoriais.',
+    era_atmosphere:
+      'Decifre inscrições em tabuinhas de cera, confronte cidadãos sob juramento e exponha traições ocultas nos arquivos do Império.',
+    portal_image_path: '/images/eras/portal-antiquity.jpg',
+    hub_eyebrow: 'Arquivo do Fórum • Selo de Bronze',
+    hub_title: 'Anais do Magistrado',
+    hub_subtitle:
+      'Consulte sua Insígnia do Arquivo e abra os rolos selados confiados à sua magistratura.',
+    cases_heading: 'Causas da Idade Antiga',
+    empty_era_cases_notice:
+      'Nenhum rolo da Idade Antiga foi arquivado neste fórum ainda. Novas causas clássicas estão em preparação.',
     workspace_label: 'Arquivo do Magistrado',
     folder_singular: 'Rolo',
     folder_plural: 'Rolos',
@@ -175,6 +240,10 @@ export const ERA_PRESENTATION_PRESETS: Record<CaseEra, CasePresentation> = {
     unlock_submit_label: 'Validar inscrição',
     hints_button_label: 'Conselhos do Arquivista',
     hints_dialog_title: 'Notas do Arquivista do Fórum',
+    notebook_button_label: 'Tabuinha',
+    notebook_dialog_title: 'Tabuinha de Notas',
+    notebook_placeholder:
+      'Escreva apontamentos sobre cidadãos, rotas marítimas, selos de bronze e contradições nos relatos...',
     verdict_button_label: 'Apresentar Acusação',
     verdict_dialog_title: 'Julgamento no Fórum',
     verdict_submit_label: 'Proclamar acusação',

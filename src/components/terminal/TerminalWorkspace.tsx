@@ -9,15 +9,20 @@ import {
   Gavel,
   Lightbulb,
   Monitor,
+  NotebookPen,
   Tv,
 } from 'lucide-react';
 import type {
   EvidenceDTO,
   FolderDTO,
+  ProfileSummaryDTO,
   RevealHintResponse,
   TerminalStateDTO,
 } from '@/lib/contracts/terminal-dto.schema';
+import { DetectiveAvatar } from '@/components/agency/DetectiveAvatar';
 import { AudioEvidencePlayer } from '@/components/terminal/AudioEvidencePlayer';
+import { DetectiveNotebookDrawer } from '@/components/terminal/DetectiveNotebookDrawer';
+import { EvidenceLightboxDialog } from '@/components/terminal/EvidenceLightboxDialog';
 import { EvidenceViewer } from '@/components/terminal/EvidenceViewer';
 import { FolderSidebar } from '@/components/terminal/FolderSidebar';
 import { HintsDrawer } from '@/components/terminal/HintsDrawer';
@@ -30,6 +35,7 @@ const SIGNED_URL_REFRESH_INTERVAL_MS = 45 * 60 * 1000;
 
 interface TerminalWorkspaceProps {
   initialState: TerminalStateDTO;
+  profile: ProfileSummaryDTO;
 }
 
 function findFirstEvidence(state: TerminalStateDTO): EvidenceDTO | null {
@@ -41,16 +47,19 @@ function findFirstEvidence(state: TerminalStateDTO): EvidenceDTO | null {
   return null;
 }
 
-export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
+export function TerminalWorkspace({ initialState, profile }: TerminalWorkspaceProps) {
   const [terminalState, setTerminalState] = useState<TerminalStateDTO>(initialState);
   const [activeView, setActiveView] = useState<'evidence' | 'suspects'>('evidence');
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceDTO | null>(() =>
     findFirstEvidence(initialState),
   );
   const [activeAudio, setActiveAudio] = useState<EvidenceDTO | null>(null);
+  const [lightboxEvidence, setLightboxEvidence] = useState<EvidenceDTO | null>(null);
   const [folderToUnlock, setFolderToUnlock] = useState<FolderDTO | null>(null);
   const [isHintsOpen, setIsHintsOpen] = useState(false);
+  const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [isVerdictOpen, setIsVerdictOpen] = useState(false);
+  const [notes, setNotes] = useState<string>(initialState.investigator_notes);
   const [tvMode, setTvMode] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
 
@@ -180,48 +189,88 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
 
   const isSessionFinished = terminalState.status !== 'active';
   const { presentation } = terminalState;
+  const activePersona = profile.era_personas[presentation.era] ?? null;
+  const detectiveName = activePersona?.codename ?? profile.display_name ?? profile.email;
+  const hasNotes = notes.trim().length > 0;
 
   return (
     <div
       data-era={presentation.era}
-      className="flex min-h-dvh flex-col bg-[var(--surface-bg)]"
+      className="era-shell flex min-h-dvh flex-col"
     >
       <a
         href="#terminal-content"
-        className="visually-hidden fixed top-3 left-3 z-50 rounded-md bg-amber-500 px-4 py-2 font-semibold text-slate-950"
+        className="visually-hidden fixed top-3 left-3 z-50 rounded-md bg-[var(--accent-amber)] px-4 py-2 font-semibold text-slate-950"
       >
         Ir para o visualizador de evidências
       </a>
 
-      <header className="border-b border-[#2a3045] bg-[#0e1018]">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-header)]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/agencia"
               aria-label="Voltar aos Arquivos da Agência"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#2a3045] bg-[#141724] px-3 py-2 text-xs font-medium text-slate-300 hover:border-amber-500/60 hover:text-amber-300"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Agência</span>
             </Link>
 
             <div>
-              <p className="font-mono text-xs text-amber-400 uppercase">
+              <p className="font-mono text-xs text-[var(--accent-amber)] uppercase">
                 {terminalState.case_code} • {presentation.era_badge_label}
               </p>
-              <h1 className="text-base font-bold text-slate-100 sm:text-lg">
+              <h1 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
                 {terminalState.case_title}
               </h1>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Identidade do Detetive ativo na era */}
             {!tvMode && (
-              <span className="hidden rounded-lg border border-[#2a3045] bg-[#0b0d14] px-3 py-2 font-mono text-xs text-slate-300 md:inline-block">
-                Teto atual:{' '}
-                <strong className="text-amber-300">{terminalState.projected_max_score} pts</strong>
+              <div className="hidden items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] py-1 pr-3 pl-1.5 xl:flex">
+                <DetectiveAvatar
+                  era={presentation.era}
+                  avatar={activePersona?.avatar ?? null}
+                  codename={detectiveName}
+                  size="xs"
+                />
+                <div className="leading-tight">
+                  <p className="font-mono text-[0.62rem] text-[var(--accent-amber)] uppercase">
+                    {presentation.rank_labels[profile.rank]}
+                  </p>
+                  <p className="max-w-32 truncate text-xs font-semibold text-[var(--text-primary)]">
+                    {detectiveName}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {!tvMode && (
+              <span className="hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] md:inline-block">
+                Teto:{' '}
+                <strong className="text-[var(--accent-amber)]">
+                  {terminalState.projected_max_score} pts
+                </strong>
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsNotebookOpen(true)}
+              className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+            >
+              <NotebookPen className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
+              <span>{presentation.notebook_button_label}</span>
+              {hasNotes && (
+                <span
+                  aria-label="Possui anotações salvas"
+                  className="h-2 w-2 rounded-full bg-emerald-400"
+                />
+              )}
+            </button>
 
             <button
               type="button"
@@ -229,8 +278,8 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
               aria-pressed={tvMode}
               className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
                 tvMode
-                  ? 'border-amber-500 bg-amber-500/20 text-amber-200'
-                  : 'border-[#3a425e] bg-[#141724] text-slate-200 hover:border-amber-500/60'
+                  ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                  : 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-amber)]'
               }`}
             >
               {tvMode ? (
@@ -249,7 +298,7 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
             {terminalState.has_printable_dossier && (
               <a
                 href={`/api/sessions/${terminalState.session_id}/dossier-pdf?redirect=1`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#3a425e] bg-[#141724] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 {presentation.dossier_pdf_button_label}
@@ -260,9 +309,9 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
               <button
                 type="button"
                 onClick={() => setIsHintsOpen(true)}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#3a425e] bg-[#141724] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
               >
-                <Lightbulb className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <Lightbulb className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
                 {presentation.hints_button_label}
               </button>
             )}
@@ -270,7 +319,7 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
             {isSessionFinished ? (
               <Link
                 href={`/terminal/${terminalState.case_slug}/relatorio`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-amber)] px-4 py-2 text-xs font-semibold text-slate-950 hover:brightness-110"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                 Ver Relatório Final
@@ -279,7 +328,7 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
               <button
                 type="button"
                 onClick={() => setIsVerdictOpen(true)}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-amber)] px-4 py-2 text-xs font-semibold text-slate-950 transition hover:brightness-110"
               >
                 <Gavel className="h-4 w-4" aria-hidden="true" />
                 {presentation.verdict_button_label}
@@ -317,29 +366,35 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
           {activeView === 'suspects' ? (
             <section
               aria-labelledby="suspects-heading"
-              className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-5 sm:p-6"
+              className="era-panel space-y-4 rounded-2xl border p-5 sm:p-6"
             >
-              <h2 id="suspects-heading" className="text-2xl font-bold text-slate-100">
+              <h2 id="suspects-heading" className="text-2xl font-bold text-[var(--text-primary)]">
                 {presentation.suspects_tab_label}
               </h2>
-              <p className="text-sm text-slate-400">{presentation.suspects_intro}</p>
+              <p className="text-sm text-[var(--text-muted)]">{presentation.suspects_intro}</p>
 
               <ul className="grid gap-4 sm:grid-cols-2">
                 {terminalState.verdict_options.suspects.map((suspect) => (
                   <li
                     key={suspect.id}
-                    className="flex items-start gap-4 rounded-xl border border-[#2a3045] bg-[#0b0d14] p-4"
+                    className="flex items-start gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={suspect.avatar_signed_url}
                       alt={`Retrato de ${suspect.name}`}
-                      className="h-20 w-20 shrink-0 rounded-lg border border-[#3a425e] object-cover"
+                      className="h-20 w-20 shrink-0 rounded-lg border border-[var(--border-strong)] object-cover"
                     />
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-slate-100">{suspect.name}</h3>
-                      <p className="text-xs font-medium text-amber-300">{suspect.role}</p>
-                      <p className="mt-2 text-sm text-slate-300">{suspect.short_bio}</p>
+                      <h3 className="text-base font-bold text-[var(--text-primary)]">
+                        {suspect.name}
+                      </h3>
+                      <p className="text-xs font-medium text-[var(--accent-amber)]">
+                        {suspect.role}
+                      </p>
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {suspect.short_bio}
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -350,10 +405,12 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
               evidence={selectedEvidence}
               presentation={presentation}
               isCurrentAudio={activeAudio?.id === selectedEvidence.id}
+              isInLightbox={lightboxEvidence?.id === selectedEvidence.id}
               onPlayAudio={(ev) => setActiveAudio(ev)}
+              onOpenLightbox={(ev) => setLightboxEvidence(ev)}
             />
           ) : (
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-8 text-center text-slate-400">
+            <div className="era-panel rounded-2xl border p-8 text-center text-[var(--text-muted)]">
               Selecione um registro na barra lateral para iniciar a análise.
             </div>
           )}
@@ -363,6 +420,20 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
       <AudioEvidencePlayer
         evidence={activeAudio}
         onDismiss={() => setActiveAudio(null)}
+      />
+
+      <EvidenceLightboxDialog
+        evidence={lightboxEvidence}
+        onClose={() => setLightboxEvidence(null)}
+      />
+
+      <DetectiveNotebookDrawer
+        sessionId={terminalState.session_id}
+        isOpen={isNotebookOpen}
+        presentation={presentation}
+        notes={notes}
+        onNotesChange={setNotes}
+        onClose={() => setIsNotebookOpen(false)}
       />
 
       <UnlockFolderDialog

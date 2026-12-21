@@ -151,7 +151,7 @@ export function UnlockFolderDialog({
                   if (errorMessage) setErrorMessage(null);
                 }}
                 placeholder="Ex.: PLK-4E21"
-                className="mt-2 min-h-12 w-full rounded-lg border border-[#3a425e] bg-[#0b0d14] px-4 py-3 font-mono text-base text-slate-100 placeholder:text-slate-500"
+                className="mt-2 min-h-12 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] px-4 py-3 font-mono text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               <p className="text-xs text-slate-400">
                 Maiúsculas, acentos, espaços e hífens são normalizados automaticamente no servidor.

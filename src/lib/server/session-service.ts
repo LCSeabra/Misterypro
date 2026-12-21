@@ -10,7 +10,14 @@ import type {
   TerminalStateDTO,
   UnlockFolderRequest,
   UnlockFolderResponse,
+  UpdateSelectedEraRequest,
+  UpdateSessionNotesRequest,
+  UpdateSessionNotesResponse,
 } from '@/lib/contracts/terminal-dto.schema';
+import {
+  extractBaseAvatarTraits,
+  type UpsertEraPersonaRequest,
+} from '@/lib/presentation/detective-avatar';
 import { evaluateVerdict } from '@/lib/engine/evaluate-verdict';
 import { evaluateHintReveal } from '@/lib/engine/hints';
 import { matchesFolderUnlockAnswer } from '@/lib/engine/normalize-answer';
@@ -98,6 +105,7 @@ async function buildTerminalStateDto(
       verdict_attempts: session.verdict_attempts,
       final_score: session.final_score,
       earned_badges: session.earned_badges,
+      investigator_notes: session.investigator_notes,
     },
     signedUrlMap,
     communityStats,
@@ -129,6 +137,7 @@ export async function listCasesForUser(
       id: c.id,
       slug: c.slug,
       code: c.code,
+      era: c.era,
       title: c.title,
       subtitle: c.subtitle,
       synopsis: c.synopsis,
@@ -521,5 +530,64 @@ export async function getPrintableDossierPdf(
   return {
     download_url: downloadUrl,
     expires_in_seconds: DOSSIER_PDF_TTL_SECONDS,
+  };
+}
+
+export async function updateSelectedEra(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+  input: UpdateSelectedEraRequest,
+): Promise<{ profile: ProfileSummaryDTO }> {
+  await repo.getOrCreateProfile(user);
+  const updated = await repo.updateProfileSelectedEra(user.id, input.selected_era);
+  return { profile: updated };
+}
+
+export async function upsertEraPersona(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+  input: UpsertEraPersonaRequest,
+  nowMs: number = Date.now(),
+): Promise<{ profile: ProfileSummaryDTO }> {
+  const existing = await repo.getOrCreateProfile(user);
+  const nextPersona = {
+    codename: input.codename.trim(),
+    avatar: input.avatar,
+    updated_at: new Date(nowMs).toISOString(),
+  };
+
+  const nextBaseAvatar = extractBaseAvatarTraits(input.avatar);
+  const nextEraPersonas = {
+    ...existing.era_personas,
+    [input.era]: nextPersona,
+  };
+
+  const updated = await repo.upsertProfileEraPersona(user.id, {
+    era: input.era,
+    persona: nextPersona,
+    base_avatar: nextBaseAvatar,
+    era_personas: nextEraPersonas,
+  });
+
+  return { profile: updated };
+}
+
+export async function updateSessionNotes(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+  sessionId: string,
+  input: UpdateSessionNotesRequest,
+): Promise<UpdateSessionNotesResponse> {
+  const { session } = await loadAuthorizedSessionContext(repo, user, sessionId);
+  const updated = await repo.updateSession(session.id, {
+    investigator_notes: input.notes,
+  });
+  if (!updated) {
+    throw new ApiServiceError(404, 'SESSION_NOT_FOUND', 'Sessão não encontrada ao salvar anotações.');
+  }
+
+  return {
+    saved: true,
+    length: input.notes.length,
   };
 }

@@ -7,6 +7,11 @@ import type {
   SessionStatus,
 } from '@/lib/contracts/terminal-dto.schema';
 import type { RawCommunityStatsRow } from '@/lib/engine/terminal-projector';
+import {
+  parseSafeBaseAvatar,
+  parseSafeEraPersonas,
+} from '@/lib/presentation/detective-avatar';
+import { CaseEraSchema, type CaseEra } from '@/lib/presentation/era-presets';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import type {
   AuthenticatedUser,
@@ -18,13 +23,52 @@ import type {
 } from '@/lib/server/session-repository';
 
 const CASE_ASSETS_BUCKET = 'case-assets';
+const PROFILE_SELECT_COLUMNS =
+  'id, email, display_name, rank, cases_solved_count, total_score, badges, selected_era, base_avatar, era_personas';
+const CASE_SELECT_COLUMNS =
+  'id, slug, code, era, title, subtitle, synopsis, difficulty, estimated_minutes, cover_image_url, status, season_number, order_index';
+
+function mapProfileRow(row: Record<string, unknown>): ProfileRecord {
+  const eraParsed = CaseEraSchema.safeParse(row.selected_era);
+  return {
+    id: row.id as string,
+    email: row.email as string,
+    display_name: (row.display_name as string | null) ?? null,
+    rank: row.rank as DetectiveRank,
+    cases_solved_count: Number(row.cases_solved_count ?? 0),
+    total_score: Number(row.total_score ?? 0),
+    badges: (row.badges as BadgeCode[] | null) ?? [],
+    selected_era: eraParsed.success ? eraParsed.data : null,
+    base_avatar: parseSafeBaseAvatar(row.base_avatar),
+    era_personas: parseSafeEraPersonas(row.era_personas),
+  };
+}
+
+function mapCaseRow(row: Record<string, unknown>): CaseCatalogRecord {
+  const eraParsed = CaseEraSchema.safeParse(row.era);
+  return {
+    id: row.id as string,
+    slug: row.slug as string,
+    code: row.code as string,
+    era: eraParsed.success ? eraParsed.data : 'contemporary',
+    title: row.title as string,
+    subtitle: row.subtitle as string,
+    synopsis: row.synopsis as string,
+    difficulty: row.difficulty as CaseDifficulty,
+    estimated_minutes: Number(row.estimated_minutes),
+    cover_image_url: (row.cover_image_url as string | null) ?? null,
+    status: row.status as CaseCatalogRecord['status'],
+    season_number: Number(row.season_number),
+    order_index: Number(row.order_index),
+  };
+}
 
 export function createSupabaseSessionRepository(): SessionRepository {
   const admin = createSupabaseAdminClient();
 
   /**
    * Vincula compras feitas por e-mail usando exclusivamente filtro parametrizado `.eq()`,
-   * eliminando qualquer interpolação de string em filtros `.or()` do PostgREST.
+   * eliminando qualquer interpolação de string em filtros PostgREST.
    */
   async function claimPendingEmailEntitlements(user: AuthenticatedUser): Promise<void> {
     const normalizedEmail = user.email.trim().toLowerCase();
@@ -44,7 +88,7 @@ export function createSupabaseSessionRepository(): SessionRepository {
       const normalizedEmail = user.email.trim().toLowerCase();
       const { data: existing, error: fetchError } = await admin
         .from('profiles')
-        .select('id, email, display_name, rank, cases_solved_count, total_score, badges')
+        .select(PROFILE_SELECT_COLUMNS)
         .eq('id', user.id)
         .maybeSingle();
 
@@ -53,44 +97,65 @@ export function createSupabaseSessionRepository(): SessionRepository {
       }
 
       if (existing) {
-        return {
-          id: existing.id as string,
-          email: existing.email as string,
-          display_name: (existing.display_name as string | null) ?? null,
-          rank: existing.rank as DetectiveRank,
-          cases_solved_count: Number(existing.cases_solved_count ?? 0),
-          total_score: Number(existing.total_score ?? 0),
-          badges: (existing.badges as BadgeCode[] | null) ?? [],
-        };
+        return mapProfileRow(existing as Record<string, unknown>);
       }
 
       const { data: inserted, error: insertError } = await admin
         .from('profiles')
         .upsert({ id: user.id, email: normalizedEmail }, { onConflict: 'id' })
-        .select('id, email, display_name, rank, cases_solved_count, total_score, badges')
+        .select(PROFILE_SELECT_COLUMNS)
         .single();
 
       if (insertError) {
         throw insertError;
       }
 
-      return {
-        id: inserted.id as string,
-        email: inserted.email as string,
-        display_name: (inserted.display_name as string | null) ?? null,
-        rank: inserted.rank as DetectiveRank,
-        cases_solved_count: Number(inserted.cases_solved_count ?? 0),
-        total_score: Number(inserted.total_score ?? 0),
-        badges: (inserted.badges as BadgeCode[] | null) ?? [],
-      };
+      return mapProfileRow(inserted as Record<string, unknown>);
+    },
+
+    async updateProfileSelectedEra(userId: string, selectedEra: CaseEra): Promise<ProfileRecord> {
+      const { data, error } = await admin
+        .from('profiles')
+        .update({
+          selected_era: selectedEra,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId)
+        .select(PROFILE_SELECT_COLUMNS)
+        .single();
+
+      if (error || !data) {
+        throw error ?? new Error('Falha ao atualizar era preferida do perfil.');
+      }
+
+      return mapProfileRow(data as Record<string, unknown>);
+    },
+
+    async upsertProfileEraPersona(userId, input): Promise<ProfileRecord> {
+      const { data, error } = await admin
+        .from('profiles')
+        .update({
+          selected_era: input.era,
+          display_name: input.persona.codename,
+          base_avatar: input.base_avatar,
+          era_personas: input.era_personas,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId)
+        .select(PROFILE_SELECT_COLUMNS)
+        .single();
+
+      if (error || !data) {
+        throw error ?? new Error('Falha ao salvar identidade do detetive.');
+      }
+
+      return mapProfileRow(data as Record<string, unknown>);
     },
 
     async listVisibleCases(): Promise<CaseCatalogRecord[]> {
       const { data, error } = await admin
         .from('cases')
-        .select(
-          'id, slug, code, title, subtitle, synopsis, difficulty, estimated_minutes, cover_image_url, status, season_number, order_index',
-        )
+        .select(CASE_SELECT_COLUMNS)
         .in('status', ['published', 'coming_soon'])
         .order('season_number', { ascending: true })
         .order('order_index', { ascending: true });
@@ -99,20 +164,7 @@ export function createSupabaseSessionRepository(): SessionRepository {
         throw error;
       }
 
-      return (data ?? []).map((row) => ({
-        id: row.id as string,
-        slug: row.slug as string,
-        code: row.code as string,
-        title: row.title as string,
-        subtitle: row.subtitle as string,
-        synopsis: row.synopsis as string,
-        difficulty: row.difficulty as CaseDifficulty,
-        estimated_minutes: Number(row.estimated_minutes),
-        cover_image_url: (row.cover_image_url as string | null) ?? null,
-        status: row.status as CaseCatalogRecord['status'],
-        season_number: Number(row.season_number),
-        order_index: Number(row.order_index),
-      }));
+      return (data ?? []).map((row) => mapCaseRow(row as Record<string, unknown>));
     },
 
     async listActiveEntitledCaseIds(user: AuthenticatedUser): Promise<string[]> {
@@ -147,9 +199,7 @@ export function createSupabaseSessionRepository(): SessionRepository {
     async getCaseBySlug(slug: string): Promise<CaseCatalogRecord | null> {
       const { data, error } = await admin
         .from('cases')
-        .select(
-          'id, slug, code, title, subtitle, synopsis, difficulty, estimated_minutes, cover_image_url, status, season_number, order_index',
-        )
+        .select(CASE_SELECT_COLUMNS)
         .eq('slug', slug)
         .maybeSingle();
 
@@ -160,28 +210,13 @@ export function createSupabaseSessionRepository(): SessionRepository {
         return null;
       }
 
-      return {
-        id: data.id as string,
-        slug: data.slug as string,
-        code: data.code as string,
-        title: data.title as string,
-        subtitle: data.subtitle as string,
-        synopsis: data.synopsis as string,
-        difficulty: data.difficulty as CaseDifficulty,
-        estimated_minutes: Number(data.estimated_minutes),
-        cover_image_url: (data.cover_image_url as string | null) ?? null,
-        status: data.status as CaseCatalogRecord['status'],
-        season_number: Number(data.season_number),
-        order_index: Number(data.order_index),
-      };
+      return mapCaseRow(data as Record<string, unknown>);
     },
 
     async getCaseById(caseId: string): Promise<CaseCatalogRecord | null> {
       const { data, error } = await admin
         .from('cases')
-        .select(
-          'id, slug, code, title, subtitle, synopsis, difficulty, estimated_minutes, cover_image_url, status, season_number, order_index',
-        )
+        .select(CASE_SELECT_COLUMNS)
         .eq('id', caseId)
         .maybeSingle();
 
@@ -192,20 +227,7 @@ export function createSupabaseSessionRepository(): SessionRepository {
         return null;
       }
 
-      return {
-        id: data.id as string,
-        slug: data.slug as string,
-        code: data.code as string,
-        title: data.title as string,
-        subtitle: data.subtitle as string,
-        synopsis: data.synopsis as string,
-        difficulty: data.difficulty as CaseDifficulty,
-        estimated_minutes: Number(data.estimated_minutes),
-        cover_image_url: (data.cover_image_url as string | null) ?? null,
-        status: data.status as CaseCatalogRecord['status'],
-        season_number: Number(data.season_number),
-        order_index: Number(data.order_index),
-      };
+      return mapCaseRow(data as Record<string, unknown>);
     },
 
     async getCaseBlueprint(caseId: string): Promise<CaseBlueprint | null> {
@@ -484,9 +506,11 @@ function mapSessionRow(row: Record<string, unknown>): InvestigationSessionRecord
     status: row.status as SessionStatus,
     unlocked_folder_ids: (row.unlocked_folder_ids as string[] | null) ?? [],
     revealed_hint_ids: (row.revealed_hint_ids as string[] | null) ?? [],
+    investigator_notes: typeof row.investigator_notes === 'string' ? row.investigator_notes : '',
     wrong_unlock_attempts: Number(row.wrong_unlock_attempts ?? 0),
     verdict_attempts: Number(row.verdict_attempts ?? 0),
-    final_score: row.final_score === null || row.final_score === undefined ? null : Number(row.final_score),
+    final_score:
+      row.final_score === null || row.final_score === undefined ? null : Number(row.final_score),
     earned_badges: (row.earned_badges as BadgeCode[] | null) ?? [],
     final_verdict: (row.final_verdict as Record<string, unknown> | null) ?? null,
     started_at: row.started_at as string,

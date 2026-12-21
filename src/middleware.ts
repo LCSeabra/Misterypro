@@ -82,6 +82,7 @@ export const config = {
     '/agencia/:path*',
     '/terminal/:path*',
     '/api/cases',
+    '/api/profile/:path*',
     '/api/sessions/:path*',
   ],
 };

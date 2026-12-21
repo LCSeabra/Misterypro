@@ -15,7 +15,7 @@ export function CommunityStatsPanel({
   return (
     <section
       aria-labelledby="community-stats-heading"
-      className="rounded-xl border border-[#2a3045] bg-[#11131c] p-6 shadow-xl"
+      className="era-panel rounded-2xl border p-6"
     >
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400">
@@ -32,27 +32,27 @@ export function CommunityStatsPanel({
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-[#2a3045] bg-[#0b0d14] p-4">
-          <dt className="text-xs text-slate-400 uppercase">Taxa de Solução</dt>
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4">
+          <dt className="text-xs text-[var(--text-muted)] uppercase">Taxa de Solução</dt>
           <dd className="mt-1 font-mono text-2xl font-bold text-emerald-400">
             {stats.solve_rate_percent}%
           </dd>
         </div>
-        <div className="rounded-lg border border-[#2a3045] bg-[#0b0d14] p-4">
-          <dt className="text-xs text-slate-400 uppercase">Acerto de 1ª</dt>
-          <dd className="mt-1 font-mono text-2xl font-bold text-amber-300">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4">
+          <dt className="text-xs text-[var(--text-muted)] uppercase">Acerto de 1ª</dt>
+          <dd className="mt-1 font-mono text-2xl font-bold text-[var(--accent-amber)]">
             {stats.first_try_rate_percent}%
           </dd>
         </div>
-        <div className="rounded-lg border border-[#2a3045] bg-[#0b0d14] p-4">
-          <dt className="text-xs text-slate-400 uppercase">Sem Dicas</dt>
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4">
+          <dt className="text-xs text-[var(--text-muted)] uppercase">Sem Dicas</dt>
           <dd className="mt-1 font-mono text-2xl font-bold text-sky-300">
             {stats.no_hint_rate_percent}%
           </dd>
         </div>
-        <div className="rounded-lg border border-[#2a3045] bg-[#0b0d14] p-4">
-          <dt className="text-xs text-slate-400 uppercase">Tempo Médio</dt>
-          <dd className="mt-1 font-mono text-2xl font-bold text-slate-100">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4">
+          <dt className="text-xs text-[var(--text-muted)] uppercase">Tempo Médio</dt>
+          <dd className="mt-1 font-mono text-2xl font-bold text-[var(--text-primary)]">
             {stats.avg_solve_minutes} min
           </dd>
         </div>

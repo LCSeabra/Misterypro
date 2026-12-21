@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { CasePresentationSchema } from '@/lib/presentation/era-presets';
+import {
+  BaseAvatarTraitsSchema,
+  EraPersonasMapSchema,
+  UpsertEraPersonaRequestSchema,
+} from '@/lib/presentation/detective-avatar';
+import { CaseEraSchema, CasePresentationSchema } from '@/lib/presentation/era-presets';
 
 /**
  * DTOs públicos seguros para o navegador e contratos de Request/Response das APIs.
@@ -43,6 +48,9 @@ export const ProfileSummaryDTOSchema = z
     cases_solved_count: z.number().int().nonnegative(),
     total_score: z.number().int().nonnegative(),
     badges: z.array(BadgeCodeSchema),
+    selected_era: CaseEraSchema.nullable(),
+    base_avatar: BaseAvatarTraitsSchema.nullable(),
+    era_personas: EraPersonasMapSchema,
   })
   .strict();
 
@@ -51,6 +59,7 @@ export const CaseSummaryDTOSchema = z
     id: z.string().uuid(),
     slug: z.string().min(1),
     code: z.string().min(1),
+    era: CaseEraSchema,
     title: z.string().min(1),
     subtitle: z.string().min(1),
     synopsis: z.string().min(1),
@@ -209,6 +218,7 @@ export const TerminalStateDTOSchema = z
     max_verdict_attempts: z.number().int().positive(),
     projected_max_score: z.number().int().nonnegative(),
     has_printable_dossier: z.boolean(),
+    investigator_notes: z.string().max(12000),
     folders: z.array(FolderDTOSchema),
     hints: z.array(HintDTOSchema),
     verdict_options: z
@@ -231,7 +241,32 @@ export const TerminalStateDTOSchema = z
     }
   });
 
-// --- Contratos de Request / Response dos Endpoints de Sessão ---
+// --- Contratos de Request / Response dos Endpoints ---
+
+export const UpdateSelectedEraRequestSchema = z
+  .object({
+    selected_era: CaseEraSchema,
+  })
+  .strict();
+
+export const ProfileMutationResponseSchema = z
+  .object({
+    profile: ProfileSummaryDTOSchema,
+  })
+  .strict();
+
+export const UpdateSessionNotesRequestSchema = z
+  .object({
+    notes: z.string().max(12000, 'O caderno aceita no máximo 12.000 caracteres.'),
+  })
+  .strict();
+
+export const UpdateSessionNotesResponseSchema = z
+  .object({
+    saved: z.literal(true),
+    length: z.number().int().nonnegative(),
+  })
+  .strict();
 
 export const StartSessionRequestSchema = z
   .object({
@@ -318,6 +353,8 @@ export const DossierPdfResponseSchema = z
   })
   .strict();
 
+export { UpsertEraPersonaRequestSchema };
+
 export type DetectiveRank = z.infer<typeof DetectiveRankSchema>;
 export type BadgeCode = z.infer<typeof BadgeCodeSchema>;
 export type SessionStatus = z.infer<typeof SessionStatusSchema>;
@@ -330,6 +367,9 @@ export type HintDTO = z.infer<typeof HintDTOSchema>;
 export type CommunityStatsDTO = z.infer<typeof CommunityStatsDTOSchema>;
 export type ResolutionDTO = z.infer<typeof ResolutionDTOSchema>;
 export type TerminalStateDTO = z.infer<typeof TerminalStateDTOSchema>;
+export type UpdateSelectedEraRequest = z.infer<typeof UpdateSelectedEraRequestSchema>;
+export type UpdateSessionNotesRequest = z.infer<typeof UpdateSessionNotesRequestSchema>;
+export type UpdateSessionNotesResponse = z.infer<typeof UpdateSessionNotesResponseSchema>;
 export type StartSessionRequest = z.infer<typeof StartSessionRequestSchema>;
 export type UnlockFolderRequest = z.infer<typeof UnlockFolderRequestSchema>;
 export type UnlockFolderResponse = z.infer<typeof UnlockFolderResponseSchema>;

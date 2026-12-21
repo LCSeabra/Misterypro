@@ -58,12 +58,12 @@ export default async function CaseReportPage({ params }: ReportPageProps) {
   );
 
   return (
-    <div data-era={presentation.era} className="min-h-dvh bg-[var(--surface-bg)]">
-      <header className="border-b border-[#2a3045] bg-[#0e1018]">
+    <div data-era={presentation.era} className="era-shell min-h-dvh">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-header)]/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
           <Link
             href="/agencia"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#3a425e] bg-[#141724] px-4 py-2 text-sm font-medium text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Voltar aos Arquivos da Agência
@@ -71,7 +71,7 @@ export default async function CaseReportPage({ params }: ReportPageProps) {
 
           <Link
             href={`/terminal/${caseSlug}`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[#3a425e] px-4 py-2 text-sm font-medium text-slate-300 hover:bg-[#191d2b]"
+            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]"
           >
             Rever Evidências
           </Link>
@@ -136,7 +136,7 @@ export default async function CaseReportPage({ params }: ReportPageProps) {
 
         <section
           aria-labelledby="debriefing-heading"
-          className="space-y-4 rounded-xl border border-[#2a3045] bg-[#11131c] p-6"
+          className="era-panel space-y-4 rounded-2xl border p-6"
         >
           <h2 id="debriefing-heading" className="text-2xl font-bold text-slate-100">
             {resolution.solution.debriefing_title}
@@ -163,6 +163,7 @@ export default async function CaseReportPage({ params }: ReportPageProps) {
 
         <DetectiveBadgeCard
           profile={profile}
+          era={presentation.era}
           cardHeading={presentation.rank_card_heading}
           rankLabels={presentation.rank_labels}
         />

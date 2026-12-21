@@ -28,8 +28,11 @@ export default async function TerminalPage({ params }: TerminalPageProps) {
 
   try {
     const started = await startOrResumeSession(repo, user, { case_slug: caseSlug });
-    const initialState = await getTerminalState(repo, user, started.session_id);
-    return <TerminalWorkspace initialState={initialState} />;
+    const [initialState, profile] = await Promise.all([
+      getTerminalState(repo, user, started.session_id),
+      repo.getOrCreateProfile(user),
+    ]);
+    return <TerminalWorkspace initialState={initialState} profile={profile} />;
   } catch (err) {
     if (err instanceof ApiServiceError && (err.status === 403 || err.status === 404)) {
       redirect('/agencia');
