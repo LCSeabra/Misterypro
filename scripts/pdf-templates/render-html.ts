@@ -61,7 +61,26 @@ function renderDocumentSheet(doc: PdfDocumentSpec, defaultEra: PdfEra): string {
   const bodyWrapped =
     doc.archetype === 'correspondence'
       ? `<div class="doc-body correspondence-box">${sectionsHtml}</div>`
-      : `<div class="doc-body">${sectionsHtml}${ledgerHtml}</div>`;
+      : doc.archetype === 'press-clipping'
+        ? `
+          <div class="press-masthead">
+            <p class="press-masthead-name">${escapeHtml(doc.header_institution)}</p>
+            <p class="press-masthead-meta">${escapeHtml(doc.location_label)} • ${escapeHtml(doc.date_label)} • ${escapeHtml(doc.protocol_number)}</p>
+          </div>
+          <h2 class="press-headline">${escapeHtml(doc.title)}</h2>
+          <div class="doc-body press-columns">${sectionsHtml}</div>
+        `
+        : doc.archetype === 'ticket-stub'
+          ? `
+            <div class="ticket-card">
+              <div class="ticket-serial-bar">
+                <span>AUTENTICAÇÃO: ${escapeHtml(doc.protocol_number)}</span>
+                <span>CÓD: ${escapeHtml(doc.doc_code)}</span>
+              </div>
+              <div class="doc-body">${sectionsHtml}${ledgerHtml}</div>
+            </div>
+          `
+          : `<div class="doc-body">${sectionsHtml}${ledgerHtml}</div>`;
 
   const footnotesHtml =
     doc.footnotes && doc.footnotes.length > 0

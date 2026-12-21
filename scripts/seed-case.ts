@@ -7,6 +7,8 @@ function inferContentType(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.pdf') return 'application/pdf';
   if (ext === '.mp3') return 'audio/mpeg';
+  if (ext === '.mp4') return 'video/mp4';
+  if (ext === '.webm') return 'video/webm';
   if (ext === '.webp') return 'image/webp';
   if (ext === '.png') return 'image/png';
   if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';

@@ -15,14 +15,14 @@
       "name": "Suspeito Alfa (Fixture)",
       "role": "Perfil Técnico A",
       "avatar_storage_path": "fixture-dev/fotos/alfa.webp",
-      "short_bio": "Registro sintético do Suspeito Alfa para validação de interface e veredito."
+      "short_bio": "Registro sintético do Suspeito Alfa para validação de interface, cronologia e veredito."
     },
     {
       "id": "susp_beta",
       "name": "Suspeito Beta (Fixture)",
       "role": "Perfil Técnico B",
       "avatar_storage_path": "fixture-dev/fotos/beta.webp",
-      "short_bio": "Registro sintético do Suspeito Beta para validação de interface e veredito."
+      "short_bio": "Registro sintético do Suspeito Beta para validação de interface e pista falsa controlada."
     }
   ],
   "motives": [
@@ -53,9 +53,24 @@
           "type": "document",
           "mime_type": "application/pdf",
           "storage_path": "fixture-dev/pasta-01/doc-01.pdf",
+          "in_world_date": "20/12/1998 — 21h45",
+          "origin_label": "Portaria Central",
           "summary": "Documento PDF de teste da Pasta 01. A chave técnica da Pasta 02 é PLK-4E21.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_ticket_01",
+          "code": "DOC-02",
+          "title": "Comprovante de Cancela Sintético",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fixture-dev/pasta-01/ticket-02.pdf",
+          "in_world_date": "20/12/1998 — 22h10",
+          "origin_label": "Cancela Subsolo B",
+          "summary": "Comprovante autenticado (ticket-stub) registrando a passagem do código PLK-4E21 às 22h10.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
         },
         {
           "id": "ev_foto_01",
@@ -64,7 +79,9 @@
           "type": "photo",
           "mime_type": "image/webp",
           "storage_path": "fixture-dev/pasta-01/foto-01.webp",
-          "summary": "Imagem de teste para validação do visualizador com zoom.",
+          "in_world_date": "20/12/1998 — 22h30",
+          "origin_label": "Corredor Técnico",
+          "summary": "Imagem de teste para validação do visualizador com zoom e triagem no quadro.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         }
@@ -88,9 +105,65 @@
           "mime_type": "audio/mpeg",
           "storage_path": "fixture-dev/pasta-02/audio-01.mp3",
           "duration_seconds": 12,
-          "summary": "Registro de áudio sintético que contradiz o álibi do Suspeito Alfa.",
-          "transcript": "[00:00] Sistema de Teste: Esta transcrição valida a leitura ampliada no Modo Sala/TV.",
+          "in_world_date": "20/12/1998 — 23h00",
+          "origin_label": "Ramal Interno #04",
+          "summary": "Registro de áudio sintético com timestamps clicáveis que contradiz o álibi do Suspeito Alfa.",
+          "transcript": "[00:00] Central Técnica: Início da gravação forense homologada.\n[00:04] Suspeito Alfa: Confirmo que deixei o setor restrito antes das 22h00.\n[00:08] Perícia Sonora: Badalada de relógio ao fundo comprova 23h00 — álibi refutado.",
           "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_video_02",
+          "code": "VID-01",
+          "title": "Fita CFTV Setor Restrito (Fixture)",
+          "type": "video",
+          "mime_type": "video/webm",
+          "storage_path": "fixture-dev/pasta-02/cftv-01.webm",
+          "poster_storage_path": "fixture-dev/pasta-01/foto-01.webp",
+          "duration_seconds": 3,
+          "in_world_date": "20/12/1998 — 23h00",
+          "origin_label": "Câmera CFTV CAM-02",
+          "summary": "Clipe sintético de monitoramento CFTV (exclusivo da Era Contemporânea Anos 90–2000).",
+          "transcript": "[00:00] CAM-02: Varredura noturna iniciada às 23h00.\n[00:02] CAM-02: Silhueta detectada no corredor restrito.",
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_testimony_02",
+          "code": "DEP-01",
+          "title": "Depoimento Reconstituído do Vigia (Fixture)",
+          "type": "testimony",
+          "mime_type": "audio/mpeg",
+          "storage_path": "fixture-dev/pasta-02/audio-01.mp3",
+          "duration_seconds": 12,
+          "in_world_date": "21/12/1998 — 01h15",
+          "origin_label": "Sala de Oitivas",
+          "testimony_scenes": [
+            {
+              "start_seconds": 0,
+              "image_storage_path": "fixture-dev/pasta-01/foto-01.webp",
+              "caption": "Reconstituição 01: O vigia descreve o corredor vazio antes do toque das 23h."
+            },
+            {
+              "start_seconds": 5,
+              "image_storage_path": "fixture-dev/fotos/alfa.webp",
+              "caption": "Reconstituição 02: O relato aponta a saída apressada do Suspeito Alfa após o alarme."
+            }
+          ],
+          "summary": "Valida o reprodutor de Depoimento com Ilustrações Sincronizadas (usado especialmente em casos da Antiguidade e Idade Média).",
+          "transcript": "[00:00] Vigia de Plantão: O corredor estava silencioso até perto das 23h00.\n[00:05] Vigia de Plantão: Logo após o sinal, avistei o Suspeito Alfa deixando a ala restrita.",
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_press_02",
+          "code": "DOC-03",
+          "title": "Nota de Imprensa Técnica",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fixture-dev/pasta-02/recorte-03.pdf",
+          "in_world_date": "21/12/1998 — 06h00",
+          "origin_label": "Boletim Impresso",
+          "summary": "Recorte editorial em 2 colunas (press-clipping) confirmando a auditoria de horário.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
         }
       ]
     }
@@ -102,7 +175,7 @@
       "order": 1,
       "title": "Dica Técnica Nível 1",
       "penalty_points": 50,
-      "text": "Verifique o código de 7 caracteres citado no resumo do DOC-01."
+      "text": "Verifique o código de 7 caracteres citado no resumo do DOC-01 e no comprovante DOC-02."
     },
     {
       "id": "hint_f01_02",
@@ -118,10 +191,11 @@
     "motive_id": "mot_01",
     "key_evidence_id": "ev_audio_02",
     "debriefing_title": "Encerramento Técnico da Fixture",
-    "debriefing_markdown": "Fluxo completo validado: desbloqueio da Pasta 02, escuta do AUD-01 e acusação correta no servidor.",
+    "debriefing_markdown": "Fluxo completo validado: triagem no quadro cronológico, desbloqueio da Pasta 02, salto por timestamps em áudio/vídeo/depoimento e acusação correta no servidor.",
     "timeline": [
-      { "time": "22:00", "event": "Evento sintético 1 da linha do tempo." },
-      { "time": "23:00", "event": "Evento sintético 2 confirmado pelo AUD-01." }
+      { "time": "21:45", "event": "Boletim inicial lavrado na Portaria Central (DOC-01)." },
+      { "time": "22:10", "event": "Cancela Subsolo B registra o código PLK-4E21 (DOC-02)." },
+      { "time": "23:00", "event": "Gravação AUD-01 e CFTV VID-01 comprovam presença do Suspeito Alfa no setor restrito." }
     ]
   },
   "gm_layer": null

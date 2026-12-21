@@ -183,9 +183,12 @@ function createTrackAMemoryRepo() {
         owner_user_id: input.owner_user_id,
         mode: input.mode,
         status: 'active',
+        is_replay: false,
+        replay_count: 0,
         unlocked_folder_ids: [...input.unlocked_folder_ids],
         revealed_hint_ids: [],
         investigator_notes: '',
+        evidence_marks: {},
         wrong_unlock_attempts: 0,
         verdict_attempts: 0,
         final_score: null,
@@ -207,12 +210,28 @@ function createTrackAMemoryRepo() {
     async countRecentFailedUnlocks() {
       return 0;
     },
+    async listSessionEvents() {
+      return [];
+    },
     async insertSessionEvent() {},
     async updateProfileProgress() {},
+    async insertOfficialCaseResultIfFirst() {
+      return true;
+    },
+    async getOfficialCaseResult() {
+      return null;
+    },
+    async getCaseLeaderboard() {
+      return { total_ranked_solvers: 0, current_user_position: null, entries: [] };
+    },
+    async getGlobalHonorRoll() {
+      return { total_ranked_agents: 0, current_user_position: null, entries: [] };
+    },
     async getCommunityStats() {
       return null;
     },
     async recordFirstVerdictStat() {},
+    async recordFolderUnlockFailStat() {},
     async recordCaseCompletionStat() {},
     async createSignedAssetUrls(paths) {
       const out: Record<string, string> = {};

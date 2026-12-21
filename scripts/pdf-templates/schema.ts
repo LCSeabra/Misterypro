@@ -5,6 +5,8 @@ export const PdfArchetypeSchema = z.enum([
   'official-report',
   'ledger-receipt',
   'correspondence',
+  'press-clipping',
+  'ticket-stub',
 ]);
 
 export const PdfDocumentSpecSchema = z.object({

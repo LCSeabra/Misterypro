@@ -4,33 +4,43 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  CircleHelp,
   Download,
   FileCheck2,
   Gavel,
   Lightbulb,
+  LockOpen,
   Monitor,
   NotebookPen,
+  RotateCcw,
   Tv,
+  X,
 } from 'lucide-react';
 import type {
   EvidenceDTO,
+  EvidenceMark,
+  EvidenceMarksMap,
   FolderDTO,
   ProfileSummaryDTO,
   RevealHintResponse,
   TerminalStateDTO,
 } from '@/lib/contracts/terminal-dto.schema';
 import { DetectiveAvatar } from '@/components/agency/DetectiveAvatar';
-import { AudioEvidencePlayer } from '@/components/terminal/AudioEvidencePlayer';
+import {
+  AudioEvidencePlayer,
+  type AudioSeekRequest,
+} from '@/components/terminal/AudioEvidencePlayer';
 import { DetectiveNotebookDrawer } from '@/components/terminal/DetectiveNotebookDrawer';
 import { EvidenceLightboxDialog } from '@/components/terminal/EvidenceLightboxDialog';
 import { EvidenceViewer } from '@/components/terminal/EvidenceViewer';
 import { FolderSidebar } from '@/components/terminal/FolderSidebar';
 import { HintsDrawer } from '@/components/terminal/HintsDrawer';
+import { HowToPlayDialog } from '@/components/terminal/HowToPlayDialog';
+import { InvestigationBoardView } from '@/components/terminal/InvestigationBoardView';
 import { UnlockFolderDialog } from '@/components/terminal/UnlockFolderDialog';
 import { VerdictDialog } from '@/components/terminal/VerdictDialog';
 
 const TV_MODE_STORAGE_KEY = 'agencia_tv_mode';
-// Renova Signed URLs (TTL 60 min) silenciosamente a cada 45 min em partidas longas de sala
 const SIGNED_URL_REFRESH_INTERVAL_MS = 45 * 60 * 1000;
 
 interface TerminalWorkspaceProps {
@@ -49,19 +59,27 @@ function findFirstEvidence(state: TerminalStateDTO): EvidenceDTO | null {
 
 export function TerminalWorkspace({ initialState, profile }: TerminalWorkspaceProps) {
   const [terminalState, setTerminalState] = useState<TerminalStateDTO>(initialState);
-  const [activeView, setActiveView] = useState<'evidence' | 'suspects'>('evidence');
+  const [activeView, setActiveView] = useState<'evidence' | 'suspects' | 'board'>('evidence');
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceDTO | null>(() =>
     findFirstEvidence(initialState),
   );
   const [activeAudio, setActiveAudio] = useState<EvidenceDTO | null>(null);
+  const [audioSeekRequest, setAudioSeekRequest] = useState<AudioSeekRequest | null>(null);
+  const [currentAudioSeconds, setCurrentAudioSeconds] = useState<number>(-1);
   const [lightboxEvidence, setLightboxEvidence] = useState<EvidenceDTO | null>(null);
   const [folderToUnlock, setFolderToUnlock] = useState<FolderDTO | null>(null);
   const [isHintsOpen, setIsHintsOpen] = useState(false);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
+  const [isManualOpen, setIsManualOpen] = useState(false);
   const [isVerdictOpen, setIsVerdictOpen] = useState(false);
   const [notes, setNotes] = useState<string>(initialState.investigator_notes);
+  const [evidenceMarks, setEvidenceMarks] = useState<EvidenceMarksMap>(
+    initialState.evidence_marks,
+  );
   const [tvMode, setTvMode] = useState(false);
-  const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+  const [unlockedStamp, setUnlockedStamp] = useState<{ code: string; message: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     try {
@@ -85,6 +103,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
       if (!res.ok) return;
       const freshState = (await res.json()) as TerminalStateDTO;
       setTerminalState(freshState);
+      setEvidenceMarks(freshState.evidence_marks);
       setSelectedEvidence((prev) => {
         if (!prev) return prev;
         for (const folder of freshState.folders) {
@@ -126,11 +145,45 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
     });
   }
 
-  function handleFolderUnlocked(nextState: TerminalStateDTO, message: string) {
-    setTerminalState(nextState);
-    setBannerMessage(message);
+  async function handleMarkChange(evidenceId: string, nextMark: EvidenceMark | null) {
+    const previousMarks = evidenceMarks;
+    setEvidenceMarks((prev) => {
+      const copy = { ...prev };
+      if (nextMark === null) {
+        delete copy[evidenceId];
+      } else {
+        copy[evidenceId] = nextMark;
+      }
+      return copy;
+    });
 
-    // Seleciona automaticamente a primeira evidência da pasta recém-destravada
+    try {
+      const res = await fetch(`/api/sessions/${terminalState.session_id}/evidence-marks`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evidence_id: evidenceId, mark: nextMark }),
+      });
+      if (!res.ok) {
+        setEvidenceMarks(previousMarks);
+      }
+    } catch {
+      setEvidenceMarks(previousMarks);
+    }
+  }
+
+  function handlePlayAudio(ev: EvidenceDTO, seekSeconds?: number) {
+    setActiveAudio(ev);
+    if (seekSeconds !== undefined) {
+      setAudioSeekRequest({ seconds: seekSeconds, nonce: Date.now() });
+    }
+  }
+
+  function handleFolderUnlocked(nextState: TerminalStateDTO, message: string) {
+    const openedCode = folderToUnlock?.code ?? nextState.presentation.folder_singular.toUpperCase();
+    setTerminalState(nextState);
+    setEvidenceMarks(nextState.evidence_marks);
+    setUnlockedStamp({ code: openedCode, message });
+
     if (folderToUnlock) {
       const unlockedFolder = nextState.folders.find((f) => f.id === folderToUnlock.id);
       const firstNewEvidence = unlockedFolder?.evidences[0];
@@ -194,10 +247,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
   const hasNotes = notes.trim().length > 0;
 
   return (
-    <div
-      data-era={presentation.era}
-      className="era-shell flex min-h-dvh flex-col"
-    >
+    <div data-era={presentation.era} className="era-shell flex min-h-dvh flex-col">
       <a
         href="#terminal-content"
         className="visually-hidden fixed top-3 left-3 z-50 rounded-md bg-[var(--accent-amber)] px-4 py-2 font-semibold text-slate-950"
@@ -218,9 +268,17 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
             </Link>
 
             <div>
-              <p className="font-mono text-xs text-[var(--accent-amber)] uppercase">
-                {terminalState.case_code} • {presentation.era_badge_label}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-xs text-[var(--accent-amber)] uppercase">
+                  {terminalState.case_code} • {presentation.era_badge_label}
+                </p>
+                {terminalState.is_replay && (
+                  <span className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-950/60 px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-sky-300">
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Modo Sala / Revisão #{terminalState.replay_count}
+                  </span>
+                )}
+              </div>
               <h1 className="text-base font-bold text-[var(--text-primary)] sm:text-lg">
                 {terminalState.case_title}
               </h1>
@@ -228,7 +286,6 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Identidade do Detetive ativo na era */}
             {!tvMode && (
               <div className="hidden items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] py-1 pr-3 pl-1.5 xl:flex">
                 <DetectiveAvatar
@@ -256,6 +313,16 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
                 </strong>
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsManualOpen(true)}
+              aria-label={presentation.manual_dialog_title}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+            >
+              <CircleHelp className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
+              <span className="hidden sm:inline">{presentation.manual_button_label}</span>
+            </button>
 
             <button
               type="button"
@@ -338,19 +405,37 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         </div>
       </header>
 
-      {bannerMessage && (
+      {/* Carimbo/Selo de Desbloqueio */}
+      {unlockedStamp && (
         <div
           role="status"
           aria-live="polite"
-          className="border-b border-emerald-500/30 bg-emerald-950/50 px-6 py-2.5 text-center text-sm text-emerald-200"
+          className="border-b border-emerald-500/40 bg-emerald-950/60 px-6 py-3"
         >
-          {bannerMessage}
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded border-2 border-emerald-400/70 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-widest text-emerald-300 uppercase">
+                <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                SIGILO ROMPIDO • {unlockedStamp.code}
+              </span>
+              <p className="text-sm font-medium text-emerald-100">{unlockedStamp.message}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUnlockedStamp(null)}
+              aria-label="Ocultar aviso de desbloqueio"
+              className="cursor-pointer rounded p-1 text-emerald-300/80 hover:text-emerald-100"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[310px_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <FolderSidebar
           folders={terminalState.folders}
+          evidenceMarks={evidenceMarks}
           presentation={presentation}
           activeView={activeView}
           selectedEvidenceId={selectedEvidence?.id ?? null}
@@ -359,11 +444,23 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
             setActiveView('evidence');
           }}
           onSelectSuspects={() => setActiveView('suspects')}
+          onSelectBoard={() => setActiveView('board')}
           onRequestUnlockFolder={(folder) => setFolderToUnlock(folder)}
         />
 
         <main id="terminal-content" className="min-w-0">
-          {activeView === 'suspects' ? (
+          {activeView === 'board' ? (
+            <InvestigationBoardView
+              folders={terminalState.folders}
+              evidenceMarks={evidenceMarks}
+              suspects={terminalState.verdict_options.suspects}
+              presentation={presentation}
+              onInspectEvidence={(ev) => {
+                setSelectedEvidence(ev);
+                setActiveView('evidence');
+              }}
+            />
+          ) : activeView === 'suspects' ? (
             <section
               aria-labelledby="suspects-heading"
               className="era-panel space-y-4 rounded-2xl border p-5 sm:p-6"
@@ -404,9 +501,12 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
             <EvidenceViewer
               evidence={selectedEvidence}
               presentation={presentation}
+              currentMark={evidenceMarks[selectedEvidence.id] ?? null}
               isCurrentAudio={activeAudio?.id === selectedEvidence.id}
+              currentAudioSeconds={currentAudioSeconds}
               isInLightbox={lightboxEvidence?.id === selectedEvidence.id}
-              onPlayAudio={(ev) => setActiveAudio(ev)}
+              onMarkChange={(evId, nextMark) => void handleMarkChange(evId, nextMark)}
+              onPlayAudio={handlePlayAudio}
               onOpenLightbox={(ev) => setLightboxEvidence(ev)}
             />
           ) : (
@@ -419,7 +519,12 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
 
       <AudioEvidencePlayer
         evidence={activeAudio}
-        onDismiss={() => setActiveAudio(null)}
+        seekRequest={audioSeekRequest}
+        onTimeUpdate={setCurrentAudioSeconds}
+        onDismiss={() => {
+          setActiveAudio(null);
+          setCurrentAudioSeconds(-1);
+        }}
       />
 
       <EvidenceLightboxDialog
@@ -434,6 +539,12 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         notes={notes}
         onNotesChange={setNotes}
         onClose={() => setIsNotebookOpen(false)}
+      />
+
+      <HowToPlayDialog
+        isOpen={isManualOpen}
+        presentation={presentation}
+        onClose={() => setIsManualOpen(false)}
       />
 
       <UnlockFolderDialog

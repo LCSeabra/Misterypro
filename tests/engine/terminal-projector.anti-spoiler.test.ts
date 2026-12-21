@@ -320,7 +320,14 @@ describe('TerminalProjector — Suíte Canário Anti-Spoiler', () => {
         first_try_solves: 5,
         no_hint_solves: 3,
         total_solve_duration_seconds: 8 * 45 * 60, // 45 min média
+        fastest_solve_seconds: 25 * 60,
+        total_hints_used: 6,
+        total_wrong_unlocks: 12,
+        perfect_score_solves: 2,
+        score_bucket_counts: { '0': 2, '800_999': 6, '1000': 2 },
         first_attempt_suspect_counts: { susp_01: 4, susp_02: 6 },
+        first_attempt_motive_counts: { mot_01: 7, mot_02: 3 },
+        folder_wrong_attempt_counts: { folder_02: 9 },
       },
     });
 
@@ -332,11 +339,32 @@ describe('TerminalProjector — Suíte Canário Anti-Spoiler', () => {
       solve_rate_percent: 80,
       first_try_rate_percent: 50,
       no_hint_rate_percent: 30,
+      perfect_score_rate_percent: 20,
       avg_solve_minutes: 45,
+      fastest_solve_minutes: 25,
+      avg_hints_used: 0.6,
+      avg_wrong_unlocks: 1.2,
+      score_distribution: [
+        { bucket: '0', label: 'Arquivados (0 pts)', count: 2, percent: 20 },
+        { bucket: '100_599', label: '100 a 599 pts', count: 0, percent: 0 },
+        { bucket: '600_799', label: '600 a 799 pts', count: 0, percent: 0 },
+        { bucket: '800_999', label: '800 a 999 pts', count: 6, percent: 60 },
+        { bucket: '1000', label: 'Perfeito (1000 pts)', count: 2, percent: 20 },
+      ],
       first_attempt_suspect_breakdown: [
         { suspect_id: 'susp_01', suspect_name: 'Suspeito Um', percent: 40 },
         { suspect_id: 'susp_02', suspect_name: 'Suspeito Dois', percent: 60 },
       ],
+      first_attempt_motive_breakdown: [
+        { motive_id: 'mot_01', motive_label: 'Motivo 1', percent: 70 },
+        { motive_id: 'mot_02', motive_label: 'Motivo 2', percent: 30 },
+      ],
+      hardest_folder: {
+        folder_id: 'folder_02',
+        folder_code: 'PASTA 02',
+        folder_title: 'Arquivo Financeiro',
+        wrong_attempts_total: 9,
+      },
     });
   });
 });

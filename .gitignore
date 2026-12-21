@@ -18,6 +18,8 @@
 # Local case media staging (heavy/secret binaries live in private Supabase Storage)
 cases-data/*/assets/**/*.mp3
 cases-data/*/assets/**/*.wav
+cases-data/*/assets/**/*.mp4
+cases-data/*/assets/**/*.webm
 cases-data/*/assets/**/*.pdf
 cases-data/*/assets/**/*.webp
 cases-data/*/assets/**/*.png

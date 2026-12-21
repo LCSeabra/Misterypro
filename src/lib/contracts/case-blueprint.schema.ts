@@ -5,7 +5,14 @@ import { z } from 'zod';
  * Importação deste arquivo em `src/components/**` é proibida via ESLint.
  */
 
-export const EvidenceTypeSchema = z.enum(['document', 'photo', 'audio', 'record']);
+export const EvidenceTypeSchema = z.enum([
+  'document',
+  'photo',
+  'audio',
+  'video',
+  'testimony',
+  'record',
+]);
 
 export const BlueprintEraSchema = z.enum(['contemporary', 'medieval', 'antiquity']);
 
@@ -19,6 +26,9 @@ export const BlueprintPresentationOverridesSchema = z
     evidence_plural: z.string().min(1).optional(),
     suspects_tab_label: z.string().min(1).optional(),
     suspects_intro: z.string().min(1).optional(),
+    board_tab_label: z.string().min(1).optional(),
+    manual_button_label: z.string().min(1).optional(),
+    manual_dialog_title: z.string().min(1).optional(),
     locked_folder_notice: z.string().min(1).optional(),
     unlock_button_label: z.string().min(1).optional(),
     unlock_dialog_prefix: z.string().min(1).optional(),
@@ -35,6 +45,8 @@ export const BlueprintPresentationOverridesSchema = z
     dossier_pdf_button_label: z.string().min(1).optional(),
     audio_badge_label: z.string().min(1).optional(),
     audio_transcript_heading: z.string().min(1).optional(),
+    video_badge_label: z.string().min(1).optional(),
+    testimony_badge_label: z.string().min(1).optional(),
     report_badge_label: z.string().min(1).optional(),
     report_solved_title: z.string().min(1).optional(),
     report_closed_title: z.string().min(1).optional(),
@@ -83,6 +95,12 @@ export const CaseMotiveSchema = z.object({
   label: z.string().min(1),
 });
 
+export const TestimonySceneSchema = z.object({
+  start_seconds: z.number().int().nonnegative(),
+  image_storage_path: SafeStoragePathSchema,
+  caption: z.string().min(1).max(240),
+});
+
 export const CaseEvidenceSchema = z.object({
   id: z.string().min(1),
   code: z.string().min(1),
@@ -91,6 +109,10 @@ export const CaseEvidenceSchema = z.object({
   mime_type: z.string().min(1),
   storage_path: SafeStoragePathSchema,
   duration_seconds: z.number().int().positive().nullable().optional(),
+  in_world_date: z.string().min(1).max(80).nullable().optional(),
+  origin_label: z.string().min(1).max(100).nullable().optional(),
+  poster_storage_path: SafeStoragePathSchema.nullable().optional(),
+  testimony_scenes: z.array(TestimonySceneSchema).min(1).optional(),
   summary: z.string().min(1),
   transcript: z.string().nullable(),
   is_alibi_breaker_candidate: z.boolean(),
@@ -215,6 +237,26 @@ export const CaseBlueprintSchema = z
           });
         }
         evidenceMap.set(ev.id, ev);
+
+        // Regra histórica: gravação em vídeo é exclusiva da Era Contemporânea (Anos 90–2000)
+        if (ev.type === 'video' && bp.era !== 'contemporary') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              'Gravações de vídeo (type="video") são permitidas apenas na Era Contemporânea. Use type="testimony" (depoimento com ilustrações sincronizadas) em eras antigas.',
+            path: ['folders', folderIdx, 'evidences', evIdx, 'type'],
+          });
+        }
+
+        // Regra de depoimento reconstituído: exige cenas ilustradas sincronizadas
+        if (ev.type === 'testimony' && (!ev.testimony_scenes || ev.testimony_scenes.length === 0)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              'Evidências do tipo "testimony" exigem ao menos uma cena ilustrada em testimony_scenes.',
+            path: ['folders', folderIdx, 'evidences', evIdx, 'testimony_scenes'],
+          });
+        }
       });
     });
 
@@ -304,6 +346,7 @@ export const CaseBlueprintSchema = z
   });
 
 export type EvidenceType = z.infer<typeof EvidenceTypeSchema>;
+export type TestimonyScene = z.infer<typeof TestimonySceneSchema>;
 export type CaseScoringConfig = z.infer<typeof CaseScoringConfigSchema>;
 export type CaseSuspect = z.infer<typeof CaseSuspectSchema>;
 export type CaseMotive = z.infer<typeof CaseMotiveSchema>;

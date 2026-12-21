@@ -112,6 +112,14 @@ export function validateCaseDirectory(slug: string) {
   for (const folder of blueprint.folders) {
     for (const ev of folder.evidences) {
       referencedPaths.add(ev.storage_path);
+      if (ev.poster_storage_path) {
+        referencedPaths.add(ev.poster_storage_path);
+      }
+      if (ev.testimony_scenes) {
+        for (const scene of ev.testimony_scenes) {
+          referencedPaths.add(scene.image_storage_path);
+        }
+      }
     }
   }
   if (blueprint.gm_layer?.guide_pdf_storage_path) {

@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Clock,
   Compass,
+  Crown,
   Feather,
   FileCheck2,
   FolderLock,
@@ -15,12 +16,17 @@ import {
   Radio,
   Sparkles,
 } from 'lucide-react';
-import type { CaseSummaryDTO, ProfileSummaryDTO } from '@/lib/contracts/terminal-dto.schema';
+import type {
+  CaseSummaryDTO,
+  GlobalLeaderboardResponseDTO,
+  ProfileSummaryDTO,
+} from '@/lib/contracts/terminal-dto.schema';
 import {
   ERA_PRESENTATION_PRESETS,
   ORDERED_CASE_ERAS,
   type CaseEra,
 } from '@/lib/presentation/era-presets';
+import { AgencyHonorRollPanel } from '@/components/agency/AgencyHonorRollPanel';
 import { DetectiveBadgeCard } from '@/components/agency/DetectiveBadgeCard';
 import { DetectivePersonaModal } from '@/components/agency/DetectivePersonaModal';
 
@@ -39,10 +45,16 @@ const ERA_ICONS: Record<CaseEra, typeof Landmark> = {
 interface EraPortalExperienceProps {
   initialProfile: ProfileSummaryDTO;
   cases: CaseSummaryDTO[];
+  honorRoll: GlobalLeaderboardResponseDTO;
 }
 
-export function EraPortalExperience({ initialProfile, cases }: EraPortalExperienceProps) {
+export function EraPortalExperience({
+  initialProfile,
+  cases,
+  honorRoll,
+}: EraPortalExperienceProps) {
   const [profile, setProfile] = useState<ProfileSummaryDTO>(initialProfile);
+  const [hubTab, setHubTab] = useState<'cases' | 'honor_roll'>('cases');
   const [showPortal, setShowPortal] = useState<boolean>(initialProfile.selected_era === null);
   const [isUpdatingEra, setIsUpdatingEra] = useState(false);
   const [eraError, setEraError] = useState<string | null>(null);
@@ -400,7 +412,44 @@ export function EraPortalExperience({ initialProfile, cases }: EraPortalExperien
           </aside>
         )}
 
-        {/* Vitrine filtrada de dossiês da Era ativa */}
+        {/* Alternador entre Estante de Dossiês e Quadro Geral de Honra */}
+        <div
+          role="group"
+          aria-label="Seções da Central da Agência"
+          className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3"
+        >
+          <button
+            type="button"
+            onClick={() => setHubTab('cases')}
+            aria-pressed={hubTab === 'cases'}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-bold transition ${
+              hubTab === 'cases'
+                ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <FolderOpen className="h-4 w-4" aria-hidden="true" />
+            {presentation.cases_heading}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setHubTab('honor_roll')}
+            aria-pressed={hubTab === 'honor_roll'}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-bold transition ${
+              hubTab === 'honor_roll'
+                ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <Crown className="h-4 w-4" aria-hidden="true" />
+            Quadro Geral de Honra ({honorRoll.total_ranked_agents})
+          </button>
+        </div>
+
+        {hubTab === 'honor_roll' ? (
+          <AgencyHonorRollPanel honorRoll={honorRoll} activeEra={activeEra} />
+        ) : (
         <section aria-labelledby="cases-list-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
@@ -523,6 +572,7 @@ export function EraPortalExperience({ initialProfile, cases }: EraPortalExperien
             </ul>
           )}
         </section>
+        )}
       </main>
 
       <DetectivePersonaModal

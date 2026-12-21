@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   BaseAvatarTraitsSchema,
+  DetectiveAvatarSchema,
   EraPersonasMapSchema,
   UpsertEraPersonaRequestSchema,
 } from '@/lib/presentation/detective-avatar';
@@ -28,7 +29,17 @@ export const BadgeCodeSchema = z.enum([
 export const SessionStatusSchema = z.enum(['active', 'solved', 'closed']);
 export const CaseDifficultySchema = z.enum(['facil', 'medio', 'dificil']);
 export const CaseCatalogStatusSchema = z.enum(['draft', 'published', 'coming_soon']);
-export const EvidenceTypeDTOSchema = z.enum(['document', 'photo', 'audio', 'record']);
+export const EvidenceTypeDTOSchema = z.enum([
+  'document',
+  'photo',
+  'audio',
+  'video',
+  'testimony',
+  'record',
+]);
+
+export const EvidenceMarkSchema = z.enum(['reviewed', 'starred', 'ruled_out']);
+export const EvidenceMarksMapSchema = z.record(z.string().min(1), EvidenceMarkSchema);
 
 export const ApiErrorResponseSchema = z
   .object({
@@ -81,6 +92,14 @@ export const CasesListResponseDTOSchema = z
   })
   .strict();
 
+export const TestimonySceneDTOSchema = z
+  .object({
+    start_seconds: z.number().int().nonnegative(),
+    image_signed_url: z.string().url(),
+    caption: z.string().min(1),
+  })
+  .strict();
+
 export const EvidenceDTOSchema = z
   .object({
     id: z.string().min(1),
@@ -90,6 +109,10 @@ export const EvidenceDTOSchema = z
     mime_type: z.string().min(1),
     signed_url: z.string().url(),
     duration_seconds: z.number().int().positive().nullable().optional(),
+    in_world_date: z.string().nullable().optional(),
+    origin_label: z.string().nullable().optional(),
+    poster_signed_url: z.string().url().nullable().optional(),
+    testimony_scenes: z.array(TestimonySceneDTOSchema).optional(),
     summary: z.string().min(1),
     transcript: z.string().nullable(),
   })
@@ -162,13 +185,29 @@ export const VerdictEvidenceOptionDTOSchema = z
   })
   .strict();
 
+export const ScoreBucketKeySchema = z.enum(['0', '100_599', '600_799', '800_999', '1000']);
+
+export const ScoreDistributionItemDTOSchema = z
+  .object({
+    bucket: ScoreBucketKeySchema,
+    label: z.string().min(1),
+    count: z.number().int().nonnegative(),
+    percent: z.number().min(0).max(100),
+  })
+  .strict();
+
 export const CommunityStatsDTOSchema = z
   .object({
     total_finished: z.number().int().nonnegative(),
     solve_rate_percent: z.number().min(0).max(100),
     first_try_rate_percent: z.number().min(0).max(100),
     no_hint_rate_percent: z.number().min(0).max(100),
+    perfect_score_rate_percent: z.number().min(0).max(100),
     avg_solve_minutes: z.number().nonnegative(),
+    fastest_solve_minutes: z.number().nonnegative().nullable(),
+    avg_hints_used: z.number().nonnegative(),
+    avg_wrong_unlocks: z.number().nonnegative(),
+    score_distribution: z.array(ScoreDistributionItemDTOSchema),
     first_attempt_suspect_breakdown: z.array(
       z
         .object({
@@ -178,6 +217,145 @@ export const CommunityStatsDTOSchema = z
         })
         .strict(),
     ),
+    first_attempt_motive_breakdown: z.array(
+      z
+        .object({
+          motive_id: z.string().min(1),
+          motive_label: z.string().min(1),
+          percent: z.number().min(0).max(100),
+        })
+        .strict(),
+    ),
+    hardest_folder: z
+      .object({
+        folder_id: z.string().min(1),
+        folder_code: z.string().min(1),
+        folder_title: z.string().min(1),
+        wrong_attempts_total: z.number().int().positive(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
+export const InvestigatorArchetypeCodeSchema = z.enum([
+  'mente_cirurgica',
+  'perito_metodico',
+  'intuicao_implacavel',
+  'detetive_resiliente',
+  'inquerito_arquivado',
+]);
+
+export const AutopsyStepKindSchema = z.enum([
+  'session_started',
+  'unlock_failed',
+  'folder_unlocked',
+  'hint_revealed',
+  'verdict_failed',
+  'verdict_resolved',
+]);
+
+export const AutopsyTimelineStepDTOSchema = z
+  .object({
+    offset_seconds: z.number().int().nonnegative(),
+    offset_label: z.string().min(1),
+    kind: AutopsyStepKindSchema,
+    label: z.string().min(1),
+    detail: z.string().nullable(),
+  })
+  .strict();
+
+export const SessionAutopsyDTOSchema = z
+  .object({
+    duration_seconds: z.number().int().nonnegative(),
+    base_points: z.number().int().positive(),
+    hint_penalty_points: z.number().int().nonnegative(),
+    verdict_penalty_points: z.number().int().nonnegative(),
+    final_score: z.number().int().nonnegative(),
+    score_percentile: z.number().min(0).max(100),
+    unlock_attempts_total: z.number().int().nonnegative(),
+    unlock_first_try_count: z.number().int().nonnegative(),
+    unlock_accuracy_percent: z.number().min(0).max(100),
+    folders_unlocked_count: z.number().int().nonnegative(),
+    folders_total_count: z.number().int().positive(),
+    hidden_folders_discovered_count: z.number().int().nonnegative(),
+    hidden_folders_total_count: z.number().int().nonnegative(),
+    evidences_unlocked_count: z.number().int().nonnegative(),
+    evidences_reviewed_count: z.number().int().nonnegative(),
+    evidences_starred_count: z.number().int().nonnegative(),
+    key_evidence_was_starred: z.boolean(),
+    archetype: z
+      .object({
+        code: InvestigatorArchetypeCodeSchema,
+        title: z.string().min(1),
+        description: z.string().min(1),
+      })
+      .strict(),
+    curiosities: z.array(
+      z
+        .object({
+          title: z.string().min(1),
+          detail: z.string().min(1),
+        })
+        .strict(),
+    ),
+    journey_steps: z.array(AutopsyTimelineStepDTOSchema),
+  })
+  .strict();
+
+export const OfficialRecordSummaryDTOSchema = z
+  .object({
+    status: z.enum(['solved', 'closed']),
+    final_score: z.number().int().nonnegative(),
+    duration_seconds: z.number().int().nonnegative(),
+    verdict_attempts: z.number().int().positive(),
+    hints_used_count: z.number().int().nonnegative(),
+    earned_badges: z.array(BadgeCodeSchema),
+    completed_at: z.string().min(1),
+    rank_position: z.number().int().positive().nullable(),
+  })
+  .strict();
+
+export const CaseLeaderboardEntryDTOSchema = z
+  .object({
+    position: z.number().int().positive(),
+    is_current_user: z.boolean(),
+    codename: z.string().min(1),
+    rank: DetectiveRankSchema,
+    avatar: DetectiveAvatarSchema.nullable(),
+    final_score: z.number().int().nonnegative(),
+    duration_seconds: z.number().int().nonnegative(),
+    earned_badges: z.array(BadgeCodeSchema),
+  })
+  .strict();
+
+export const CaseLeaderboardDTOSchema = z
+  .object({
+    total_ranked_solvers: z.number().int().nonnegative(),
+    current_user_position: z.number().int().positive().nullable(),
+    entries: z.array(CaseLeaderboardEntryDTOSchema),
+  })
+  .strict();
+
+export const GlobalLeaderboardEntryDTOSchema = z
+  .object({
+    position: z.number().int().positive(),
+    is_current_user: z.boolean(),
+    codename: z.string().min(1),
+    rank: DetectiveRankSchema,
+    era: CaseEraSchema,
+    avatar: DetectiveAvatarSchema.nullable(),
+    cases_solved_count: z.number().int().nonnegative(),
+    total_score: z.number().int().nonnegative(),
+    badges_count: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export const GlobalLeaderboardResponseDTOSchema = z
+  .object({
+    total_ranked_agents: z.number().int().nonnegative(),
+    current_user_position: z.number().int().positive().nullable(),
+    entries: z.array(GlobalLeaderboardEntryDTOSchema),
   })
   .strict();
 
@@ -203,6 +381,9 @@ export const ResolutionDTOSchema = z
       })
       .strict(),
     community_stats: CommunityStatsDTOSchema,
+    autopsy: SessionAutopsyDTOSchema.optional(),
+    official_record: OfficialRecordSummaryDTOSchema.nullable().optional(),
+    case_leaderboard: CaseLeaderboardDTOSchema.optional(),
   })
   .strict();
 
@@ -214,11 +395,14 @@ export const TerminalStateDTOSchema = z
     case_title: z.string().min(1),
     presentation: CasePresentationSchema,
     status: SessionStatusSchema,
+    is_replay: z.boolean(),
+    replay_count: z.number().int().nonnegative(),
     verdict_attempts: z.number().int().nonnegative(),
     max_verdict_attempts: z.number().int().positive(),
     projected_max_score: z.number().int().nonnegative(),
     has_printable_dossier: z.boolean(),
     investigator_notes: z.string().max(12000),
+    evidence_marks: EvidenceMarksMapSchema,
     folders: z.array(FolderDTOSchema),
     hints: z.array(HintDTOSchema),
     verdict_options: z
@@ -265,6 +449,35 @@ export const UpdateSessionNotesResponseSchema = z
   .object({
     saved: z.literal(true),
     length: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export const UpdateEvidenceMarkRequestSchema = z
+  .object({
+    evidence_id: z.string().min(1).max(120),
+    mark: EvidenceMarkSchema.nullable(),
+  })
+  .strict();
+
+export const UpdateEvidenceMarkResponseSchema = z
+  .object({
+    saved: z.literal(true),
+    evidence_marks: EvidenceMarksMapSchema,
+  })
+  .strict();
+
+export const ReplaySessionRequestSchema = z
+  .object({
+    clear_notes: z.boolean().default(false),
+  })
+  .strict();
+
+export const ReplaySessionResponseSchema = z
+  .object({
+    session_id: z.string().uuid(),
+    is_replay: z.literal(true),
+    replay_count: z.number().int().positive(),
+    redirect_to: z.string().min(1),
   })
   .strict();
 
@@ -359,17 +572,34 @@ export type DetectiveRank = z.infer<typeof DetectiveRankSchema>;
 export type BadgeCode = z.infer<typeof BadgeCodeSchema>;
 export type SessionStatus = z.infer<typeof SessionStatusSchema>;
 export type CaseDifficulty = z.infer<typeof CaseDifficultySchema>;
+export type EvidenceMark = z.infer<typeof EvidenceMarkSchema>;
+export type EvidenceMarksMap = z.infer<typeof EvidenceMarksMapSchema>;
+export type TestimonySceneDTO = z.infer<typeof TestimonySceneDTOSchema>;
 export type ProfileSummaryDTO = z.infer<typeof ProfileSummaryDTOSchema>;
 export type CaseSummaryDTO = z.infer<typeof CaseSummaryDTOSchema>;
 export type EvidenceDTO = z.infer<typeof EvidenceDTOSchema>;
 export type FolderDTO = z.infer<typeof FolderDTOSchema>;
 export type HintDTO = z.infer<typeof HintDTOSchema>;
+export type ScoreBucketKey = z.infer<typeof ScoreBucketKeySchema>;
+export type ScoreDistributionItemDTO = z.infer<typeof ScoreDistributionItemDTOSchema>;
 export type CommunityStatsDTO = z.infer<typeof CommunityStatsDTOSchema>;
+export type InvestigatorArchetypeCode = z.infer<typeof InvestigatorArchetypeCodeSchema>;
+export type AutopsyTimelineStepDTO = z.infer<typeof AutopsyTimelineStepDTOSchema>;
+export type SessionAutopsyDTO = z.infer<typeof SessionAutopsyDTOSchema>;
+export type OfficialRecordSummaryDTO = z.infer<typeof OfficialRecordSummaryDTOSchema>;
+export type CaseLeaderboardEntryDTO = z.infer<typeof CaseLeaderboardEntryDTOSchema>;
+export type CaseLeaderboardDTO = z.infer<typeof CaseLeaderboardDTOSchema>;
+export type GlobalLeaderboardEntryDTO = z.infer<typeof GlobalLeaderboardEntryDTOSchema>;
+export type GlobalLeaderboardResponseDTO = z.infer<typeof GlobalLeaderboardResponseDTOSchema>;
 export type ResolutionDTO = z.infer<typeof ResolutionDTOSchema>;
 export type TerminalStateDTO = z.infer<typeof TerminalStateDTOSchema>;
 export type UpdateSelectedEraRequest = z.infer<typeof UpdateSelectedEraRequestSchema>;
 export type UpdateSessionNotesRequest = z.infer<typeof UpdateSessionNotesRequestSchema>;
 export type UpdateSessionNotesResponse = z.infer<typeof UpdateSessionNotesResponseSchema>;
+export type UpdateEvidenceMarkRequest = z.infer<typeof UpdateEvidenceMarkRequestSchema>;
+export type UpdateEvidenceMarkResponse = z.infer<typeof UpdateEvidenceMarkResponseSchema>;
+export type ReplaySessionRequest = z.infer<typeof ReplaySessionRequestSchema>;
+export type ReplaySessionResponse = z.infer<typeof ReplaySessionResponseSchema>;
 export type StartSessionRequest = z.infer<typeof StartSessionRequestSchema>;
 export type UnlockFolderRequest = z.infer<typeof UnlockFolderRequestSchema>;
 export type UnlockFolderResponse = z.infer<typeof UnlockFolderResponseSchema>;

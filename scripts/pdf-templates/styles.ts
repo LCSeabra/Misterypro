@@ -330,6 +330,68 @@ export const BASE_PRINT_CSS = `
     margin: 10px 0;
   }
 
+  /* Arquétipo: press-clipping (Recorte de Imprensa / Édito em 2 colunas) */
+  .press-masthead {
+    border-top: 3px double currentColor;
+    border-bottom: 3px double currentColor;
+    padding: 8px 0;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .press-masthead-name {
+    font-size: 15pt;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .press-masthead-meta {
+    font-size: 8.5pt;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    margin: 3px 0 0 0;
+  }
+
+  .press-headline {
+    font-size: 20pt;
+    font-weight: 800;
+    line-height: 1.18;
+    margin: 0 0 12px 0;
+  }
+
+  .press-columns {
+    column-count: 2;
+    column-gap: 18px;
+    column-rule: 1px solid rgba(15, 23, 42, 0.22);
+  }
+
+  .press-columns .section-heading {
+    break-after: avoid;
+    margin-top: 10px;
+  }
+
+  /* Arquétipo: ticket-stub (Recibo / Comprovante / Salvo-Conduto destacado) */
+  .ticket-card {
+    border: 2px dashed rgba(15, 23, 42, 0.55);
+    padding: 16px 18px;
+    margin: 12px 0;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .ticket-serial-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed rgba(15, 23, 42, 0.35);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+
   .ledger-table {
     width: 100%;
     border-collapse: collapse;

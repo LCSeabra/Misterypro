@@ -1,69 +1,190 @@
 'use client';
 
-import { useState } from 'react';
-import { ExternalLink, Headphones, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
-import type { EvidenceDTO } from '@/lib/contracts/terminal-dto.schema';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Film,
+  Headphones,
+  MapPin,
+  Maximize2,
+  Star,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import type { EvidenceDTO, EvidenceMark } from '@/lib/contracts/terminal-dto.schema';
 import type { CasePresentation } from '@/lib/presentation/era-presets';
+import { TestimonyReenactmentViewer } from '@/components/terminal/TestimonyReenactmentViewer';
+import { TimedMediaTranscript } from '@/components/terminal/TimedMediaTranscript';
 
 interface EvidenceViewerProps {
   evidence: EvidenceDTO;
   presentation: CasePresentation;
+  currentMark: EvidenceMark | null;
   isCurrentAudio: boolean;
+  currentAudioSeconds?: number;
   isInLightbox?: boolean;
-  onPlayAudio: (evidence: EvidenceDTO) => void;
+  onMarkChange: (evidenceId: string, nextMark: EvidenceMark | null) => void;
+  onPlayAudio: (evidence: EvidenceDTO, seekSeconds?: number) => void;
   onOpenLightbox: (evidence: EvidenceDTO) => void;
 }
+
+const VIDEO_SPEEDS = [1, 1.25, 1.5] as const;
 
 export function EvidenceViewer({
   evidence,
   presentation,
+  currentMark,
   isCurrentAudio,
+  currentAudioSeconds = -1,
   isInLightbox = false,
+  onMarkChange,
   onPlayAudio,
   onOpenLightbox,
 }: EvidenceViewerProps) {
   const [zoomed, setZoomed] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoTime, setVideoTime] = useState(0);
+  const [videoSpeedIdx, setVideoSpeedIdx] = useState(0);
+
+  useEffect(() => {
+    setZoomed(false);
+    setVideoTime(0);
+    setVideoSpeedIdx(0);
+  }, [evidence.id]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.playbackRate = VIDEO_SPEEDS[videoSpeedIdx] ?? 1;
+  }, [videoSpeedIdx]);
+
+  function toggleMark(target: EvidenceMark) {
+    onMarkChange(evidence.id, currentMark === target ? null : target);
+  }
+
+  function seekVideo(seconds: number) {
+    const v = videoRef.current;
+    setVideoTime(seconds);
+    if (!v) return;
+    v.currentTime = seconds;
+    void v.play().catch(() => {});
+  }
+
+  const videoSpeed = VIDEO_SPEEDS[videoSpeedIdx] ?? 1;
 
   return (
     <article
       aria-labelledby="evidence-viewer-title"
       className="era-panel flex flex-col gap-5 rounded-2xl border p-5 sm:p-6"
     >
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-        <div>
-          <span className="inline-block rounded border border-amber-500/40 bg-[var(--accent-amber-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent-amber)]">
-            {evidence.code}
-          </span>
-          <h2
-            id="evidence-viewer-title"
-            className="mt-2 text-2xl font-bold text-[var(--text-primary)]"
-          >
-            {evidence.title}
-          </h2>
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{evidence.summary}</p>
+      <header className="space-y-4 border-b border-[var(--border-subtle)] pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-block rounded border border-amber-500/40 bg-[var(--accent-amber-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent-amber)]">
+                {evidence.code}
+              </span>
+              {evidence.in_world_date && (
+                <span className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
+                  <Clock className="h-3 w-3 text-[var(--accent-amber)]" aria-hidden="true" />
+                  {evidence.in_world_date}
+                </span>
+              )}
+              {evidence.origin_label && (
+                <span className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+                  <MapPin className="h-3 w-3" aria-hidden="true" />
+                  {evidence.origin_label}
+                </span>
+              )}
+            </div>
+
+            <h2
+              id="evidence-viewer-title"
+              className="text-2xl font-bold text-[var(--text-primary)]"
+            >
+              {evidence.title}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">{evidence.summary}</p>
+          </div>
+
+          {(evidence.type === 'document' || evidence.type === 'record') && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(evidence)}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                Tela cheia
+              </button>
+              <a
+                href={evidence.signed_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                Abrir em nova aba
+              </a>
+            </div>
+          )}
         </div>
 
-        {(evidence.type === 'document' || evidence.type === 'record') && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenLightbox(evidence)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-4 py-2 text-sm font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
-            >
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-              Tela cheia
-            </button>
-            <a
-              href={evidence.signed_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
-            >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              Abrir em nova aba
-            </a>
-          </div>
-        )}
+        {/* Barra de Triagem Forense em 1 clique */}
+        <div
+          role="group"
+          aria-label="Triagem forense desta evidência"
+          className="flex flex-wrap items-center gap-2 pt-1"
+        >
+          <span className="font-mono text-[0.7rem] tracking-wider text-[var(--text-muted)] uppercase">
+            Triagem:
+          </span>
+
+          <button
+            type="button"
+            onClick={() => toggleMark('reviewed')}
+            aria-pressed={currentMark === 'reviewed'}
+            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              currentMark === 'reviewed'
+                ? 'border-emerald-500/70 bg-emerald-950/60 text-emerald-200'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+            Analisada
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleMark('starred')}
+            aria-pressed={currentMark === 'starred'}
+            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              currentMark === 'starred'
+                ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <Star className="h-3.5 w-3.5 text-[var(--accent-amber)]" aria-hidden="true" />
+            Pista-Chave ★
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleMark('ruled_out')}
+            aria-pressed={currentMark === 'ruled_out'}
+            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              currentMark === 'ruled_out'
+                ? 'border-slate-400/60 bg-slate-800/70 text-slate-200'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <Ban className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            Descartada
+          </button>
+        </div>
       </header>
 
       {(evidence.type === 'document' || evidence.type === 'record') && (
@@ -89,7 +210,7 @@ export function EvidenceViewer({
               type="button"
               onClick={() => setZoomed((prev) => !prev)}
               aria-pressed={zoomed}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)]"
             >
               {zoomed ? (
                 <>
@@ -107,7 +228,7 @@ export function EvidenceViewer({
             <button
               type="button"
               onClick={() => onOpenLightbox(evidence)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-4 py-2 text-sm font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
             >
               <Maximize2 className="h-4 w-4" aria-hidden="true" />
               Inspecionar (Lightbox)
@@ -161,22 +282,74 @@ export function EvidenceViewer({
           </div>
 
           {evidence.transcript && (
-            <section
-              aria-labelledby="audio-transcript-heading"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-5"
-            >
-              <h3
-                id="audio-transcript-heading"
-                className="font-mono text-xs font-semibold tracking-[0.2em] text-[var(--accent-amber)] uppercase"
-              >
-                {presentation.audio_transcript_heading}
-              </h3>
-              <p className="mt-3 whitespace-pre-wrap font-mono text-sm leading-relaxed text-[var(--text-primary)]">
-                {evidence.transcript}
-              </p>
-            </section>
+            <TimedMediaTranscript
+              heading={presentation.audio_transcript_heading}
+              transcript={evidence.transcript}
+              currentSeconds={isCurrentAudio ? currentAudioSeconds : -1}
+              onSeekToSeconds={(seconds) => onPlayAudio(evidence, seconds)}
+            />
           )}
         </div>
+      )}
+
+      {/* Gravação em Vídeo (Exclusiva da Era Contemporânea Anos 90–2000) */}
+      {evidence.type === 'video' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/35 bg-sky-950/30 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <Film className="h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
+              <div>
+                <p className="font-mono text-xs font-bold tracking-wider text-sky-300 uppercase">
+                  {presentation.video_badge_label}
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {evidence.duration_seconds
+                    ? `Duração da fita: ${evidence.duration_seconds}s`
+                    : 'Registro magnético recuperado da perícia'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setVideoSpeedIdx((prev) => (prev + 1) % VIDEO_SPEEDS.length)}
+              className="min-h-9 cursor-pointer rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 font-mono text-xs font-semibold text-[var(--text-primary)] hover:border-sky-400"
+            >
+              Velocidade: {videoSpeed}x
+            </button>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border-2 border-[var(--border-strong)] bg-black shadow-2xl">
+            <video
+              ref={videoRef}
+              controls
+              playsInline
+              preload="metadata"
+              width={1280}
+              height={720}
+              poster={evidence.poster_signed_url ?? undefined}
+              src={evidence.signed_url}
+              onTimeUpdate={(e) => setVideoTime(e.currentTarget.currentTime)}
+              className="aspect-video max-h-[62dvh] w-full bg-black object-contain"
+            >
+              Seu navegador não suporta reprodução de vídeo nativo.
+            </video>
+          </div>
+
+          {evidence.transcript && (
+            <TimedMediaTranscript
+              heading="Registro de Áudio / Legenda da Gravação"
+              transcript={evidence.transcript}
+              currentSeconds={videoTime}
+              onSeekToSeconds={seekVideo}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Depoimento Falado com Reconstituição Visual Ilustrada (Antiguidade & Idade Média) */}
+      {evidence.type === 'testimony' && (
+        <TestimonyReenactmentViewer evidence={evidence} presentation={presentation} />
       )}
     </article>
   );

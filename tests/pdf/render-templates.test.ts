@@ -64,6 +64,34 @@ describe('Fábrica Multi-Era HTML/CSS -> PDF A4', () => {
     expect(html).toContain('era-seal--medieval');
   });
 
+  it('renderiza os novos arquétipos press-clipping (2 colunas) e ticket-stub (comprovante autenticado) nas 3 eras', () => {
+    for (const era of ['contemporary', 'medieval', 'antiquity'] as const) {
+      const pressHtml = renderSingleDocumentHtml(
+        makeDoc({
+          archetype: 'press-clipping',
+          title: 'Manchete Forense Extra',
+        }),
+        era,
+      );
+      expect(pressHtml).toContain(`sheet--${era}`);
+      expect(pressHtml).toContain('press-masthead');
+      expect(pressHtml).toContain('press-headline');
+      expect(pressHtml).toContain('press-columns');
+
+      const ticketHtml = renderSingleDocumentHtml(
+        makeDoc({
+          archetype: 'ticket-stub',
+          protocol_number: 'TCK-9901',
+        }),
+        era,
+      );
+      expect(ticketHtml).toContain(`sheet--${era}`);
+      expect(ticketHtml).toContain('ticket-card');
+      expect(ticketHtml).toContain('ticket-serial-bar');
+      expect(ticketHtml).toContain('AUTENTICAÇÃO: TCK-9901');
+    }
+  });
+
   it('ANTI-SPOILER: exclui documentos de pastas trancadas (is_initial = false) do Dossiê Inicial Imprimível', () => {
     const blueprint = CaseBlueprintSchema.parse({
       schema_version: 1,

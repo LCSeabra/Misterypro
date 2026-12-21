@@ -7,6 +7,7 @@ import type {
   AuthenticatedUser,
   CaseCatalogRecord,
   InvestigationSessionRecord,
+  OfficialResultRecord,
   ProfileRecord,
   SessionEventType,
   SessionRepository,
@@ -136,6 +137,7 @@ function createInMemoryRepository() {
   const profiles = new Map<string, ProfileRecord>();
   const entitlements: Array<{ email: string; userId: string | null; caseId: string; status: 'active' | 'revoked' }> = [];
   const sessions = new Map<string, InvestigationSessionRecord>();
+  const officialResults = new Map<string, OfficialResultRecord>();
   const events: Array<{
     session_id: string;
     user_id: string;
@@ -239,9 +241,12 @@ function createInMemoryRepository() {
         owner_user_id: input.owner_user_id,
         mode: input.mode,
         status: 'active',
+        is_replay: false,
+        replay_count: 0,
         unlocked_folder_ids: [...input.unlocked_folder_ids],
         revealed_hint_ids: [],
         investigator_notes: '',
+        evidence_marks: {},
         wrong_unlock_attempts: 0,
         verdict_attempts: 0,
         final_score: null,
@@ -279,6 +284,16 @@ function createInMemoryRepository() {
           Date.parse(e.created_at) >= sinceMs,
       ).length;
     },
+    async listSessionEvents(sessionId) {
+      return events
+        .filter((e) => e.session_id === sessionId)
+        .map((e) => ({
+          event_type: e.event_type,
+          is_success: e.is_success,
+          payload: e.payload,
+          created_at: e.created_at,
+        }));
+    },
     async insertSessionEvent(input) {
       events.push({ ...input, created_at: new Date(clockMs).toISOString() });
     },
@@ -288,13 +303,38 @@ function createInMemoryRepository() {
         profiles.set(userId, { ...p, ...patch });
       }
     },
+    async insertOfficialCaseResultIfFirst(input) {
+      const key = `${input.case_id}:${input.user_id}`;
+      if (officialResults.has(key)) return false;
+      officialResults.set(key, input);
+      return true;
+    },
+    async getOfficialCaseResult(cId, userId) {
+      return officialResults.get(`${cId}:${userId}`) ?? null;
+    },
+    async getCaseLeaderboard() {
+      return { total_ranked_solvers: 0, current_user_position: null, entries: [] };
+    },
+    async getGlobalHonorRoll() {
+      return { total_ranked_agents: 0, current_user_position: null, entries: [] };
+    },
     async getCommunityStats() {
       return stats;
     },
-    async recordFirstVerdictStat(_cId, suspectId) {
+    async recordFirstVerdictStat(_cId, suspectId, motiveId) {
       const counts = stats.first_attempt_suspect_counts ?? {};
       counts[suspectId] = (counts[suspectId] ?? 0) + 1;
       stats.first_attempt_suspect_counts = counts;
+      if (motiveId) {
+        const mCounts = stats.first_attempt_motive_counts ?? {};
+        mCounts[motiveId] = (mCounts[motiveId] ?? 0) + 1;
+        stats.first_attempt_motive_counts = mCounts;
+      }
+    },
+    async recordFolderUnlockFailStat(_cId, folderId) {
+      const fCounts = stats.folder_wrong_attempt_counts ?? {};
+      fCounts[folderId] = (fCounts[folderId] ?? 0) + 1;
+      stats.folder_wrong_attempt_counts = fCounts;
     },
     async recordCaseCompletionStat(input) {
       stats.total_finished += 1;

@@ -1,11 +1,19 @@
 import 'server-only';
 import { CaseBlueprintSchema, type CaseBlueprint } from '@/lib/contracts/case-blueprint.schema';
-import type {
-  BadgeCode,
-  CaseDifficulty,
-  DetectiveRank,
-  SessionStatus,
+import {
+  EvidenceMarksMapSchema,
+  type BadgeCode,
+  type CaseDifficulty,
+  type CaseLeaderboardDTO,
+  type DetectiveRank,
+  type EvidenceMarksMap,
+  type GlobalLeaderboardResponseDTO,
+  type SessionStatus,
 } from '@/lib/contracts/terminal-dto.schema';
+import {
+  resolvePublicLeaderboardCodename,
+  type SessionEventAuditRow,
+} from '@/lib/engine/analytics';
 import type { RawCommunityStatsRow } from '@/lib/engine/terminal-projector';
 import {
   parseSafeBaseAvatar,
@@ -17,6 +25,7 @@ import type {
   AuthenticatedUser,
   CaseCatalogRecord,
   InvestigationSessionRecord,
+  OfficialResultRecord,
   ProfileRecord,
   SessionEventType,
   SessionRepository,
@@ -60,6 +69,27 @@ function mapCaseRow(row: Record<string, unknown>): CaseCatalogRecord {
     status: row.status as CaseCatalogRecord['status'],
     season_number: Number(row.season_number),
     order_index: Number(row.order_index),
+  };
+}
+
+function parseSafeEvidenceMarks(raw: unknown): EvidenceMarksMap {
+  const parsed = EvidenceMarksMapSchema.safeParse(raw);
+  return parsed.success ? parsed.data : {};
+}
+
+function mapOfficialResultRow(row: Record<string, unknown>): OfficialResultRecord {
+  return {
+    case_id: row.case_id as string,
+    user_id: row.user_id as string,
+    status: row.status as 'solved' | 'closed',
+    final_score: Number(row.final_score ?? 0),
+    duration_seconds: Number(row.duration_seconds ?? 60),
+    verdict_attempts: Number(row.verdict_attempts ?? 1),
+    hints_used_count: Number(row.hints_used_count ?? 0),
+    wrong_unlock_attempts: Number(row.wrong_unlock_attempts ?? 0),
+    unlocked_folders_count: Number(row.unlocked_folders_count ?? 1),
+    earned_badges: (row.earned_badges as BadgeCode[] | null) ?? [],
+    completed_at: row.completed_at as string,
   };
 }
 
@@ -312,7 +342,6 @@ export function createSupabaseSessionRepository(): SessionRepository {
         .single();
 
       if (error) {
-        // Recuperação idempotente se duas abas criarem a sessão no mesmo milissegundo
         if ((error as { code?: string }).code === '23505') {
           const existing = await this.getSessionByUserAndCase(
             input.owner_user_id,
@@ -371,6 +400,25 @@ export function createSupabaseSessionRepository(): SessionRepository {
       return count ?? 0;
     },
 
+    async listSessionEvents(sessionId: string): Promise<SessionEventAuditRow[]> {
+      const { data, error } = await admin
+        .from('session_events')
+        .select('event_type, is_success, payload, created_at')
+        .eq('session_id', sessionId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      return (data ?? []).map((row) => ({
+        event_type: row.event_type as SessionEventAuditRow['event_type'],
+        is_success: Boolean(row.is_success),
+        payload: (row.payload as Record<string, unknown> | null) ?? {},
+        created_at: row.created_at as string,
+      }));
+    },
+
     async insertSessionEvent(input: {
       session_id: string;
       user_id: string;
@@ -401,11 +449,206 @@ export function createSupabaseSessionRepository(): SessionRepository {
       }
     },
 
+    async insertOfficialCaseResultIfFirst(input: OfficialResultRecord): Promise<boolean> {
+      const existing = await this.getOfficialCaseResult(input.case_id, input.user_id);
+      if (existing) {
+        return false;
+      }
+
+      const { error } = await admin.from('case_official_results').insert({
+        case_id: input.case_id,
+        user_id: input.user_id,
+        status: input.status,
+        final_score: input.final_score,
+        duration_seconds: Math.max(60, input.duration_seconds),
+        verdict_attempts: Math.max(1, input.verdict_attempts),
+        hints_used_count: Math.max(0, input.hints_used_count),
+        wrong_unlock_attempts: Math.max(0, input.wrong_unlock_attempts),
+        unlocked_folders_count: Math.max(1, input.unlocked_folders_count),
+        earned_badges: input.earned_badges,
+        completed_at: input.completed_at,
+      });
+
+      if (error) {
+        if ((error as { code?: string }).code === '23505') {
+          return false;
+        }
+        throw error;
+      }
+
+      return true;
+    },
+
+    async getOfficialCaseResult(
+      caseId: string,
+      userId: string,
+    ): Promise<OfficialResultRecord | null> {
+      const { data, error } = await admin
+        .from('case_official_results')
+        .select('*')
+        .eq('case_id', caseId)
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (error) {
+        throw error;
+      }
+
+      return data ? mapOfficialResultRow(data as Record<string, unknown>) : null;
+    },
+
+    async getCaseLeaderboard(
+      caseId: string,
+      era: CaseEra,
+      currentUserId: string,
+      limit: number = 15,
+    ): Promise<CaseLeaderboardDTO> {
+      // Busca todos os solucionadores oficiais ordenados (sem expor email)
+      const { data: rows, error } = await admin
+        .from('case_official_results')
+        .select('user_id, final_score, duration_seconds, earned_badges, completed_at')
+        .eq('case_id', caseId)
+        .eq('status', 'solved')
+        .order('final_score', { ascending: false })
+        .order('duration_seconds', { ascending: true })
+        .order('completed_at', { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      const allSolved = rows ?? [];
+      const totalRankedSolvers = allSolved.length;
+
+      let currentUserPosition: number | null = null;
+      allSolved.forEach((row, idx) => {
+        if ((row.user_id as string) === currentUserId) {
+          currentUserPosition = idx + 1;
+        }
+      });
+
+      const topSlice = allSolved.slice(0, limit);
+      const userIdsToFetch = Array.from(new Set(topSlice.map((r) => r.user_id as string)));
+
+      const profileById = new Map<
+        string,
+        { display_name: string | null; rank: DetectiveRank; era_personas: ReturnType<typeof parseSafeEraPersonas> }
+      >();
+
+      if (userIdsToFetch.length > 0) {
+        // IMPORTANTE: Não seleciona `email` aqui para garantir zero risco de vazamento
+        const { data: profilesData, error: profError } = await admin
+          .from('profiles')
+          .select('id, display_name, rank, era_personas')
+          .in('id', userIdsToFetch);
+
+        if (profError) {
+          throw profError;
+        }
+
+        for (const p of profilesData ?? []) {
+          profileById.set(p.id as string, {
+            display_name: (p.display_name as string | null) ?? null,
+            rank: (p.rank as DetectiveRank) ?? 'recruta',
+            era_personas: parseSafeEraPersonas(p.era_personas),
+          });
+        }
+      }
+
+      const entries = topSlice.map((row, idx) => {
+        const uid = row.user_id as string;
+        const prof = profileById.get(uid);
+        const eraPersona = prof?.era_personas[era];
+
+        return {
+          position: idx + 1,
+          is_current_user: uid === currentUserId,
+          codename: resolvePublicLeaderboardCodename({
+            userId: uid,
+            eraCodename: eraPersona?.codename,
+            displayName: prof?.display_name,
+          }),
+          rank: prof?.rank ?? 'recruta',
+          avatar: eraPersona?.avatar ?? null,
+          final_score: Number(row.final_score ?? 0),
+          duration_seconds: Number(row.duration_seconds ?? 60),
+          earned_badges: (row.earned_badges as BadgeCode[] | null) ?? [],
+        };
+      });
+
+      return {
+        total_ranked_solvers: totalRankedSolvers,
+        current_user_position: currentUserPosition,
+        entries,
+      };
+    },
+
+    async getGlobalHonorRoll(
+      currentUserId: string,
+      limit: number = 25,
+    ): Promise<GlobalLeaderboardResponseDTO> {
+      // IMPORTANTE: Não seleciona `email`
+      const { data: rows, error } = await admin
+        .from('profiles')
+        .select('id, display_name, rank, cases_solved_count, total_score, badges, selected_era, era_personas, created_at')
+        .gt('cases_solved_count', 0)
+        .order('total_score', { ascending: false })
+        .order('cases_solved_count', { ascending: false })
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      const allAgents = rows ?? [];
+      let currentUserPosition: number | null = null;
+      allAgents.forEach((row, idx) => {
+        if ((row.id as string) === currentUserId) {
+          currentUserPosition = idx + 1;
+        }
+      });
+
+      const entries = allAgents.slice(0, limit).map((row, idx) => {
+        const uid = row.id as string;
+        const eraParsed = CaseEraSchema.safeParse(row.selected_era);
+        const activeEra: CaseEra = eraParsed.success ? eraParsed.data : 'contemporary';
+        const personas = parseSafeEraPersonas(row.era_personas);
+        const activePersona =
+          personas[activeEra] ??
+          personas.contemporary ??
+          personas.medieval ??
+          personas.antiquity;
+        const badges = (row.badges as BadgeCode[] | null) ?? [];
+
+        return {
+          position: idx + 1,
+          is_current_user: uid === currentUserId,
+          codename: resolvePublicLeaderboardCodename({
+            userId: uid,
+            eraCodename: activePersona?.codename,
+            displayName: (row.display_name as string | null) ?? null,
+          }),
+          rank: (row.rank as DetectiveRank) ?? 'recruta',
+          era: activeEra,
+          avatar: activePersona?.avatar ?? null,
+          cases_solved_count: Number(row.cases_solved_count ?? 0),
+          total_score: Number(row.total_score ?? 0),
+          badges_count: badges.length,
+        };
+      });
+
+      return {
+        total_ranked_agents: allAgents.length,
+        current_user_position: currentUserPosition,
+        entries,
+      };
+    },
+
     async getCommunityStats(caseId: string): Promise<RawCommunityStatsRow | null> {
       const { data, error } = await admin
         .from('case_community_stats')
         .select(
-          'total_finished, total_solved, first_try_solves, no_hint_solves, total_solve_duration_seconds, first_attempt_suspect_counts',
+          'total_finished, total_solved, first_try_solves, no_hint_solves, total_solve_duration_seconds, fastest_solve_seconds, total_hints_used, total_wrong_unlocks, perfect_score_solves, score_bucket_counts, first_attempt_suspect_counts, first_attempt_motive_counts, folder_wrong_attempt_counts',
         )
         .eq('case_id', caseId)
         .maybeSingle();
@@ -423,15 +666,43 @@ export function createSupabaseSessionRepository(): SessionRepository {
         first_try_solves: Number(data.first_try_solves ?? 0),
         no_hint_solves: Number(data.no_hint_solves ?? 0),
         total_solve_duration_seconds: Number(data.total_solve_duration_seconds ?? 0),
+        fastest_solve_seconds:
+          data.fastest_solve_seconds === null || data.fastest_solve_seconds === undefined
+            ? null
+            : Number(data.fastest_solve_seconds),
+        total_hints_used: Number(data.total_hints_used ?? 0),
+        total_wrong_unlocks: Number(data.total_wrong_unlocks ?? 0),
+        perfect_score_solves: Number(data.perfect_score_solves ?? 0),
+        score_bucket_counts:
+          (data.score_bucket_counts as Record<string, number> | null) ?? {},
         first_attempt_suspect_counts:
           (data.first_attempt_suspect_counts as Record<string, number> | null) ?? {},
+        first_attempt_motive_counts:
+          (data.first_attempt_motive_counts as Record<string, number> | null) ?? {},
+        folder_wrong_attempt_counts:
+          (data.folder_wrong_attempt_counts as Record<string, number> | null) ?? {},
       };
     },
 
-    async recordFirstVerdictStat(caseId: string, accusedSuspectId: string): Promise<void> {
+    async recordFirstVerdictStat(
+      caseId: string,
+      accusedSuspectId: string,
+      accusedMotiveId?: string,
+    ): Promise<void> {
       const { error } = await admin.rpc('record_first_verdict_stat', {
         p_case_id: caseId,
         p_accused_suspect_id: accusedSuspectId,
+        p_accused_motive_id: accusedMotiveId ?? null,
+      });
+      if (error) {
+        throw error;
+      }
+    },
+
+    async recordFolderUnlockFailStat(caseId: string, folderId: string): Promise<void> {
+      const { error } = await admin.rpc('record_folder_unlock_fail_stat', {
+        p_case_id: caseId,
+        p_folder_id: folderId,
       });
       if (error) {
         throw error;
@@ -445,6 +716,10 @@ export function createSupabaseSessionRepository(): SessionRepository {
         p_is_first_try: input.is_first_try,
         p_is_no_hints: input.is_no_hints,
         p_duration_seconds: input.duration_seconds,
+        p_final_score: input.final_score ?? 0,
+        p_hints_used_count: input.hints_used_count ?? 0,
+        p_wrong_unlocks_count: input.wrong_unlocks_count ?? 0,
+        p_is_perfect_score: input.is_perfect_score ?? false,
       });
       if (error) {
         throw error;
@@ -504,9 +779,12 @@ function mapSessionRow(row: Record<string, unknown>): InvestigationSessionRecord
     owner_user_id: row.owner_user_id as string,
     mode: row.mode as 'investigator' | 'gm',
     status: row.status as SessionStatus,
+    is_replay: Boolean(row.is_replay),
+    replay_count: Number(row.replay_count ?? 0),
     unlocked_folder_ids: (row.unlocked_folder_ids as string[] | null) ?? [],
     revealed_hint_ids: (row.revealed_hint_ids as string[] | null) ?? [],
     investigator_notes: typeof row.investigator_notes === 'string' ? row.investigator_notes : '',
+    evidence_marks: parseSafeEvidenceMarks(row.evidence_marks),
     wrong_unlock_attempts: Number(row.wrong_unlock_attempts ?? 0),
     verdict_attempts: Number(row.verdict_attempts ?? 0),
     final_score:

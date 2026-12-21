@@ -1,7 +1,11 @@
 import type {
   CaseSummaryDTO,
   DossierPdfResponse,
+  GlobalLeaderboardResponseDTO,
+  OfficialRecordSummaryDTO,
   ProfileSummaryDTO,
+  ReplaySessionRequest,
+  ReplaySessionResponse,
   RevealHintRequest,
   RevealHintResponse,
   StartSessionRequest,
@@ -10,22 +14,26 @@ import type {
   TerminalStateDTO,
   UnlockFolderRequest,
   UnlockFolderResponse,
+  UpdateEvidenceMarkRequest,
+  UpdateEvidenceMarkResponse,
   UpdateSelectedEraRequest,
   UpdateSessionNotesRequest,
   UpdateSessionNotesResponse,
 } from '@/lib/contracts/terminal-dto.schema';
-import {
-  extractBaseAvatarTraits,
-  type UpsertEraPersonaRequest,
-} from '@/lib/presentation/detective-avatar';
+import { buildSessionAutopsy } from '@/lib/engine/analytics';
 import { evaluateVerdict } from '@/lib/engine/evaluate-verdict';
 import { evaluateHintReveal } from '@/lib/engine/hints';
 import { matchesFolderUnlockAnswer } from '@/lib/engine/normalize-answer';
 import { computeDetectiveRank, mergeUniqueBadges } from '@/lib/engine/scoring';
 import {
   collectRequiredStoragePaths,
+  projectCommunityStats,
   projectTerminalState,
 } from '@/lib/engine/terminal-projector';
+import {
+  extractBaseAvatarTraits,
+  type UpsertEraPersonaRequest,
+} from '@/lib/presentation/detective-avatar';
 import { ApiServiceError } from '@/lib/server/api-response';
 import type {
   AuthenticatedUser,
@@ -85,10 +93,78 @@ async function buildTerminalStateDto(
   session: InvestigationSessionRecord,
 ): Promise<TerminalStateDTO> {
   const requiredPaths = collectRequiredStoragePaths(blueprint, session.unlocked_folder_ids);
-  const [signedUrlMap, communityStats] = await Promise.all([
-    repo.createSignedAssetUrls(requiredPaths, ASSET_SIGNED_URL_TTL_SECONDS),
-    session.status === 'active' ? Promise.resolve(null) : repo.getCommunityStats(caseMeta.id),
-  ]);
+
+  if (session.status === 'active') {
+    const signedUrlMap = await repo.createSignedAssetUrls(
+      requiredPaths,
+      ASSET_SIGNED_URL_TTL_SECONDS,
+    );
+
+    return projectTerminalState({
+      caseMeta: {
+        slug: caseMeta.slug,
+        code: caseMeta.code,
+        title: caseMeta.title,
+      },
+      blueprint,
+      session: {
+        id: session.id,
+        status: session.status,
+        is_replay: session.is_replay,
+        replay_count: session.replay_count,
+        unlocked_folder_ids: session.unlocked_folder_ids,
+        revealed_hint_ids: session.revealed_hint_ids,
+        verdict_attempts: session.verdict_attempts,
+        final_score: session.final_score,
+        earned_badges: session.earned_badges,
+        investigator_notes: session.investigator_notes,
+        evidence_marks: session.evidence_marks,
+      },
+      signedUrlMap,
+      communityStats: null,
+    });
+  }
+
+  const [signedUrlMap, communityStats, sessionEvents, officialRow, caseLeaderboard] =
+    await Promise.all([
+      repo.createSignedAssetUrls(requiredPaths, ASSET_SIGNED_URL_TTL_SECONDS),
+      repo.getCommunityStats(caseMeta.id),
+      repo.listSessionEvents(session.id),
+      repo.getOfficialCaseResult(caseMeta.id, session.owner_user_id),
+      repo.getCaseLeaderboard(caseMeta.id, blueprint.era, session.owner_user_id, 15),
+    ]);
+
+  const projectedCommunity = projectCommunityStats(blueprint, communityStats);
+  const autopsy = buildSessionAutopsy({
+    blueprint,
+    session: {
+      status: session.status,
+      started_at: session.started_at,
+      completed_at: session.completed_at,
+      unlocked_folder_ids: session.unlocked_folder_ids,
+      revealed_hint_ids: session.revealed_hint_ids,
+      evidence_marks: session.evidence_marks,
+      wrong_unlock_attempts: session.wrong_unlock_attempts,
+      verdict_attempts: session.verdict_attempts,
+      final_score: session.final_score,
+    },
+    events: sessionEvents,
+    avgCommunityMinutes: projectedCommunity.avg_solve_minutes,
+    bucketCounts: communityStats?.score_bucket_counts,
+  });
+
+  const officialRecord: OfficialRecordSummaryDTO | null = officialRow
+    ? {
+        status: officialRow.status,
+        final_score: officialRow.final_score,
+        duration_seconds: officialRow.duration_seconds,
+        verdict_attempts: officialRow.verdict_attempts,
+        hints_used_count: officialRow.hints_used_count,
+        earned_badges: officialRow.earned_badges,
+        completed_at: officialRow.completed_at,
+        rank_position: caseLeaderboard.current_user_position,
+      }
+    : null;
 
   return projectTerminalState({
     caseMeta: {
@@ -100,15 +176,21 @@ async function buildTerminalStateDto(
     session: {
       id: session.id,
       status: session.status,
+      is_replay: session.is_replay,
+      replay_count: session.replay_count,
       unlocked_folder_ids: session.unlocked_folder_ids,
       revealed_hint_ids: session.revealed_hint_ids,
       verdict_attempts: session.verdict_attempts,
       final_score: session.final_score,
       earned_badges: session.earned_badges,
       investigator_notes: session.investigator_notes,
+      evidence_marks: session.evidence_marks,
     },
     signedUrlMap,
     communityStats,
+    autopsy,
+    officialRecord,
+    caseLeaderboard,
   });
 }
 
@@ -234,7 +316,6 @@ export async function unlockFolder(
     throw new ApiServiceError(404, 'FOLDER_NOT_FOUND', 'Pasta não encontrada neste caso.');
   }
 
-  // Já desbloqueada -> retorno idempotente sem consumir tentativas
   if (session.unlocked_folder_ids.includes(folder.id)) {
     const state = await buildTerminalStateDto(repo, caseMeta, blueprint, session);
     return {
@@ -244,7 +325,6 @@ export async function unlockFolder(
     };
   }
 
-  // Rate limit anti-força-bruta: máx 5 falhas em 60 segundos por sessão
   const windowStartIso = new Date(nowMs - UNLOCK_RATE_LIMIT_WINDOW_MS).toISOString();
   const recentFails = await repo.countRecentFailedUnlocks(session.id, windowStartIso);
   if (recentFails >= UNLOCK_RATE_LIMIT_MAX_FAILS) {
@@ -257,7 +337,6 @@ export async function unlockFolder(
 
   const isMatch = matchesFolderUnlockAnswer(input.answer, folder.unlock_answers);
 
-  // Nunca grava o texto secreto ou a resposta correta em session_events.payload
   await repo.insertSessionEvent({
     session_id: session.id,
     user_id: user.id,
@@ -270,6 +349,9 @@ export async function unlockFolder(
     await repo.updateSession(session.id, {
       wrong_unlock_attempts: session.wrong_unlock_attempts + 1,
     });
+    if (!session.is_replay) {
+      await repo.recordFolderUnlockFailStat(caseMeta.id, folder.id);
+    }
     const attemptsLeft = Math.max(0, UNLOCK_RATE_LIMIT_MAX_FAILS - (recentFails + 1));
     return {
       unlocked: false,
@@ -377,8 +459,6 @@ export async function submitVerdict(
     throw new ApiServiceError(statusMap[evaluation.code], evaluation.code, evaluation.message);
   }
 
-  // Compare-And-Swap atômico: garante que duas requisições simultâneas nunca
-  // pontuem, promovam ou contabilizem estatísticas em duplicidade.
   const expectedGuard = {
     status: 'active' as const,
     verdict_attempts: session.verdict_attempts,
@@ -398,8 +478,8 @@ export async function submitVerdict(
       );
     }
 
-    if (evaluation.is_first_attempt) {
-      await repo.recordFirstVerdictStat(caseMeta.id, input.suspect_id);
+    if (evaluation.is_first_attempt && !session.is_replay) {
+      await repo.recordFirstVerdictStat(caseMeta.id, input.suspect_id, input.motive_id);
     }
 
     await repo.insertSessionEvent({
@@ -455,8 +535,8 @@ export async function submitVerdict(
     );
   }
 
-  if (evaluation.is_first_attempt) {
-    await repo.recordFirstVerdictStat(caseMeta.id, input.suspect_id);
+  if (evaluation.is_first_attempt && !session.is_replay) {
+    await repo.recordFirstVerdictStat(caseMeta.id, input.suspect_id, input.motive_id);
   }
 
   await repo.insertSessionEvent({
@@ -471,26 +551,50 @@ export async function submitVerdict(
     },
   });
 
-  await repo.recordCaseCompletionStat({
-    case_id: caseMeta.id,
-    is_solved: evaluation.next_status === 'solved',
-    is_first_try: evaluation.is_first_attempt,
-    is_no_hints: session.revealed_hint_ids.length === 0,
-    duration_seconds: durationSeconds,
-  });
-
-  if (evaluation.next_status === 'solved') {
-    const profile = await repo.getOrCreateProfile(user);
-    const nextSolvedCount = profile.cases_solved_count + 1;
-    const nextRank = computeDetectiveRank(nextSolvedCount);
-    const nextBadges = mergeUniqueBadges(profile.badges, evaluation.earned_badges);
-
-    await repo.updateProfileProgress(user.id, {
-      cases_solved_count: nextSolvedCount,
-      total_score: profile.total_score + evaluation.final_score,
-      rank: nextRank,
-      badges: nextBadges,
+  // Regra Justa de Ranking: apenas a 1ª partida oficial (is_replay === false e sem registro prévio)
+  // pontua na Carteira, grava em case_official_results e alimenta case_community_stats.
+  if (!session.is_replay) {
+    const insertedOfficial = await repo.insertOfficialCaseResultIfFirst({
+      case_id: caseMeta.id,
+      user_id: user.id,
+      status: evaluation.next_status,
+      final_score: evaluation.final_score,
+      duration_seconds: durationSeconds,
+      verdict_attempts: evaluation.attempts_used,
+      hints_used_count: session.revealed_hint_ids.length,
+      wrong_unlock_attempts: session.wrong_unlock_attempts,
+      unlocked_folders_count: Math.max(1, session.unlocked_folder_ids.length),
+      earned_badges: evaluation.earned_badges,
+      completed_at: completedAtIso,
     });
+
+    if (insertedOfficial) {
+      await repo.recordCaseCompletionStat({
+        case_id: caseMeta.id,
+        is_solved: evaluation.next_status === 'solved',
+        is_first_try: evaluation.is_first_attempt,
+        is_no_hints: session.revealed_hint_ids.length === 0,
+        duration_seconds: durationSeconds,
+        final_score: evaluation.final_score,
+        hints_used_count: session.revealed_hint_ids.length,
+        wrong_unlocks_count: session.wrong_unlock_attempts,
+        is_perfect_score: evaluation.final_score >= blueprint.scoring.base_points,
+      });
+
+      if (evaluation.next_status === 'solved') {
+        const profile = await repo.getOrCreateProfile(user);
+        const nextSolvedCount = profile.cases_solved_count + 1;
+        const nextRank = computeDetectiveRank(nextSolvedCount);
+        const nextBadges = mergeUniqueBadges(profile.badges, evaluation.earned_badges);
+
+        await repo.updateProfileProgress(user.id, {
+          cases_solved_count: nextSolvedCount,
+          total_score: profile.total_score + evaluation.final_score,
+          rank: nextRank,
+          badges: nextBadges,
+        });
+      }
+    }
   }
 
   return {
@@ -590,4 +694,143 @@ export async function updateSessionNotes(
     saved: true,
     length: input.notes.length,
   };
+}
+
+export async function updateEvidenceMark(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+  sessionId: string,
+  input: UpdateEvidenceMarkRequest,
+): Promise<UpdateEvidenceMarkResponse> {
+  const { session, blueprint } = await loadAuthorizedSessionContext(repo, user, sessionId);
+
+  const unlockedSet = new Set(session.unlocked_folder_ids);
+  const isEvidenceUnlocked = blueprint.folders.some(
+    (folder) =>
+      unlockedSet.has(folder.id) &&
+      folder.evidences.some((ev) => ev.id === input.evidence_id),
+  );
+
+  if (!isEvidenceUnlocked) {
+    throw new ApiServiceError(
+      400,
+      'EVIDENCE_NOT_UNLOCKED',
+      'Evidência não encontrada ou pertencente a uma pasta ainda trancada.',
+    );
+  }
+
+  const nextMarks = { ...session.evidence_marks };
+  if (input.mark === null) {
+    delete nextMarks[input.evidence_id];
+  } else {
+    nextMarks[input.evidence_id] = input.mark;
+  }
+
+  const updated = await repo.updateSession(session.id, {
+    evidence_marks: nextMarks,
+  });
+  if (!updated) {
+    throw new ApiServiceError(404, 'SESSION_NOT_FOUND', 'Sessão não encontrada ao salvar marcação.');
+  }
+
+  return {
+    saved: true,
+    evidence_marks: updated.evidence_marks,
+  };
+}
+
+export async function startReplaySession(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+  sessionId: string,
+  input: ReplaySessionRequest,
+  nowMs: number = Date.now(),
+): Promise<ReplaySessionResponse> {
+  const { session, caseMeta, blueprint } = await loadAuthorizedSessionContext(
+    repo,
+    user,
+    sessionId,
+  );
+
+  if (session.status === 'active') {
+    throw new ApiServiceError(
+      409,
+      'SESSION_STILL_ACTIVE',
+      'Esta investigação ainda está em andamento. Conclua o caso antes de iniciar uma revisão em Modo Sala.',
+    );
+  }
+
+  // Garante que o resultado da 1ª partida já esteja preservado caso seja sessão legada pré-migração
+  if (!session.is_replay) {
+    const startedMs = Date.parse(session.started_at);
+    const completedMs = session.completed_at ? Date.parse(session.completed_at) : nowMs;
+    const durationSec =
+      Number.isFinite(startedMs) && Number.isFinite(completedMs)
+        ? Math.max(60, Math.round((completedMs - startedMs) / 1000))
+        : 60;
+
+    await repo.insertOfficialCaseResultIfFirst({
+      case_id: caseMeta.id,
+      user_id: user.id,
+      status: session.status,
+      final_score: session.final_score ?? 0,
+      duration_seconds: durationSec,
+      verdict_attempts: Math.max(1, session.verdict_attempts),
+      hints_used_count: session.revealed_hint_ids.length,
+      wrong_unlock_attempts: session.wrong_unlock_attempts,
+      unlocked_folders_count: Math.max(1, session.unlocked_folder_ids.length),
+      earned_badges: session.earned_badges,
+      completed_at: session.completed_at ?? new Date(nowMs).toISOString(),
+    });
+  }
+
+  const initialFolderIds = blueprint.folders.filter((f) => f.is_initial).map((f) => f.id);
+  const nextReplayCount = session.replay_count + 1;
+  const nowIso = new Date(nowMs).toISOString();
+
+  const updated = await repo.updateSession(session.id, {
+    status: 'active',
+    is_replay: true,
+    replay_count: nextReplayCount,
+    unlocked_folder_ids: initialFolderIds,
+    revealed_hint_ids: [],
+    evidence_marks: {},
+    ...(input.clear_notes ? { investigator_notes: '' } : {}),
+    wrong_unlock_attempts: 0,
+    verdict_attempts: 0,
+    final_score: null,
+    earned_badges: [],
+    final_verdict: null,
+    started_at: nowIso,
+    completed_at: null,
+  });
+
+  if (!updated) {
+    throw new ApiServiceError(404, 'SESSION_NOT_FOUND', 'Sessão não encontrada ao reiniciar.');
+  }
+
+  await repo.insertSessionEvent({
+    session_id: session.id,
+    user_id: user.id,
+    event_type: 'session_started',
+    is_success: true,
+    payload: {
+      initial_folder_count: initialFolderIds.length,
+      replay_count: nextReplayCount,
+    },
+  });
+
+  return {
+    session_id: session.id,
+    is_replay: true,
+    replay_count: nextReplayCount,
+    redirect_to: `/terminal/${caseMeta.slug}`,
+  };
+}
+
+export async function getAgencyHonorRoll(
+  repo: SessionRepository,
+  user: AuthenticatedUser,
+): Promise<GlobalLeaderboardResponseDTO> {
+  return repo.getGlobalHonorRoll(user.id, 25);
 }
