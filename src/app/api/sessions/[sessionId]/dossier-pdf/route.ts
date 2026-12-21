@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 const SessionIdSchema = z.string().uuid();
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ sessionId: string }> },
 ) {
   try {
@@ -22,6 +22,14 @@ export async function GET(
 
     const repo = createSupabaseSessionRepository();
     const result = await getPrintableDossierPdf(repo, user, sessionId);
+
+    const url = new URL(request.url);
+    if (url.searchParams.get('redirect') === '1') {
+      return NextResponse.redirect(result.download_url, {
+        status: 302,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
 
     return NextResponse.json(result, {
       status: 200,

@@ -12,7 +12,6 @@ import {
   Tv,
 } from 'lucide-react';
 import type {
-  DossierPdfResponse,
   EvidenceDTO,
   FolderDTO,
   RevealHintResponse,
@@ -53,7 +52,6 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
   const [isHintsOpen, setIsHintsOpen] = useState(false);
   const [isVerdictOpen, setIsVerdictOpen] = useState(false);
   const [tvMode, setTvMode] = useState(false);
-  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -180,30 +178,6 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
     void refreshAuthoritativeState(terminalState.session_id);
   }
 
-  async function handleDownloadDossierPdf() {
-    setIsDownloadingPdf(true);
-    setBannerMessage(null);
-    try {
-      const response = await fetch(
-        `/api/sessions/${terminalState.session_id}/dossier-pdf`,
-        { method: 'GET' },
-      );
-      const payload = await response.json();
-      if (!response.ok) {
-        setBannerMessage(
-          payload?.error?.message ?? 'Não foi possível gerar o link do dossiê PDF.',
-        );
-        return;
-      }
-      const data = payload as DossierPdfResponse;
-      window.open(data.download_url, '_blank', 'noopener,noreferrer');
-    } catch {
-      setBannerMessage('Falha ao solicitar o download do dossiê PDF.');
-    } finally {
-      setIsDownloadingPdf(false);
-    }
-  }
-
   const isSessionFinished = terminalState.status !== 'active';
   const { presentation } = terminalState;
 
@@ -273,15 +247,13 @@ export function TerminalWorkspace({ initialState }: TerminalWorkspaceProps) {
             </button>
 
             {terminalState.has_printable_dossier && (
-              <button
-                type="button"
-                onClick={handleDownloadDossierPdf}
-                disabled={isDownloadingPdf}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#3a425e] bg-[#141724] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/60 hover:text-amber-300 disabled:opacity-60"
+              <a
+                href={`/api/sessions/${terminalState.session_id}/dossier-pdf?redirect=1`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#3a425e] bg-[#141724] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                {isDownloadingPdf ? 'Gerando PDF...' : presentation.dossier_pdf_button_label}
-              </button>
+                {presentation.dossier_pdf_button_label}
+              </a>
             )}
 
             {!isSessionFinished && (
