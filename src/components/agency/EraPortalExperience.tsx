@@ -482,32 +482,52 @@ export function EraPortalExperience({
                 return (
                   <li
                     key={item.id}
-                    className="era-panel era-card-hover flex flex-col justify-between rounded-2xl border p-6"
+                    className="era-panel era-card-hover flex flex-col justify-between overflow-hidden rounded-2xl border"
                   >
                     <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded border border-amber-500/40 bg-[var(--accent-amber-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent-amber)]">
-                          {item.code}
-                        </span>
-                        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-                          <span>Dificuldade: {DIFFICULTY_LABEL[item.difficulty]}</span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                            ~{item.estimated_minutes} min
-                          </span>
+                      {item.cover_image_url && (
+                        <div className="relative aspect-video overflow-hidden border-b border-[var(--border-subtle)] bg-black">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.cover_image_url}
+                            alt={`Capa do dossiê ${item.title}`}
+                            width={1376}
+                            height={768}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--surface-panel)] via-transparent to-transparent opacity-85"
+                          />
                         </div>
-                      </div>
+                      )}
 
-                      <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-sm font-medium text-[var(--accent-amber)]">
-                        {item.subtitle}
-                      </p>
-                      <p className="mt-3 text-sm text-[var(--text-secondary)]">{item.synopsis}</p>
+                      <div className="p-6 pb-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded border border-amber-500/40 bg-[var(--accent-amber-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent-amber)]">
+                            {item.code}
+                          </span>
+                          <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                            <span>Dificuldade: {DIFFICULTY_LABEL[item.difficulty]}</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                              ~{item.estimated_minutes} min
+                            </span>
+                          </div>
+                        </div>
+
+                        <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 text-sm font-medium text-[var(--accent-amber)]">
+                          {item.subtitle}
+                        </p>
+                        <p className="mt-3 text-sm text-[var(--text-secondary)]">{item.synopsis}</p>
+                      </div>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                    <div className="mx-6 mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
                       {isComingSoon ? (
                         <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)]">
                           <FolderLock className="h-4 w-4" aria-hidden="true" />
