@@ -48,7 +48,9 @@ export function LoginForm({ nextPath, initialAuthError = null }: LoginFormProps)
     const normalizedEmail = targetEmail.trim().toLowerCase();
     const supabase = createSupabaseBrowserClient();
     const callbackUrl = new URL('/auth/callback', window.location.origin);
-    callbackUrl.searchParams.set('next', nextPath);
+    if (nextPath && nextPath !== '/agencia') {
+      callbackUrl.searchParams.set('next', nextPath);
+    }
 
     const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
