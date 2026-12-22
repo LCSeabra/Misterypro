@@ -1,0 +1,481 @@
+{
+  "schema_version": 1,
+  "slug": "fita-sem-retorno",
+  "era": "contemporary",
+  "preamble": {
+    "eyebrow": "17 de Julho de 1994 • Plantão Extraordinário — 12ª DP Copacabana",
+    "title": "Inquérito Policial nº 412/94 — Locadora Estrela",
+    "commission_text": "Domingo, 17 de julho de 1994. Enquanto Copacabana inteira prende a respiração diante dos pênaltis da final Brasil × Itália — apenas dezesseis dias após a entrada em vigor do Plano Real —, o colecionador e dono da tradicional Locadora Estrela, Artur Peixoto, é encontrado morto na sala de projeção dos fundos da Rua Barata Ribeiro, 412.\n\nO cofre metálico da prateleira G-14 foi aberto sem arrombamento e uma fita VHS preta sem etiqueta — que Artur prometera entregar ao Ministério Público na segunda-feira — desapareceu. Como a fita pode comprometer nomes influentes do mercado imobiliário e da imprensa carioca, a chefia da Divisão de Homicídios designou você para conduzir o inquérito em sigilo.\n\nAs pastas mais delicadas exigem dedução real para serem liberadas no Terminal da Delegacia. Mantenha seu Bloco de Notas aberto, audite a transição Cruzeiro Real → Real, ouça as fitas K7, examine a filmagem Hi8 da vitrine e derrube o álibi do verdadeiro culpado.",
+    "video_storage_path": "fita-sem-retorno/prologo-fita-sem-retorno.webm",
+    "poster_storage_path": "fita-sem-retorno/prologo-poster.webp",
+    "duration_seconds": 73,
+    "transcript": "[00:00] Delegado Plantonista: Domingo, dezessete de julho de mil novecentos e noventa e quatro. Copacabana inteira prende a respiração diante dos pênaltis entre Brasil e Itália, enquanto o país ainda aprende a contar as novas notas do Plano Real.\n[00:14] Delegado Plantonista: A poucos metros da agitação dos bares, nos fundos da tradicional Locadora Estrela, o colecionador Artur Peixoto tomba morto sob um golpe silencioso — e uma fita VHS sem etiqueta desaparece do cofre aberto sem arrombamento.\n[00:30] Delegado Plantonista: Como a fita roubada pode envolver interesses milionários no bairro e figuras influentes da imprensa e da construção civil, a chefia escalou você para assumir em sigilo o inquérito na Décima Segunda DP.\n[00:42] Delegado Plantonista: Cinco suspeitos orbitam a cena do crime, cada um com álibis amarrados aos lances da final: a ex-sócia em litígio, o poderoso construtor, o atendente do caixa, o cineasta endividado e o culto crítico de cinema.\n[00:57] Delegado Plantonista: As pastas mais sensíveis exigem dedução real para serem abertas. Leve seu Bloco de Notas, audite as moedas de noventa e quatro, examine a fita da vitrine e entregue a acusação irrefutável."
+  },
+  "printable_dossier_storage_path": "fita-sem-retorno/dossie-inicial-imprimivel.pdf",
+  "scoring": {
+    "base_points": 1000,
+    "wrong_verdict_penalty": 150,
+    "min_solved_points": 100,
+    "max_verdict_attempts": 3
+  },
+  "suspects": [
+    {
+      "id": "susp_helena",
+      "name": "Helena Vasconcelos",
+      "role": "Ex-Sócia da Locadora & Fotógrafa",
+      "avatar_storage_path": "fita-sem-retorno/fotos/helena.webp",
+      "short_bio": "Fotógrafa documental de 42 anos que fundou a Estrela Vídeo com Artur em 1986; após separação litigiosa em 1992, disputa judicialmente 35% do acervo raro.",
+      "relationship_to_victim": "Mantinha um processo judicial desgastante contra Artur pela partilha dos filmes em 16mm e VHS importados; conservava uma cópia antiga da chave do beco.",
+      "suspected_motive": "Soube na sexta-feira que Artur planejava leiloar parte do acervo sem sua assinatura e deixou um recado exaltado na secretária eletrônica horas antes do crime.",
+      "declared_alibi": "Admite ter passado na locadora às 18h15 para cobrar o inventário, mas afirma ter saído de táxi às 18h28 rumo ao Leme, parando numa drogaria antes de assistir aos pênaltis na casa da irmã.",
+      "interrogation_notes": "Um carretel de filme 35mm vazio foi encontrado no corredor próximo à sala de projeção. Mantém tom firme e recusa comentar sobre as finanças da locadora."
+    },
+    {
+      "id": "susp_eduardo",
+      "name": "Dr. Eduardo Magalhães",
+      "role": "Construtor — Atlântico Sul S/A",
+      "avatar_storage_path": "fita-sem-retorno/fotos/eduardo.webp",
+      "short_bio": "Empresário imobiliário de 51 anos, presidente da Construtora Atlântico Sul e comprador de quase toda a quadra entre a Rua Barata Ribeiro e o antigo Teatro Rex.",
+      "relationship_to_victim": "Frequentador esporádico do cineclube que tentava há um ano comprar o imóvel da locadora — último entrave físico e patrimonial para seu empreendimento de R$ 12 milhões.",
+      "suspected_motive": "A fita VHS #00 gravada num restaurante da Lagoa expunha o pagamento clandestino pelo destombamento do quarteirão; na véspera, enviou fax oferecendo R$ 180 mil pelo silêncio de Artur.",
+      "declared_alibi": "Declara que assistiu à partida inteira com três sócios na varanda do Clube Caiçaras, na Lagoa Rodrigo de Freitas, saindo com seu automóvel apenas depois das 19h40.",
+      "interrogation_notes": "Mostrou-se irritado com a apreensão de seu fax comercial e alegou que a oferta de R$ 180 mil era proposta legítima de compra do ponto."
+    },
+    {
+      "id": "susp_renato",
+      "name": "Renato Farias",
+      "role": "Atendente Noturno da Locadora",
+      "avatar_storage_path": "fita-sem-retorno/fotos/renato.webp",
+      "short_bio": "Funcionário de 24 anos responsável pelo balcão, cobrança de multas e fechamento diário do caixa da Estrela Vídeo há três anos.",
+      "relationship_to_victim": "Homem de confiança no atendimento diário e quem encontrou o corpo às 19h18; na manhã de 17/07, Artur anotara suspeita de desvio no troco em Cruzeiros Reais.",
+      "suspected_motive": "Estava desviando sistematicamente diferenças de conversão entre Cruzeiro Real (CR$) e Real (R$) no caixa e temia ser demitido por justa causa e denunciado na segunda-feira.",
+      "declared_alibi": "Garante que Artur o liberou às 18h30 para ver a prorrogação e os pênaltis no Bar do Zeca (a 80 metros na mesma rua), onde permaneceu com amigos até as 19h15.",
+      "interrogation_notes": "Estava trêmulo ao chamar o 190 (quatro minutos após achar o corpo) e não soube explicar o rasgo recente na folha de resumo do Livro-Caixa."
+    },
+    {
+      "id": "susp_marcelo",
+      "name": "Marcelo Coutinho",
+      "role": "Cineasta Independente",
+      "avatar_storage_path": "fita-sem-retorno/fotos/marcelo.webp",
+      "short_bio": "Diretor de curtas de 39 anos, ex-aluno de fotografia de Artur e usuário habitual da ilha de edição U-Matic/VHS e das câmeras Hi8 da locadora.",
+      "relationship_to_victim": "Possuía cópia emprestada da chave da porta principal, mas teve acesso suspenso em 14/07 após acumular R$ 4.200 em dívidas e ver seus negativos originais retidos por Artur.",
+      "suspected_motive": "Sem os negativos retidos na sala de projeção, perderia o prazo de inscrição do festival de agosto; deixou ameaça gravada na secretária às 18h22.",
+      "declared_alibi": "Sustenta que passou toda a tarde e o início da noite em seu apartamento em Botafogo, fazendo telefonemas de produção para São Paulo e só saindo após o título.",
+      "interrogation_notes": "Chegou à delegacia de bicicleta com marcas de graxa na barra da calça; evitou responder quando perguntado sobre o beco de serviço nos fundos da loja."
+    },
+    {
+      "id": "susp_claudio",
+      "name": "Cláudio Meirelles",
+      "role": "Crítico de Cinema — Folha Carioca",
+      "avatar_storage_path": "fita-sem-retorno/fotos/claudio.webp",
+      "short_bio": "Jornalista cultural de 47 anos, amigo de juventude de Artur, curador da Mostra de Inverno do cineclube e membro convidado do Conselho de Patrimônio Cultural.",
+      "relationship_to_victim": "Parceiro intelectual mais próximo de Artur na gestão cultural do cineclube e única pessoa além da vítima a conhecer a combinação mensal do cofre G-14.",
+      "suspected_motive": "Participava das decisões de tombamento histórico da Zona Sul e manteve postura evasiva ao ser questionado sobre consultorias privadas prestadas fora do jornal.",
+      "declared_alibi": "Afirma em fita (12ª DP) que visitou Artur rapidamente das 18h20 às 18h35 para combinar o debate de Fellini e assistiu à prorrogação e aos pênaltis sozinho em casa, no Posto 6.",
+      "interrogation_notes": "Mostrou serenidade exemplar durante a oitiva, sugeriu que a polícia investigasse a construtora interessada no terreno e pediu cópia do cronograma de perícia."
+    }
+  ],
+  "motives": [
+    {
+      "id": "mot_desfalque_urv",
+      "label": "Encobrir o desfalque sistemático no caixa durante a conversão de Cruzeiro Real para Real"
+    },
+    {
+      "id": "mot_acervo_litigio",
+      "label": "Impedir o leilão do acervo de filmes raros disputado na partilha judicial da locadora"
+    },
+    {
+      "id": "mot_divida_negativos",
+      "label": "Recuperar negativos apreendidos como garantia de uma dívida de equipamento cinematográfico"
+    },
+    {
+      "id": "mot_terreno_construtora",
+      "label": "Forçar a venda do prédio da locadora para viabilizar o empreendimento da Construtora Atlântico Sul"
+    },
+    {
+      "id": "mot_laudo_patrimonial",
+      "label": "Silenciar a fita VHS #00 que expunha o recebimento de propina pela Lumières Assessoria para fraudar o destombamento do quarteirão"
+    }
+  ],
+  "folders": [
+    {
+      "id": "folder_01_cena_caixa",
+      "code": "PASTA 01",
+      "title": "Cena do Crime, Caixa & Catálogo (Inicial)",
+      "is_initial": true,
+      "hidden_until_unlocked": false,
+      "lock_prompt": null,
+      "unlock_answers": [],
+      "unlock_success_message": null,
+      "evidences": [
+        {
+          "id": "ev_bo_locadora",
+          "code": "DOC-01",
+          "title": "Boletim de Ocorrência & Auto de Local",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-01/doc-01-bo-local.pdf",
+          "in_world_date": "17/07/1994 — 19h45",
+          "origin_label": "12ª DP Copacabana",
+          "summary": "Auto lavrado pelo plantão da 12ª DP detalhando o exame da sala de projeção, o troféu apreendido, o cofre G-14 aberto e os vestígios iniciais.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_planta_locadora",
+          "code": "IMG-01",
+          "title": "Planta Baixa da Locadora Estrela & Beco",
+          "type": "photo",
+          "mime_type": "image/webp",
+          "storage_path": "fita-sem-retorno/pasta-01/planta-locadora.webp",
+          "in_world_date": "17/07/1994 — 20h10",
+          "origin_label": "Croqui Técnico 12ª DP",
+          "summary": "Diagrama arquitetônico da Rua Barata Ribeiro, 412 indicando vitrine, câmera Hi8, balcão, estantes de VHS, sala de projeção e saída do beco.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_mostra_inverno",
+          "code": "DOC-02",
+          "title": "Programação da Mostra de Inverno 1994",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-01/doc-02-mostra-inverno.pdf",
+          "in_world_date": "Julho/1994 — Cineclube",
+          "origin_label": "Estrela Vídeo",
+          "summary": "Cronograma oficial das seis sessões comentadas do cineclube por diretor acompanhado das normas internas de chaves e acesso ao cofre G-14.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_livro_caixa_urv",
+          "code": "DOC-03",
+          "title": "Livro-Caixa — Transição CR$ → Real",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-01/doc-03-livro-caixa-real.pdf",
+          "in_world_date": "17/07/1994 — 10h00–18h30",
+          "origin_label": "Balcão da Locadora",
+          "summary": "Folha diária com oito quitações de multas e locações recebidas em Cruzeiros Reais (CR$) convertidos para o recém-lançado Real (R$).",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_recibo_leme",
+          "code": "DOC-04",
+          "title": "Comprovante Fiscal & Estacionamento (Leme)",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-01/doc-04-recibo-leme.pdf",
+          "in_world_date": "17/07/1994 — 18h39",
+          "origin_label": "Av. Princesa Isabel • Leme",
+          "summary": "Cupom autenticado em drogaria do Leme acompanhado de verificação policial sobre o trajeto de táxi e a entrada no prédio da Rua Gustavo Sampaio.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_fax_construtora",
+          "code": "DOC-05",
+          "title": "Fax Confidencial — Atlântico Sul S/A",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-01/doc-05-fax-construtora.pdf",
+          "in_world_date": "16/07/1994 — 17h42",
+          "origin_label": "Escrivaninha de Artur",
+          "summary": "Transmissão fac-símile enviada pela presidência da Construtora Atlântico Sul contendo proposta comercial pelo imóvel e anotação a lápis da vítima.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        }
+      ]
+    },
+    {
+      "id": "folder_02_teletrim_clubes",
+      "code": "PASTA 02",
+      "title": "Secretária K7, Teletrim & Clubes",
+      "is_initial": false,
+      "hidden_until_unlocked": false,
+      "lock_prompt": "Na transição do Plano Real, cada R$ 1,00 vale exatamente CR$ 2.750 no balcão da Estrela.\nEntre os oito títulos do Livro-Caixa, um possui estorno legítimo assinado pelo dono — mas apenas outro esconde um desvio real na conversão de moeda.\nConverta todos os recebimentos em Cruzeiros Reais e informe o TÍTULO da fita desviada seguido do valor exato em Reais que faltou no caixa (ex.: TITULO 0).",
+      "unlock_answers": [
+        "CHINATOWN 6",
+        "CHINATOWN R6",
+        "CHINATOWN 600"
+      ],
+      "unlock_success_message": "Auditoria do Plano Real concluída (CHINATOWN • desvio de R$ 6,00)! Fita K7 da secretária, relatório da Teletrim, termos de diligência e ficha de reserva liberados.",
+      "evidences": [
+        {
+          "id": "ev_secretaria_k7",
+          "code": "AUD-01",
+          "title": "Fita K7 — Secretária Eletrônica (17/07)",
+          "type": "audio",
+          "mime_type": "audio/mpeg",
+          "storage_path": "fita-sem-retorno/pasta-02/secretaria-eletronica.mp3",
+          "duration_seconds": 64,
+          "in_world_date": "17/07/1994 — 17h50–18h41",
+          "origin_label": "Balcão • Telefone 255-1904",
+          "summary": "Gravação original da fita cassete da secretária eletrônica contendo três registros colhidos na tarde da final da Copa.",
+          "transcript": "[00:00] Perito 12ª DP: Registro pericial da fita cassete retirada da secretária eletrônica da Locadora Estrela. Três recados gravados na tarde de 17 de julho de 1994.\n[00:10] Helena Vasconcelos (17h50): Artur, é a Helena! Você não vai leiloar o nosso acervo pelas minhas costas enquanto o juiz não assina a partilha! Estou saindo do laboratório em Ipanema e passo aí antes da prorrogação para copiar o inventário, quer você queira ou não!\n[00:26] Marcelo Coutinho (18h22): Artur, aqui é o Marcelo! Atende esse telefone, cara! Não vou deixar você segurar meus negativos por causa dessa dívida de câmera. Se você não abrir amanhã cedo, eu dou um jeito de pegar o que é meu!\n[00:44] Artur Peixoto (18h41 — microfone interno): Doutor Promotor, se algo me acontecer antes de segunda-feira, o arquivo reservado da sala de projeção guarda o que falta. Ordene os seis filmes da minha ficha de reserva pela sequência oficial de diretores da Mostra de Inverno e leia a letra inicial de cada título.",
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_relatorio_teletrim",
+          "code": "DOC-06",
+          "title": "Relatório Teletrim — Pagers em Copacabana",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-02/doc-06-relatorio-teletrim.pdf",
+          "in_world_date": "17/07/1994 — 18h40–19h15",
+          "origin_label": "Central Teletrim RJ",
+          "summary": "Ofício da operadora de radiochamada listando os seis códigos de pager disparados na célula de Copacabana durante a disputa de pênaltis.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_termos_bar_clube",
+          "code": "DOC-07",
+          "title": "Termos — Bar do Zeca & Clube Caiçaras",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-02/doc-07-termos-bar-clube.pdf",
+          "in_world_date": "18/07/1994 — 09h15",
+          "origin_label": "Copacabana & Lagoa",
+          "summary": "Diligências policiais colhendo declarações do Bar do Zeca (com horário exato da defesa de Taffarel) e registros do Clube Caiçaras na Lagoa.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_ficha_reservas",
+          "code": "DOC-08",
+          "title": "Ficha de Reserva — Seis Fitas de Artur",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-02/doc-08-ficha-reservas.pdf",
+          "in_world_date": "17/07/1994 — 18h35",
+          "origin_label": "Sala de Projeção",
+          "summary": "Cartão manuscrito por Artur Peixoto contendo seis títulos clássicos e seus respectivos diretores listados fora da sequência da mostra.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        }
+      ]
+    },
+    {
+      "id": "folder_03_pericia_hi8",
+      "code": "PASTA 03",
+      "title": "Perícia IML, Telerj & Fita Hi8 da Vitrine",
+      "is_initial": false,
+      "hidden_until_unlocked": false,
+      "lock_prompt": "Na fita da secretária eletrônica (18h41), Artur deixou uma instrução cifrada para abrir o arquivo reservado da perícia.\nCruze a Ficha de Reserva manuscrita com a ordem oficial das seis sessões da Mostra de Inverno 1994 (da Sessão I à VI) e leia a palavra formada pelas iniciais dos títulos reordenados.",
+      "unlock_answers": ["CORTES"],
+      "unlock_success_message": "Código do Cineclube decifrado (CORTES)! Laudo do IML, Prancha Pericial, Fita Hi8 da vitrine, interrogatório em K7 e extrato Telerj liberados.",
+      "evidences": [
+        {
+          "id": "ev_laudo_iml",
+          "code": "DOC-09",
+          "title": "Laudo do IML-RJ & Dinâmica do Troféu",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-03/doc-09-laudo-iml.pdf",
+          "in_world_date": "18/07/1994 — 08h20",
+          "origin_label": "IML Afrânio Peixoto",
+          "summary": "Exame necroscópico e criminalístico determinando a janela de óbito, a lateralidade do golpe com o troféu de latão e o tempo real de percurso Zona Sul.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_pericia_projecao",
+          "code": "IMG-02",
+          "title": "Prancha Pericial — Sala de Projeção & Hi8",
+          "type": "photo",
+          "mime_type": "image/webp",
+          "storage_path": "fita-sem-retorno/pasta-03/pericia-sala-projecao.webp",
+          "in_world_date": "18/07/1994 — 08h45",
+          "origin_label": "ICCE-RJ • Criminalística",
+          "summary": "Diagrama forense ilustrando a trajetória oblíqua do impacto, a integridade do dial do cofre G-14 e a nota técnica sobre o relógio zerado da câmera Hi8.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_video_hi8_vitrine",
+          "code": "VID-01",
+          "title": "Fita Hi8 Apreendida na Vitrine (17/07)",
+          "type": "video",
+          "mime_type": "video/webm",
+          "storage_path": "fita-sem-retorno/pasta-03/hi8-vitrine-locadora.webm",
+          "poster_storage_path": "fita-sem-retorno/pasta-03/hi8-vitrine-poster.webp",
+          "duration_seconds": 49,
+          "in_world_date": "17/07/1994 — Pênaltis",
+          "origin_label": "Filmadora Sony Hi8 • Vitrine",
+          "summary": "Gravação recuperada da filmadora de demonstração apontada obliquamente pela vitrine, com relógio interno zerado em 1980 e áudio ambiente da TV e do corredor.",
+          "transcript": "[00:05] Narração da TV (contador Hi8 00:14:05 → 00:14:08): Atenção Brasil, cobrança decisiva da Itália! Massaro partiu para a bola, bateu no canto esquerdo... DEFENDEU TAFFAREL! Espetacular Taffarel segura a cobrança no Rose Bowl!\n[00:20] Perícia de Vídeo: [Salto analógico de tracking na fita Hi8 — contador avança para 00:17:04]\n[00:25] Registro Visual & Acústico (contador Hi8 00:17:08): Vulto de paletó escuro visto apenas de costas apressa o passo pelo corredor dos fundos segurando uma fita VHS preta sem estojo na mão esquerda rumo ao beco — no exato segundo em que um bipe agudo de pager (três pulsos) dispara no áudio.\n[00:30] Narração da TV (contador Hi8 00:18:00 → 00:18:09): Vai Roberto Baggio para a última cobrança... PRA FORA! ACABOU! É TETRA! O Brasil é tetracampeão mundial! [Foguetório intenso explode na Rua Barata Ribeiro]",
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_interrogatorio_claudio",
+          "code": "AUD-02",
+          "title": "Fita K7 — Oitiva Preliminar (12ª DP)",
+          "type": "audio",
+          "mime_type": "audio/mpeg",
+          "storage_path": "fita-sem-retorno/pasta-03/interrogatorio-claudio.mp3",
+          "duration_seconds": 60,
+          "in_world_date": "17/07/1994 — 22h10",
+          "origin_label": "Sala de Oitivas • 12ª DP",
+          "summary": "Gravação oficial em fita cassete do depoimento prestado por Cláudio Meirelles na noite do crime sobre seus horários em Copacabana.",
+          "transcript": "[00:00] Delegado Plantonista: Décima Segunda Delegacia Policial, Copacabana. Oitiva preliminar gravada em fita cassete com o jornalista e crítico de cinema Cláudio Meirelles, às 22h10 de 17 de julho de 1994.\n[00:15] Cláudio Meirelles: Delegado, Artur era meu irmão de alma há vinte anos. Passei na Locadora Estrela mais cedo, por volta das 18h20, apenas para tomar um café rápido e combinar o debate de Fellini que adiamos por causa da final da Copa. Saí pela porta da frente às 18h35 em ponto.\n[00:32] Delegado Plantonista: O senhor confirma que não retornou à Rua Barata Ribeiro durante a disputa de pênaltis e que assistiu ao final do jogo sozinho em casa?\n[00:40] Cláudio Meirelles: Absolutamente. Assisti a toda a prorrogação e aos pênaltis sozinho no meu apartamento, no Posto 6, com o telefone fora do gancho para escrever minha coluna de segunda-feira. Só soube da tragédia quando a redação ligou depois das 20h. Se o senhor quer um culpado, investigue quem queria demolir aquele quarteirão inteiro à força.",
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_extrato_telerj",
+          "code": "DOC-10",
+          "title": "Extrato Telefônico TELERJ (Botafogo)",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-03/doc-10-extrato-telerj.pdf",
+          "in_world_date": "17/07/1994 — 17h00–20h00",
+          "origin_label": "Central TELERJ • Prefixo 286",
+          "summary": "Bilhetagem automática das chamadas locais e DDD originadas na linha fixa residencial de Marcelo Coutinho durante a tarde da final.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        }
+      ]
+    },
+    {
+      "id": "folder_04_cofre_imprensa",
+      "code": "PASTA 04",
+      "title": "Cofre G-14 (Fundo Falso) & Imprensa",
+      "is_initial": false,
+      "hidden_until_unlocked": false,
+      "lock_prompt": "O relógio interno da filmadora Hi8 (VID-01) estava zerado em 1980, mas o intervalo de minutos no contador é exato.\nCalibre o contador usando o minuto real da defesa de Taffarel registrado nos autos, descubra o horário exato em que o pager apita durante a fuga no corredor e localize o código do assinante disparado naquele minuto na tabela da Teletrim.\nInforme o CÓDIGO DO ASSINANTE seguido do HORÁRIO REAL (ex.: 118 1842).",
+      "unlock_answers": [
+        "472 1900",
+        "472 19h00",
+        "472 19:00",
+        "1900 472",
+        "19h00 472",
+        "19:00 472"
+      ],
+      "unlock_success_message": "Sincronia Hi8 + Teletrim confirmada (Assinante #472 às 19h00)! Documentos do fundo falso do Cofre G-14 e edição histórica da Folha Carioca liberados.",
+      "evidences": [
+        {
+          "id": "ev_rascunho_fita00",
+          "code": "DOC-11",
+          "title": "Rascunho da Fita #00 & Recibo Lumières",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-04/doc-11-rascunho-fita00.pdf",
+          "in_world_date": "15/07/1994 — Cofre G-14",
+          "origin_label": "Fundo Falso do Cofre",
+          "summary": "Cópia carbonada de recibo da Lumières Assessoria e duas anotações datilografadas por Artur preservadas sob o forro de feltro do cofre.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_recorte_folha_carioca",
+          "code": "DOC-12",
+          "title": "Folha Carioca — Edição do Tetra (18/07/94)",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "fita-sem-retorno/pasta-04/doc-12-folha-carioca-94.pdf",
+          "in_world_date": "18/07/1994 — Edição Matutina",
+          "origin_label": "Hemeroteca RJ",
+          "summary": "Recorte de jornal de segunda-feira cobrindo o tetracampeonato nos pênaltis, a nota policial da Locadora Estrela e o caderno cultural e imobiliário.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        }
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint_c2_p1_01",
+      "folder_id": "folder_01_cena_caixa",
+      "order": 1,
+      "title": "Dica I — Onde Está o Fio da Pasta 02",
+      "penalty_points": 50,
+      "text": "Abra o Livro-Caixa da Locadora (DOC-03) e verifique a regra do Plano Real no cabeçalho: R$ 1,00 equivale a CR$ 2.750. Desconfie de cada lançamento em Cruzeiros Reais sem estorno assinado."
+    },
+    {
+      "id": "hint_c2_p1_02",
+      "folder_id": "folder_01_cena_caixa",
+      "order": 2,
+      "title": "Dica II — Como Fazer a Auditoria CR$ → R$",
+      "penalty_points": 100,
+      "text": "Ignore 'Laranja Mecânica' (tem vale assinado de -R$ 5,00). Divida os valores recebidos em CR$ nas demais linhas por 2.750 e compare com o valor lançado em R$: na quinta linha, CR$ 44.000 ÷ 2.750 resulta em R$ 16,00, mas o caixa registrou apenas R$ 10,00. Informe o título dessa fita seguido da diferença em reais."
+    },
+    {
+      "id": "hint_c2_p1_03",
+      "folder_id": "folder_01_cena_caixa",
+      "order": 3,
+      "title": "Dica III (Emergencial) — Quebra-Senha da Pasta 02",
+      "penalty_points": 250,
+      "text": "Resposta emergencial da Pasta 02: na quinta linha do Livro-Caixa (CR$ 44.000 = R$ 16,00 contra R$ 10,00 lançados → falta R$ 6,00), a senha exata é CHINATOWN 6."
+    },
+    {
+      "id": "hint_c2_p2_01",
+      "folder_id": "folder_02_teletrim_clubes",
+      "order": 1,
+      "title": "Dica I — A Mensagem de Artur na Secretária",
+      "penalty_points": 50,
+      "text": "Ouça o último trecho [00:44] da fita K7 da secretária eletrônica (AUD-01). Artur explica como cruzar a Ficha de Reserva (DOC-08) com a Programação da Mostra de Inverno (DOC-02)."
+    },
+    {
+      "id": "hint_c2_p2_02",
+      "folder_id": "folder_02_teletrim_clubes",
+      "order": 2,
+      "title": "Dica II — Ordem dos Diretores da Mostra",
+      "penalty_points": 100,
+      "text": "Em DOC-02, a ordem das seis sessões é: I. Billy Wilder, II. Orson Welles, III. Alfred Hitchcock, IV. Martin Scorsese, V. Federico Fellini e VI. Stanley Kubrick. Reordene os seis filmes de DOC-08 nessa sequência no seu Bloco de Notas e leia apenas a primeira letra de cada título."
+    },
+    {
+      "id": "hint_c2_p2_03",
+      "folder_id": "folder_02_teletrim_clubes",
+      "order": 3,
+      "title": "Dica III (Emergencial) — Quebra-Senha da Pasta 03",
+      "penalty_points": 250,
+      "text": "Resposta emergencial da Pasta 03: reordenando os títulos (Crepúsculo, O Cidadão Kane, Rebecca, Taxi Driver, E La Nave Va, Spartacus), a palavra formada é CORTES."
+    },
+    {
+      "id": "hint_c2_p3_01",
+      "folder_id": "folder_03_pericia_hi8",
+      "order": 1,
+      "title": "Dica I — Calibrando o Relógio Zerado da Câmera Hi8",
+      "penalty_points": 50,
+      "text": "Assista à fita Hi8 (VID-01) prestando atenção ao contador amarelo na tela: anote o minuto exibido quando Taffarel defende o pênalti e o minuto exibido quando o bipe de pager toca na fuga. Depois consulte DOC-07 para saber a hora real da defesa de Taffarel."
+    },
+    {
+      "id": "hint_c2_p3_02",
+      "folder_id": "folder_03_pericia_hi8",
+      "order": 2,
+      "title": "Dica II — Somando os Minutos e Cruzando a Teletrim",
+      "penalty_points": 100,
+      "text": "Na fita Hi8, a defesa de Taffarel ocorre em 00:14:08 e o bipe do pager na fuga ocorre em 00:17:08 (exatamente +3 minutos). Em DOC-07, a defesa de Taffarel foi às 18h57. Some 3 minutos para descobrir a hora real da fuga e consulte na tabela da Teletrim (DOC-06) qual código de assinante disparou naquele minuto exato."
+    },
+    {
+      "id": "hint_c2_p3_03",
+      "folder_id": "folder_03_pericia_hi8",
+      "order": 3,
+      "title": "Dica III (Emergencial) — Quebra-Senha da Pasta 04",
+      "penalty_points": 250,
+      "text": "Resposta emergencial da Pasta 04: 18h57 + 3 min = 19h00; na tabela da Teletrim (DOC-06), o único pager disparado às 19h00 pertence ao assinante #472. Digite: 472 1900. Para o veredito final, cruze o Ramal 204 e a matrícula CPC-1988/047 (DOC-11 + DOC-12) com o laudo de canhoto (DOC-09) e o vídeo Hi8 (VID-01)."
+    }
+  ],
+  "solution": {
+    "culprit_suspect_id": "susp_claudio",
+    "motive_id": "mot_laudo_patrimonial",
+    "key_evidence_id": "ev_video_hi8_vitrine",
+    "debriefing_title": "O Crítico Por Trás da Lumières Assessoria",
+    "debriefing_markdown": "Cláudio Meirelles — o melhor amigo insuspeito de Artur e curador do cineclube — era o verdadeiro operador oculto da Lumières Assessoria Cultural (matrícula CPC-1988/047 no Conselho de Patrimônio). Em troca de R$ 45.000 pagos pela Construtora Atlântico Sul, Cláudio aceitou emitir o parecer técnico fraudulento que destombaria o quarteirão histórico da própria Locadora Estrela.\n\nEnquanto os quatro demais suspeitos ocultavam conflitos reais — Helena invadiu a loja às 18h15 (mas já estava no Leme às 18h39 enquanto Artur gravava na secretária às 18h41), Dr. Eduardo ofereceu R$ 180 mil (mas assinou comandas na Lagoa às 18h48 e 19h04, impossível de cobrir em 16 min sob trânsito de final), Renato desviava R$ 6 na conversão de Chinatown (mas estava no Bar do Zeca na defesa de Taffarel às 18h57) e Marcelo invadiu o beco às 19h06 (mas falou 12 min da linha fixa de Botafogo entre 18h46 e 18h58) — apenas Cláudio reunia conhecimento da combinação do cofre G-14, dominância canhota (visível no laudo do IML e na fita) e motivo pessoal devastador.\n\nA peça definitiva foi a Fita Hi8 esquecida na vitrine (VID-01): embora o relógio da câmera estivesse zerado em 1980, a defesa de Taffarel às 18h57 (00:14:08) calibrou o bipe do pager na fuga para exatas 19h00 (00:17:08) — único disparo Teletrim do assinante #472 (Redação Cultural, Ramal 204), pulverizando o álibi de que Cláudio teria saído às 18h35.",
+    "timeline": [
+      { "time": "04/07/1994", "event": "Lumières Assessoria (parecerista CPC-1988/047) recebe R$ 45.000 da Construtora Atlântico Sul pelo parecer fraudulento de destombamento (DOC-11)." },
+      { "time": "16/07 • 17h42", "event": "Dr. Eduardo Magalhães envia fax oferecendo R$ 180 mil pelo silêncio de Artur; Artur anota que levará a fita #00 ao Promotor na segunda (DOC-05)." },
+      { "time": "17/07 • 14h10", "event": "Renato Farias desvia R$ 6,00 na conversão de CR$ 44.000 da fita Chinatown no Livro-Caixa (DOC-03)." },
+      { "time": "17/07 • 18h15", "event": "Helena Vasconcelos discute com Artur na locadora, deixa cair um carretel 35mm e parte de táxi às 18h28 rumo ao Leme, pagando compra às 18h39 (DOC-04)." },
+      { "time": "17/07 • 18h30", "event": "Renato segue para o Bar do Zeca, onde permanece assistindo à prorrogação e aos pênaltis (DOC-07)." },
+      { "time": "17/07 • 18h41", "event": "Artur Peixoto — ainda vivo — grava no microfone da secretária eletrônica a instrução cifrada (CORTES) para o Promotor (AUD-01)." },
+      { "time": "17/07 • 18h46", "event": "Marcelo Coutinho inicia chamada interurbana de 12 minutos da linha fixa em Botafogo para São Paulo (DOC-10); Dr. Eduardo assina comanda na Lagoa às 18h48 (DOC-07)." },
+      { "time": "17/07 • 18h54", "event": "Durante o início dos pênaltis, Cláudio Meirelles confrontado por Artur desfere golpe único com a mão esquerda usando o troféu de latão e abre o cofre G-14 sem arrombamento (DOC-09)." },
+      { "time": "17/07 • 18h57", "event": "Taffarel defende o chute de Massaro (calibrando o relógio da Hi8 em 00:14:08); Renato quebra um copo no balcão do Bar do Zeca (DOC-07)." },
+      { "time": "17/07 • 19h00", "event": "Exatos 3 minutos após a defesa (00:17:08 na Hi8), Cláudio foge pelo corredor segurando a fita #00 na mão esquerda no segundo em que dispara seu pager #472 da Redação Cultural (VID-01 + DOC-06 + DOC-12)." },
+      { "time": "17/07 • 19h06", "event": "Sob o foguetório do Tetra (19h01), Marcelo vai de bicicleta ao beco dos fundos, vê a porta aberta e foge deixando graxa na tranca; Renato descobre o corpo às 19h18." }
+    ]
+  },
+  "gm_layer": null
+}

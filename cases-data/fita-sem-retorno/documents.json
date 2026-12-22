@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "era": "contemporary",
+  "dossier_title": "Fita Sem Retorno",
+  "dossier_subtitle": "Inquérito Policial nº 412/94 • 12ª DP Copacabana — Rio de Janeiro (17/07/1994)",
+  "dossier_intro": "Compêndio inaugural das cinco peças documentais liberadas na Pasta 01 (Boletim de Ocorrência, Mostra de Inverno, Livro-Caixa na transição CR$/Real, Comprovante do Leme e Fax da Construtora). As Pastas 02, 03 e 04 permanecem protegidas no Terminal da Delegacia para preservar o sigilo da perícia.",
+  "dossier_seal_label": "12ª DP • SIGILO",
+  "documents": [
+    {
+      "evidence_id": "ev_bo_locadora",
+      "output_relative_path": "pasta-01/doc-01-bo-local.pdf",
+      "archetype": "official-report",
+      "doc_code": "DOC-01",
+      "header_institution": "Polícia Civil do Estado do Rio de Janeiro • 12ª DP (Copacabana)",
+      "title": "Boletim de Ocorrência & Auto de Exame de Local",
+      "subtitle": "Levantamento preliminar na Estrela Vídeo & Cineclube — Rua Barata Ribeiro, 412",
+      "date_label": "17 de Julho de 1994 — 19h45",
+      "location_label": "Sala de Projeção Privativa • Locadora Estrela",
+      "protocol_number": "RO-12DP/94-0717",
+      "stamp_text": "12ª DP COPACABANA",
+      "metadata": [
+        { "label": "Vítima", "value": "Artur Peixoto (54 anos, proprietário e ex-diretor de fotografia)" },
+        { "label": "Chamado ao 190", "value": "19h22, feito pelo atendente Renato Farias (encontrou o corpo às 19h18)" },
+        { "label": "Acesso aos Fundos", "value": "Porta interna entreaberta; porta do beco destrancada sem arrombamento" },
+        { "label": "Objeto Subtraído", "value": "Cofre de aço da prateleira G-14 aberto sem violência; falta Fita VHS #00" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Descrição da Cena e Objetos Apreendidos",
+          "paragraphs": [
+            "No interior da sala de projeção privativa localizada nos fundos da Estrela Vídeo & Cineclube, a vítima Artur Peixoto foi encontrada caída ao lado da mesa de edição U-Matic/VHS, com ferimento contundente único na região occipital esquerda. Próximo ao corpo jazia um troféu maciço de latão (Prêmio Festival de Gramado 1983, peso aproximado 2,4 kg) com vestígios hemáticos na base.",
+            "Sobre o balcão da sala, a televisão de tubo 20 polegadas permanecia sintonizada na transmissão da final da Copa do Mundo. O cofre metálico embutido na estante G-14 encontrava-se aberto por combinação legítima; segundo o atendente, ali Artur guardava desde quinta-feira uma fita VHS preta sem etiqueta que pretendia levar ao Ministério Público na manhã de segunda-feira (18/07)."
+          ]
+        },
+        {
+          "heading": "2. Vestígios no Corredor, Caixa e Beco de Serviço",
+          "paragraphs": [
+            "No corredor entre as estantes de VHS recolheu-se um carretel plástico vazio de filme 35mm caído próximo à porta da sala. No balcão frontal, a folha final de resumo do Livro-Caixa mostrava marca recente de rasgo na espiral, restando íntegra a tabela de lançamentos diários na transição de Cruzeiro Real para Real.",
+            "Na tranca externa do portão do beco de serviço foram observadas manchas recentes de graxa escura compatíveis com corrente de bicicleta. Próximo à vitrine lateral esquerda, a perícia identificou uma filmadora Sony Handycam Hi8 em suporte de demonstração com fita de 8mm inserida, encaminhada à perícia sob sigilo (Pasta 03)."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Insp. Sérgio Tavares",
+        "role": "Plantão de Homicídios • 12ª DP Copacabana",
+        "note": "Testemunhas da Rua Barata Ribeiro relataram ruas praticamente desertas durante os pênaltis (18h50–19h01)."
+      }
+    },
+    {
+      "evidence_id": "ev_mostra_inverno",
+      "output_relative_path": "pasta-01/doc-02-mostra-inverno.pdf",
+      "archetype": "official-report",
+      "doc_code": "DOC-02",
+      "header_institution": "Estrela Vídeo & Cineclube • Curadoria de Acervo (Copacabana)",
+      "title": "Programação Oficial da Mostra de Inverno 1994",
+      "subtitle": "Ordem cronológica das seis sessões comentadas e regras de acesso à sala de projeção",
+      "date_label": "Julho de 1994 — Temporada de Inverno",
+      "location_label": "Sala de Projeção Privativa • Rua Barata Ribeiro, 412",
+      "protocol_number": "CINECLUBE-94/VI",
+      "stamp_text": "PROGRAMAÇÃO",
+      "metadata": [
+        { "label": "Direção da Casa", "value": "Artur Peixoto (Proprietário)" },
+        { "label": "Curadoria & Debates", "value": "Cláudio Meirelles (Crítico convidado e sócio fundador do cineclube)" },
+        { "label": "Acesso ao Beco / Chaves", "value": "Chave-mestra: Artur; cópia frontal: Marcelo; cópia antiga: Helena" },
+        { "label": "Acesso ao Cofre G-14", "value": "Combinação conhecida por Artur e pelo curador do cineclube" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Ordem Oficial das Seis Sessões da Mostra de Inverno",
+          "paragraphs": [
+            "As seis projeções comentadas de julho de 1994 seguem rigorosamente a sequência curatorial de diretores fixada no quadro do cineclube: Sessão I — Billy Wilder (terça-feira, 19h); Sessão II — Orson Welles (quarta-feira, 19h); Sessão III — Alfred Hitchcock (quinta-feira, 19h); Sessão IV — Martin Scorsese (sexta-feira, 19h); Sessão V — Federico Fellini (sábado, 19h); e Sessão VI — Stanley Kubrick (domingo, sessão adiada em virtude da final da Copa do Mundo)."
+          ]
+        },
+        {
+          "heading": "2. Normas Internas da Ilha de Edição e Acervo",
+          "paragraphs": [
+            "Associados autorizados e ex-alunos podem utilizar a ilha de edição VHS/U-Matic mediante registro em ficha. O cineasta Marcelo Coutinho encontra-se com o empréstimo suspenso desde 14/07 em razão de débito acumulado de R$ 4.200,00 em diárias de câmera Hi8 e manutenção, tendo seus rolos de negativo retidos como garantia.",
+            "Fitas destinadas a debates especiais e cópias de segurança do arquivo ficam reservadas no cofre da prateleira G-14, cuja abertura dispensa chave física mediante código numérico rotativo atualizado mensalmente."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Artur Peixoto",
+        "role": "Direção — Estrela Vídeo & Cineclube"
+      }
+    },
+    {
+      "evidence_id": "ev_livro_caixa_urv",
+      "output_relative_path": "pasta-01/doc-03-livro-caixa-real.pdf",
+      "archetype": "ledger-receipt",
+      "doc_code": "DOC-03",
+      "header_institution": "Estrela Vídeo & Cineclube • Fechamento Diário de Caixa",
+      "title": "Livro-Caixa de Locações & Multas — Transição Plano Real",
+      "subtitle": "Lançamentos em Cruzeiros Reais (CR$) e Reais (R$) apurados em 17 de julho de 1994",
+      "date_label": "17 de Julho de 1994 — 10h00 às 18h30",
+      "location_label": "Balcão Frontal • Locadora Estrela",
+      "protocol_number": "CAIXA-1707/94",
+      "stamp_text": "AUDITORIA CAIXA",
+      "metadata": [
+        { "label": "Operador de Balcão", "value": "Renato Farias (turno de domingo)" },
+        { "label": "Paridade Oficial (01/07/94)", "value": "R$ 1,00 = CR$ 2.750 (Cruzeiros Reais)" },
+        { "label": "Regra de Conferência", "value": "Dividir cada recebimento em CR$ por 2.750 para confrontar com o R$ lançado" },
+        { "label": "Anotação de Artur (11h20)", "value": "'Há dinheiro sumindo no troco das multas em CR$. Conferir cada título!'" }
+      ],
+      "sections": [
+        {
+          "heading": "Registro Integral das Oito Quitações de Multa e Locação",
+          "paragraphs": [
+            "Durante o período legal de transição monetária de julho de 1994, a locadora continuou aceitando cédulas antigas de Cruzeiros Reais (CR$) convertidas à taxa oficial de CR$ 2.750 por R$ 1,00. Apenas o título 'Laranja Mecânica' possui vale de estorno assinado por Artur (crédito de R$ 5,00 por fita mastigada)."
+          ]
+        }
+      ],
+      "ledger_rows": [
+        { "date": "17/07 10h40", "description": "Fita: CASABLANCA — Recebido em espécie: CR$ 11.000", "reference": "Sem estorno", "amount": "R$ 4,00" },
+        { "date": "17/07 11h15", "description": "Fita: PSICOSE — Recebido em espécie: CR$ 16.500", "reference": "Sem estorno", "amount": "R$ 6,00" },
+        { "date": "17/07 12h05", "description": "Fita: LARANJA MECÂNICA — Recebido: CR$ 27.500 (Estorno assinado: -R$ 5,00)", "reference": "Vale Artur #08", "amount": "R$ 5,00" },
+        { "date": "17/07 13h20", "description": "Fita: BLADE RUNNER — Recebido em espécie: CR$ 22.000", "reference": "Sem estorno", "amount": "R$ 8,00" },
+        { "date": "17/07 14h10", "description": "Fita: CHINATOWN — Recebido em espécie: CR$ 44.000", "reference": "Sem estorno", "amount": "R$ 10,00" },
+        { "date": "17/07 15h00", "description": "Fita: AMARCORD — Recebido em espécie: CR$ 19.250", "reference": "Sem estorno", "amount": "R$ 7,00" },
+        { "date": "17/07 16h05", "description": "Fita: VERTIGO — Recebido em espécie: CR$ 33.000", "reference": "Sem estorno", "amount": "R$ 12,00" },
+        { "date": "17/07 17h10", "description": "Fita: METROPOLIS — Recebido em espécie: CR$ 13.750", "reference": "Sem estorno", "amount": "R$ 5,00" }
+      ],
+      "signature_block": {
+        "name": "Perícia Contábil • 12ª DP",
+        "role": "Anexo I — Conferência da Folha de Balcão (17/07/1994)"
+      }
+    },
+    {
+      "evidence_id": "ev_recibo_leme",
+      "output_relative_path": "pasta-01/doc-04-recibo-leme.pdf",
+      "archetype": "ticket-stub",
+      "doc_code": "DOC-04",
+      "header_institution": "Drogaria & Estacionamento Atlântico Leme • Cupom Autenticado",
+      "title": "Comprovante Fiscal & Ticket de Estacionamento (Leme)",
+      "subtitle": "Apresentado por Helena Vasconcelos durante oitiva preliminar na 12ª DP",
+      "date_label": "17 de Julho de 1994 — 18h39",
+      "location_label": "Av. Princesa Isabel, 218 — Leme (1,9 km da Locadora)",
+      "protocol_number": "ECF-940717-1839",
+      "stamp_text": "AUTENTICADO",
+      "metadata": [
+        { "label": "Portadora / Pagamento", "value": "Helena Vasconcelos (Cheque nº 004192 — Banco Nacional)" },
+        { "label": "Horário da Autenticação", "value": "18h39 (relógio da registradora aferido pela perícia em 18/07)" },
+        { "label": "Item Registrado", "value": "Filme fotográfico Kodak Tri-X 400 + analgésico (R$ 14,50)" },
+        { "label": "Nota do Plantão", "value": "Taxista confirma corrida da Barata Ribeiro até o Leme às 18h28" }
+      ],
+      "sections": [
+        {
+          "heading": "Registro de Verificação da 12ª DP",
+          "paragraphs": [
+            "A caixa de plantão da Drogaria Atlântico Leme reconheceu Helena Vasconcelos pela fotografia e confirmou que ela entrou agitada às 18h38, pagou com cheque nominal datado de 17/07/1994 e caminhou em direção ao edifício da irmã na Rua Gustavo Sampaio, onde o porteiro registrou sua entrada às 18h43."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Det. Marcos Peçanha",
+        "role": "Diligência Externa — 12ª DP Copacabana"
+      }
+    },
+    {
+      "evidence_id": "ev_fax_construtora",
+      "output_relative_path": "pasta-01/doc-05-fax-construtora.pdf",
+      "archetype": "correspondence",
+      "doc_code": "DOC-05",
+      "header_institution": "Transmissão Fac-Símile (FAX) • Construtora Atlântico Sul S/A",
+      "title": "Fax Confidencial & Oferta pelo Imóvel da Barata Ribeiro",
+      "subtitle": "Papel térmico apreendido na pasta pessoal sobre a escrivaninha de Artur Peixoto",
+      "date_label": "16 de Julho de 1994 — 17h42 (FAX #021-255-8810)",
+      "location_label": "Sede Atlântico Sul → Estrela Vídeo (Copacabana)",
+      "protocol_number": "FAX-AS/94-1607",
+      "stamp_text": "APREENDIDO",
+      "metadata": [
+        { "label": "Remetente", "value": "Dr. Eduardo Magalhães (Diretoria — Construtora Atlântico Sul)" },
+        { "label": "Destinatário", "value": "Artur Peixoto — Estrela Vídeo & Cineclube" },
+        { "label": "Proposta Registrada", "value": "R$ 180.000,00 em espécie/cheque administrativo pelo ponto e acervo" },
+        { "label": "Anotação a Lápis", "value": "Punho de Artur: 'Segunda-feira levo a fita #00 ao Promotor.'" }
+      ],
+      "sections": [
+        {
+          "paragraphs": [
+            "Prezado Artur,",
+            "Todos os proprietários vizinhos da quadra entre a Barata Ribeiro e o antigo Teatro Rex já assinaram a opção de venda para o Edifício Residencial Atlântico Sul. Apenas a sua locadora e o pedido de tombamento cultural travam uma obra de doze milhões de reais já aprovada no papel.",
+            "Minha última oferta amigável é de R$ 180.000,00 pagos na segunda-feira cedo se você desistir da denúncia e nos devolver qualquer cópia de vídeo gravada indevidamente no restaurante da Lagoa. Não transforme uma disputa imobiliária em ruína pessoal. Um portador passará na loja amanhã à tarde para buscar sua resposta.",
+            "Eduardo Magalhães — Presidência, Construtora Atlântico Sul."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Dr. Eduardo Magalhães",
+        "role": "Diretor-Presidente • Construtora Atlântico Sul S/A"
+      }
+    },
+    {
+      "evidence_id": "ev_relatorio_teletrim",
+      "output_relative_path": "pasta-02/doc-06-relatorio-teletrim.pdf",
+      "archetype": "ledger-receipt",
+      "doc_code": "DOC-06",
+      "header_institution": "Teletrim Serviços de Radiochamada (BIP) • Ofício Judicial",
+      "title": "Relatório de Chamados de Pager — Célula Copacabana",
+      "subtitle": "Mensagens transmitidas na torre de Copacabana entre 18h40 e 19h15 de 17/07/1994",
+      "date_label": "17 de Julho de 1994 — 18h40 às 19h15",
+      "location_label": "Central de Operações Teletrim • Rio de Janeiro",
+      "protocol_number": "TTR-OF-94/882",
+      "stamp_text": "OFÍCIO TELETRIM",
+      "metadata": [
+        { "label": "Solicitante", "value": "12ª DP Copacabana (Quebra de sigilo de radiochamada)" },
+        { "label": "Célula Monitorada", "value": "Torre Copacabana Centro (raio Barata Ribeiro / Prado Júnior)" },
+        { "label": "Sincronia de Relógio", "value": "Horário Oficial de Brasília — Observatório Nacional" },
+        { "label": "Nota Técnica", "value": "Assinantes corporativos figuram apenas por código e ramal de cobrança" }
+      ],
+      "sections": [
+        {
+          "heading": "Tabela Integral dos Seis Disparos de Pager no Intervalo",
+          "paragraphs": [
+            "Atendendo ao ofício policial, listam-se todos os seis sinais sonoros disparados pela torre de Copacabana entre 18h40 e 19h15 do domingo de 17 de julho de 1994, vinculados a contas corporativas ou individuais com vínculo jornalístico, médico ou empresarial na região."
+          ]
+        }
+      ],
+      "ledger_rows": [
+        { "date": "18h42", "description": "Assinante #118 — Plantão Cardiologia (Hospital São Lucas, Ramal 109)", "reference": "Alerta Sonoro", "amount": "Código 118" },
+        { "date": "18h49", "description": "Assinante #205 — Manutenção Elevadores Atlas (Ramal 312)", "reference": "Alerta Sonoro", "amount": "Código 205" },
+        { "date": "18h54", "description": "Assinante #319 — Plantão Policial Rádio Guanabara (Ramal 408)", "reference": "Alerta Sonoro", "amount": "Código 319" },
+        { "date": "19h00", "description": "Assinante #472 — Redação Cultural (Ramal 204 — Fechamento Edição)", "reference": "Alerta Sonoro", "amount": "Código 472" },
+        { "date": "19h04", "description": "Assinante #580 — Chaveiro 24h Nossa Sra. Copacabana (Ramal 115)", "reference": "Alerta Sonoro", "amount": "Código 580" },
+        { "date": "19h12", "description": "Assinante #614 — Despachante Aeroporto Galeão (Ramal 501)", "reference": "Alerta Sonoro", "amount": "Código 614" }
+      ],
+      "signature_block": {
+        "name": "Supervisão de Tráfego Teletrim",
+        "role": "Registro Eletrônico Certificado — Rio de Janeiro"
+      }
+    },
+    {
+      "evidence_id": "ev_termos_bar_clube",
+      "output_relative_path": "pasta-02/doc-07-termos-bar-clube.pdf",
+      "archetype": "official-report",
+      "doc_code": "DOC-07",
+      "header_institution": "12ª DP Copacabana • Cartório de Investigações",
+      "title": "Termos de Diligência — Bar do Zeca & Clube Caiçaras",
+      "subtitle": "Verificação objetiva de horários e comandas durante a disputa de pênaltis",
+      "date_label": "18 de Julho de 1994 — 09h15",
+      "location_label": "Copacabana (Bar do Zeca) & Lagoa (Clube Caiçaras)",
+      "protocol_number": "DIL-12DP/94-03",
+      "stamp_text": "DILIGÊNCIA",
+      "metadata": [
+        { "label": "Diligência A", "value": "Bar do Zeca — Rua Barata Ribeiro, 380 (80m da locadora)" },
+        { "label": "Diligência B", "value": "Clube Caiçaras — Ilha dos Caiçaras, Lagoa Rodrigo de Freitas" },
+        { "label": "Marco Esportivo Citado", "value": "Defesa de Taffarel no chute de Massaro: exatamente às 18h57" },
+        { "label": "Caráter do Termo", "value": "Registro estrito de horários e documentos físicos recolhidos" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Bar do Zeca (Verificação sobre Renato Farias)",
+          "paragraphs": [
+            "O proprietário José Carlos ('Zeca') e o garçom Valdir declararam em separado que Renato Farias chegou ao balcão às 18h33 vindo da locadora e permaneceu assistindo à prorrogação e aos pênaltis em pé ao lado da TV. Às 18h56, durante a terceira cobrança do Brasil, Renato pagou uma rodada de quatro chopes em dinheiro no caixa; um minuto depois, exatamente às 18h57, ao comemorar a defesa de Taffarel no chute do italiano Massaro, derrubou e quebrou um copo americano sobre o balcão, ajudando a recolher os cacos antes de sair às 19h15."
+          ]
+        },
+        {
+          "heading": "2. Clube Caiçaras na Lagoa (Verificação sobre Dr. Eduardo Magalhães)",
+          "paragraphs": [
+            "A guarita do estacionamento do Clube Caiçaras registrou a entrada do Mercedes-Benz prata placa LBA-4410 (Dr. Eduardo Magalhães) às 16h10 e sua saída definitiva somente às 19h42 — confirmado pelo livro do manobrista. No salão da varanda, foram recolhidas duas comandas de consumo assinadas de próprio punho por Eduardo Magalhães diante de três sócios: comanda nº 771 (uísque e aperitivos, autenticada no caixa às 18h48) e comanda nº 789 (abertura de duas garrafas de champanhe, autenticada às 19h04)."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Det. Marcos Peçanha",
+        "role": "Cartório de Homicídios — 12ª DP Copacabana"
+      }
+    },
+    {
+      "evidence_id": "ev_ficha_reservas",
+      "output_relative_path": "pasta-02/doc-08-ficha-reservas.pdf",
+      "archetype": "correspondence",
+      "doc_code": "DOC-08",
+      "header_institution": "Estrela Vídeo & Cineclube • Fichário Pessoal da Sala de Projeção",
+      "title": "Ficha de Reserva — Seis Fitas Separadas por Artur",
+      "subtitle": "Cartão manuscrito encontrado grampeado na contracapa do caderno de projeção",
+      "date_label": "17 de Julho de 1994 — 18h35",
+      "location_label": "Mesa de Edição • Sala de Projeção",
+      "protocol_number": "FICHA-EST-06",
+      "stamp_text": "MANUSCRITO",
+      "metadata": [
+        { "label": "Caligrafia", "value": "Autenticada como de próprio punho por Artur Peixoto" },
+        { "label": "Conteúdo", "value": "Seis filmes clássicos listados fora da ordem de exibição" },
+        { "label": "Referência", "value": "Cada título vem acompanhado apenas do sobrenome do diretor" },
+        { "label": "Nota do Cartório", "value": "Anexada junto ao áudio da secretária eletrônica (AUD-01)" }
+      ],
+      "sections": [
+        {
+          "heading": "Lista de Fitas Separadas para o Arquivo Reservado",
+          "paragraphs": [
+            "1. Taxi Driver (1976) — Direção: Martin Scorsese",
+            "2. O Cidadão Kane (1941) — Direção: Orson Welles",
+            "3. Spartacus (1960) — Direção: Stanley Kubrick",
+            "4. Crepúsculo dos Deuses (1950) — Direção: Billy Wilder",
+            "5. E La Nave Va (1983) — Direção: Federico Fellini",
+            "6. Rebecca, a Mulher Inesquecível (1940) — Direção: Alfred Hitchcock"
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Artur Peixoto",
+        "role": "Estrela Vídeo & Cineclube — Copacabana"
+      }
+    },
+    {
+      "evidence_id": "ev_laudo_iml",
+      "output_relative_path": "pasta-03/doc-09-laudo-iml.pdf",
+      "archetype": "official-report",
+      "doc_code": "DOC-09",
+      "header_institution": "Instituto Médico-Legal Afrânio Peixoto (IML-RJ) • Perícia Criminal",
+      "title": "Laudo Necroscópico & Exame Dinâmico do Instrumento",
+      "subtitle": "Determinação da janela do óbito, lateralidade do golpe e ensaio de trajeto urbano",
+      "date_label": "18 de Julho de 1994 — 08h20",
+      "location_label": "IML-RJ & Instituto de Criminalística Carlos Éboli",
+      "protocol_number": "IML-RJ/94-3319",
+      "stamp_text": "PERÍCIA OFICIAL",
+      "metadata": [
+        { "label": "Perita Legista", "value": "Dra. Beatriz Lacerda (CRM-RJ 52-41890)" },
+        { "label": "Janela do Óbito", "value": "Entre 18h45 e 19h05 de 17/07/1994 (rigidez e temperatura hepática)" },
+        { "label": "Lateralidade do Golpe", "value": "Trajetória oblíqua da esquerda para a direita — compatível com canhoto" },
+        { "label": "Ensaio de Deslocamento", "value": "Lagoa (Clube Caiçaras) ↔ Barata Ribeiro: 18 a 25 min por trajeto" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Causa Mortis e Análise Biomecânica do Troféu",
+          "paragraphs": [
+            "Óbito decorrente de traumatismo cranioencefálico severo produzido por golpe único e súbito na região occipital esquerda enquanto a vítima se encontrava sentada diante da mesa de edição. O ângulo descendente de impacto e as marcas de apreensão no fuste do troféu de latão (2,4 kg) indicam execução com empunhadura dominante na mão esquerda (agressor canhoto).",
+            "A porta do cofre G-14 não apresentou arranhões de chave-mestra ou ferramenta de alavanca; o dial foi girado diretamente até a combinação correta, sem tentativas erradas de forçamento."
+          ]
+        },
+        {
+          "heading": "2. Levantamento Técnico de Tempo de Percurso (Zona Sul)",
+          "paragraphs": [
+            "A pedido da 12ª DP, cronometrou-se o trajeto entre a Ilha dos Caiçaras (Lagoa Rodrigo de Freitas) e a Rua Barata Ribeiro, 412 (Copacabana), via Av. Epitácio Pessoa e Túnel Velho ou Corte do Cantagalo. Mesmo em tráfego moderado, o percurso apenas de ida exige entre 18 e 25 minutos de automóvel (36 a 50 minutos ida e volta, desconsiderando bloqueios festivos pós-jogo)."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Dra. Beatriz Lacerda",
+        "role": "Médica Legista • IML Afrânio Peixoto — RJ"
+      }
+    },
+    {
+      "evidence_id": "ev_extrato_telerj",
+      "output_relative_path": "pasta-03/doc-10-extrato-telerj.pdf",
+      "archetype": "ledger-receipt",
+      "doc_code": "DOC-10",
+      "header_institution": "TELERJ — Telecomunicações do Rio de Janeiro S/A • Sigilo Telefônico",
+      "title": "Extrato Detalhado de Chamadas Interurbanas (DDD)",
+      "subtitle": "Registros de bilhetagem automática — Linha residencial de Marcelo Coutinho (Botafogo)",
+      "date_label": "17 de Julho de 1994 — 17h00 às 20h00",
+      "location_label": "Central Telefônica Botafogo (Prefixo 286) • Rio de Janeiro",
+      "protocol_number": "TELERJ-94/286-17",
+      "stamp_text": "TELERJ OFICIAL",
+      "metadata": [
+        { "label": "Titular da Linha", "value": "Marcelo Coutinho — Rua Voluntários da Pátria, 190/apt 402 (Botafogo)" },
+        { "label": "Terminal Registrado", "value": "(021) 286-4193 (linha fixa residencial — sem extensão externa)" },
+        { "label": "Confirmação do Destino", "value": "Produtora Cineluz (São Paulo) confirmou conversa direta com Marcelo" },
+        { "label": "Registro do Beco", "value": "Vizinho do nº 414 viu homem de bicicleta entrar no beco às 19h06" }
+      ],
+      "sections": [
+        {
+          "heading": "Bilhetagem Eletrônica da Central Botafogo (17/07/1994)",
+          "paragraphs": [
+            "A bilhetagem automática da central digital de Botafogo registra todas as ligações originadas pelo terminal (021) 286-4193 na tarde e início de noite de 17 de julho de 1994. A montadora Sílvia Ramos, em São Paulo, confirmou em termo que conversou ininterruptamente com Marcelo Coutinho durante os doze minutos da ligação das 18h46."
+          ]
+        }
+      ],
+      "ledger_rows": [
+        { "date": "17/07 17h12", "description": "Origem: (021) 286-4193 → Destino: (021) 255-1904 (Estrela Vídeo — sem resposta)", "reference": "Local", "amount": "00m 28s" },
+        { "date": "17/07 18h22", "description": "Origem: (021) 286-4193 → Destino: (021) 255-1904 (Recado gravado em K7)", "reference": "Local", "amount": "00m 44s" },
+        { "date": "17/07 18h46", "description": "Origem: (021) 286-4193 → Destino: (011) 284-7720 (Produtora Cineluz — SP)", "reference": "DDD Contínuo", "amount": "12m 14s" },
+        { "date": "17/07 19h34", "description": "Origem: (021) 286-4193 → Destino: (021) 295-3310 (Residência Irmão — Urca)", "reference": "Local", "amount": "03m 05s" }
+      ],
+      "signature_block": {
+        "name": "Divisão de Bilhetagem TELERJ",
+        "role": "Ofício Judicial — 12ª DP Copacabana"
+      }
+    },
+    {
+      "evidence_id": "ev_rascunho_fita00",
+      "output_relative_path": "pasta-04/doc-11-rascunho-fita00.pdf",
+      "archetype": "correspondence",
+      "doc_code": "DOC-11",
+      "header_institution": "Cofre G-14 (Fundo Falso) • Documentos Apreendidos",
+      "title": "Rascunho de Transcrição da Fita #00 & Recibo Lumières",
+      "subtitle": "Folha datilografada e cópia carbonada ocultadas sob o forro de feltro do cofre G-14",
+      "date_label": "15 de Julho de 1994 — Cópia de Segurança",
+      "location_label": "Fundo Falso do Cofre G-14 • Locadora Estrela",
+      "protocol_number": "COFRE-G14/00",
+      "stamp_text": "FUNDO DO COFRE",
+      "metadata": [
+        { "label": "Peça A", "value": "Recibo carbonado: Construtora Atlântico Sul → Lumières Assessoria" },
+        { "label": "Valor Pactuado", "value": "R$ 45.000,00 (convertidos de 45.000 URVs em 04/07/1994)" },
+        { "label": "Registro do Parecerista", "value": "Conselheiro de Patrimônio Cultural — Matrícula CPC-1988/047" },
+        { "label": "Peça B", "value": "Notas datilografadas de Artur sem identificação nominal" }
+      ],
+      "sections": [
+        {
+          "heading": "1. Cópia Carbonada — Recibo da Lumières Assessoria Cultural",
+          "paragraphs": [
+            "'Recebi da Construtora Atlântico Sul S/A a importância de R$ 45.000,00 referente a consultoria técnica e emissão de parecer favorável à revisão do processo de tombamento da quadra Barata Ribeiro / Teatro Rex. Assinado: Consultor Responsável — Registro CPC-1988/047 (Lumières Assessoria Ltda., conta 0442-9).'"
+          ]
+        },
+        {
+          "heading": "2. Anotações Datilografadas de Artur Sobre o Áudio da Fita #00",
+          "paragraphs": [
+            "Nota I — A gravação clandestina feita no restaurante da Lagoa mostra o emissário da construtora entregando o envelope ao conselheiro CPC-1988/047. A câmera pegou apenas o perfil e a mão esquerda assinando o recibo sobre a toalha.",
+            "Nota II — Reconheci imediatamente a voz na fita: é alguém que cita Fellini em quase toda frase e esteve ao meu lado na fundação deste cineclube. Hoje à tarde (domingo) vou chamá-lo à sala de projeção para confrontá-lo pessoalmente antes de entregar o original ao Promotor na segunda-feira."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Artur Peixoto",
+        "role": "Notas Reservadas — Cópia Oculta sob o Feltro de G-14"
+      }
+    },
+    {
+      "evidence_id": "ev_recorte_folha_carioca",
+      "output_relative_path": "pasta-04/doc-12-folha-carioca-94.pdf",
+      "archetype": "press-clipping",
+      "doc_code": "DOC-12",
+      "header_institution": "FOLHA CARIOCA • Edição Histórica de Segunda-Feira",
+      "title": "BRASIL É TETRA NOS PÊNALTIS EM PASADENA!",
+      "subtitle": "Taffarel defende, Baggio isola às 19h01 e o Rio explode em festa; nota policial em Copacabana",
+      "date_label": "18 de Julho de 1994 — Ano LXII • Nº 21.408",
+      "location_label": "Rio de Janeiro • Preço de Capa: R$ 0,80",
+      "protocol_number": "FC-1807/94",
+      "stamp_text": "IMPRENSA 1994",
+      "metadata": [
+        { "label": "Cronologia dos Pênaltis", "value": "18h54 Baresi erra • 18h57 Taffarel defende Massaro • 19h01 Baggio isola" },
+        { "label": "Caderno B • Cultura", "value": "Coluna semanal, notas imobiliárias e agenda de cinema independente" }
+      ],
+      "sections": [
+        {
+          "heading": "A Tarde Que Parou o País (16h30 às 19h01)",
+          "paragraphs": [
+            "Após 120 minutos sem gols sob calor escaldante na Califórnia, a seleção de Parreira conquistou o tetracampeonato mundial numa disputa dramática de pênaltis. Às 18h54, Baresi chutou por cima; às 18h57, Taffarel voou no canto esquerdo para defender a cobrança de Massaro; e às 19h01, o chute alto de Roberto Baggio deu início a uma explosão inédita de fogos na orla de Copacabana.",
+            "RÁPIDAS DA POLÍCIA — A 12ª DP investiga a morte do colecionador Artur Peixoto, 54, encontrado sem vida na sala de projeção da tradicional Locadora Estrela (Barata Ribeiro) minutos após a comemoração. O corpo foi descoberto por um funcionário; uma fita rara desapareceu do cofre."
+          ]
+        },
+        {
+          "heading": "Caderno Cultura & Cidade — Notas de Segunda",
+          "paragraphs": [
+            "CINEMA & MEMÓRIA (por Cláudio Meirelles): 'Como ensina Fellini, nenhuma cidade sobrevive quando apaga suas salas de projeção.' — Expediente da Coluna: Redação Cultural, Ramal 204 · Conselheiro convidado do Conselho de Patrimônio Cultural (Matrícula CPC-1988/047). Fechamento dominical às 19h00.",
+            "MERCADO & FESTIVAL: A Construtora Atlântico Sul, presidida por Eduardo Magalhães, reafirmou seu cronograma de lançamentos na Zona Sul para o segundo semestre. Já o curta-metragem do diretor independente Marcelo Coutinho segue aguardando liberação de negativos para a mostra de agosto."
+          ]
+        }
+      ],
+      "signature_block": {
+        "name": "Arquivo Hemeroteca — Folha Carioca",
+        "role": "Exemplar Original de 18 de Julho de 1994"
+      }
+    }
+  ]
+}

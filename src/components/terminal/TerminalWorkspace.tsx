@@ -669,7 +669,11 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
                             {suspect.interrogation_notes && (
                               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3">
                                 <dt className="font-mono text-[0.68rem] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                                  Observações da Visitadoria
+                                  {presentation.era === 'medieval'
+                                    ? 'Observações da Visitadoria'
+                                    : presentation.era === 'antiquity'
+                                      ? 'Notas do Magistrado'
+                                      : 'Observações da Delegacia'}
                                 </dt>
                                 <dd className="mt-1 leading-relaxed text-[var(--text-secondary)]">
                                   {suspect.interrogation_notes}
