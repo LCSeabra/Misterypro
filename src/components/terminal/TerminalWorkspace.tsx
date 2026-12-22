@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -9,6 +9,8 @@ import {
   Monitor,
   RotateCcw,
   Tv,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type {
@@ -20,6 +22,10 @@ import type {
   RevealHintResponse,
   TerminalStateDTO,
 } from '@/lib/contracts/terminal-dto.schema';
+import {
+  readSfxMutedPreference,
+  writeSfxMutedPreference,
+} from '@/lib/presentation/seal-sfx';
 import { DetectiveAvatar } from '@/components/agency/DetectiveAvatar';
 import {
   AudioEvidencePlayer,
@@ -75,10 +81,20 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
   const [evidenceMarks, setEvidenceMarks] = useState<EvidenceMarksMap>(
     initialState.evidence_marks,
   );
+  const evidenceMarksRef = useRef<EvidenceMarksMap>(initialState.evidence_marks);
   const [tvMode, setTvMode] = useState(false);
+  const [sfxMuted, setSfxMuted] = useState(false);
   const [unlockedStamp, setUnlockedStamp] = useState<{ code: string; message: string } | null>(
     null,
   );
+
+  useEffect(() => {
+    evidenceMarksRef.current = evidenceMarks;
+  }, [evidenceMarks]);
+
+  useEffect(() => {
+    setSfxMuted(readSfxMutedPreference());
+  }, []);
 
   // Abre o Prólogo Cinematográfico automaticamente na 1ª visita a esta sessão (quando o caso possui preamble)
   useEffect(() => {
@@ -169,8 +185,16 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
     });
   }
 
+  function toggleSfxMuted() {
+    setSfxMuted((prev) => {
+      const next = !prev;
+      writeSfxMutedPreference(next);
+      return next;
+    });
+  }
+
   async function handleMarkChange(evidenceId: string, nextMark: EvidenceMark | null) {
-    const previousMarks = evidenceMarks;
+    const previousMark = evidenceMarksRef.current[evidenceId];
     setEvidenceMarks((prev) => {
       const copy = { ...prev };
       if (nextMark === null) {
@@ -178,6 +202,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
       } else {
         copy[evidenceId] = nextMark;
       }
+      evidenceMarksRef.current = copy;
       return copy;
     });
 
@@ -188,10 +213,36 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         body: JSON.stringify({ evidence_id: evidenceId, mark: nextMark }),
       });
       if (!res.ok) {
-        setEvidenceMarks(previousMarks);
+        setEvidenceMarks((prev) => {
+          const copy = { ...prev };
+          if (previousMark === undefined) {
+            delete copy[evidenceId];
+          } else {
+            copy[evidenceId] = previousMark;
+          }
+          evidenceMarksRef.current = copy;
+          return copy;
+        });
       }
     } catch {
-      setEvidenceMarks(previousMarks);
+      setEvidenceMarks((prev) => {
+        const copy = { ...prev };
+        if (previousMark === undefined) {
+          delete copy[evidenceId];
+        } else {
+          copy[evidenceId] = previousMark;
+        }
+        evidenceMarksRef.current = copy;
+        return copy;
+      });
+    }
+  }
+
+  function handleSelectEvidence(ev: EvidenceDTO) {
+    setSelectedEvidence(ev);
+    setActiveView('evidence');
+    if (evidenceMarksRef.current[ev.id] === undefined) {
+      void handleMarkChange(ev.id, 'reviewed');
     }
   }
 
@@ -205,6 +256,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
   function handleFolderUnlocked(nextState: TerminalStateDTO, message: string) {
     const openedCode = folderToUnlock?.code ?? nextState.presentation.folder_singular.toUpperCase();
     setTerminalState(nextState);
+    evidenceMarksRef.current = nextState.evidence_marks;
     setEvidenceMarks(nextState.evidence_marks);
     setUnlockedStamp({ code: openedCode, message });
 
@@ -212,8 +264,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
       const unlockedFolder = nextState.folders.find((f) => f.id === folderToUnlock.id);
       const firstNewEvidence = unlockedFolder?.evidences[0];
       if (firstNewEvidence) {
-        setSelectedEvidence(firstNewEvidence);
-        setActiveView('evidence');
+        handleSelectEvidence(firstNewEvidence);
       }
     }
     setFolderToUnlock(null);
@@ -394,6 +445,25 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
 
             <button
               type="button"
+              onClick={toggleSfxMuted}
+              aria-pressed={!sfxMuted}
+              aria-label={sfxMuted ? 'Ativar efeitos sonoros' : 'Silenciar efeitos sonoros'}
+              title={sfxMuted ? 'Efeitos sonoros silenciados (clique para ativar)' : 'Efeitos sonoros ativos (clique para silenciar)'}
+              className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                sfxMuted
+                  ? 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-muted)] hover:border-[var(--accent-amber)]'
+                  : 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--accent-amber)] hover:border-[var(--accent-amber)]'
+              }`}
+            >
+              {sfxMuted ? (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTvMode}
               aria-pressed={tvMode}
               className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
@@ -498,10 +568,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
           presentation={presentation}
           activeView={activeView}
           selectedEvidenceId={selectedEvidence?.id ?? null}
-          onSelectEvidence={(ev) => {
-            setSelectedEvidence(ev);
-            setActiveView('evidence');
-          }}
+          onSelectEvidence={handleSelectEvidence}
           onSelectSuspects={() => setActiveView('suspects')}
           onSelectBoard={() => setActiveView('board')}
           onRequestUnlockFolder={(folder) => setFolderToUnlock(folder)}
@@ -515,10 +582,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
               suspects={terminalState.verdict_options.suspects}
               presentation={presentation}
               hasPreamble={hasPreamble}
-              onInspectEvidence={(ev) => {
-                setSelectedEvidence(ev);
-                setActiveView('evidence');
-              }}
+              onInspectEvidence={handleSelectEvidence}
               onSelectSuspects={() => setActiveView('suspects')}
               onRequestUnlockFolder={(folder) => setFolderToUnlock(folder)}
               onOpenPreamble={() => setIsPreambleOpen(true)}
@@ -687,6 +751,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         sessionId={terminalState.session_id}
         folder={folderToUnlock}
         presentation={presentation}
+        sfxMuted={sfxMuted}
         onClose={() => setFolderToUnlock(null)}
         onUnlocked={handleFolderUnlocked}
       />

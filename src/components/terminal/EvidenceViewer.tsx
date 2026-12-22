@@ -147,14 +147,19 @@ export function EvidenceViewer({
             type="button"
             onClick={() => toggleMark('reviewed')}
             aria-pressed={currentMark === 'reviewed'}
+            title={
+              currentMark === 'reviewed'
+                ? 'Marcada automaticamente ao abrir. Clique para voltar a Pendente.'
+                : 'Marcar como lida / analisada'
+            }
             className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
               currentMark === 'reviewed'
-                ? 'border-emerald-500/70 bg-emerald-950/60 text-emerald-200'
+                ? 'border-[var(--accent-amber)]/65 bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
                 : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
             }`}
           >
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-            Analisada
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-amber)]" aria-hidden="true" />
+            Lida
           </button>
 
           <button

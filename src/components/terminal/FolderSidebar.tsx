@@ -41,6 +41,11 @@ export function FolderSidebar({
 }: FolderSidebarProps) {
   const [filter, setFilter] = useState<SidebarFilter>('all');
 
+  const unlockedEvidences = folders.flatMap((f) => (f.is_unlocked ? f.evidences : []));
+  const totalCount = unlockedEvidences.length;
+  const pendingCount = unlockedEvidences.filter((e) => evidenceMarks[e.id] === undefined).length;
+  const starredCount = unlockedEvidences.filter((e) => evidenceMarks[e.id] === 'starred').length;
+
   return (
     <aside
       aria-label={`${presentation.folder_plural} e ${presentation.evidence_plural.toLowerCase()} do caso`}
@@ -84,17 +89,17 @@ export function FolderSidebar({
         </button>
       </div>
 
-      {/* Filtro rápido de triagem */}
+      {/* Filtro rápido de triagem com contadores dinâmicos */}
       <div
         role="group"
-        aria-label="Filtrar evidências por triagem"
-        className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-1 text-xs"
+        aria-label="Filtrar evidências por leitura e triagem"
+        className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-1 text-[0.72rem]"
       >
         {(
           [
-            { id: 'all', label: 'Todos' },
-            { id: 'pending', label: 'Pendentes' },
-            { id: 'starred', label: '★ Chave' },
+            { id: 'all', label: 'Todos', count: totalCount },
+            { id: 'pending', label: 'Pendentes', count: pendingCount },
+            { id: 'starred', label: '★ Chave', count: starredCount },
           ] as const
         ).map((tab) => {
           const active = filter === tab.id;
@@ -104,13 +109,20 @@ export function FolderSidebar({
               type="button"
               onClick={() => setFilter(tab.id)}
               aria-pressed={active}
-              className={`min-h-8 cursor-pointer rounded-md px-2 py-1 font-medium transition ${
+              className={`min-h-8 cursor-pointer rounded-md px-1.5 py-1 font-medium transition ${
                 active
                   ? 'bg-[var(--accent-amber)] font-bold text-slate-950'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              {tab.label}
+              <span>{tab.label}</span>{' '}
+              <span
+                className={`font-mono text-[0.65rem] ${
+                  active ? 'text-slate-950/80' : 'text-[var(--accent-amber)]/85'
+                }`}
+              >
+                ({tab.count})
+              </span>
             </button>
           );
         })}
@@ -121,6 +133,8 @@ export function FolderSidebar({
           const reviewedInFolder = folder.evidences.filter(
             (e) => evidenceMarks[e.id] !== undefined,
           ).length;
+          const allReviewed =
+            folder.evidences.length > 0 && reviewedInFolder === folder.evidences.length;
 
           const visibleEvidences = folder.evidences.filter((ev) => {
             const mark = evidenceMarks[ev.id];
@@ -156,7 +170,14 @@ export function FolderSidebar({
                 </div>
 
                 {folder.is_unlocked && folder.evidences.length > 0 && (
-                  <span className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[0.65rem] text-[var(--text-muted)]">
+                  <span
+                    title={`${reviewedInFolder} de ${folder.evidences.length} indícios já lidos ou triados`}
+                    className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold transition ${
+                      allReviewed
+                        ? 'border-[var(--accent-amber)]/60 bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                    }`}
+                  >
                     {reviewedInFolder}/{folder.evidences.length}
                   </span>
                 )}
@@ -164,8 +185,10 @@ export function FolderSidebar({
 
               {folder.is_unlocked ? (
                 visibleEvidences.length === 0 ? (
-                  <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                    Nenhum item corresponde ao filtro atual neste arquivo.
+                  <p className="mt-2.5 text-xs italic text-[var(--text-muted)]">
+                    {filter === 'pending'
+                      ? 'Todos os indícios deste lacre já foram lidos.'
+                      : 'Nenhum item marcado com ★ Chave neste lacre.'}
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-1.5 border-t border-[var(--border-subtle)]/70 pt-2.5">
@@ -173,6 +196,7 @@ export function FolderSidebar({
                       const isSelected =
                         activeView === 'evidence' && selectedEvidenceId === ev.id;
                       const mark = evidenceMarks[ev.id];
+                      const isUnread = mark === undefined;
                       return (
                         <li key={ev.id}>
                           <button
@@ -182,20 +206,29 @@ export function FolderSidebar({
                             className={`flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition ${
                               isSelected
                                 ? 'bg-[var(--accent-amber-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-amber)]/65'
-                                : 'text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
+                                : isUnread
+                                  ? 'text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]'
+                                  : 'text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             <span className="mt-0.5">
                               <EraEvidenceGlyph era={presentation.era} type={ev.type} />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block font-mono text-[0.66rem] tracking-wider text-[var(--text-muted)]">
-                                {ev.code}
+                              <span className="flex items-center gap-1.5 font-mono text-[0.66rem] tracking-wider text-[var(--text-muted)]">
+                                <span>{ev.code}</span>
+                                {isUnread && (
+                                  <span
+                                    aria-label="Não lido"
+                                    title="Ainda não lido"
+                                    className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent-amber)]"
+                                  />
+                                )}
                               </span>
                               <span
-                                className={`block leading-snug font-medium ${
-                                  mark === 'ruled_out' ? 'line-through opacity-55' : ''
-                                }`}
+                                className={`block leading-snug ${
+                                  isUnread ? 'font-semibold' : 'font-medium'
+                                } ${mark === 'ruled_out' ? 'line-through opacity-55' : ''}`}
                               >
                                 {ev.title}
                               </span>

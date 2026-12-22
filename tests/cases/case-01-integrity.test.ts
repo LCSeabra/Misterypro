@@ -76,6 +76,21 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
     const docsPath = path.join(process.cwd(), 'cases-data', CASE_SLUG, 'documents.json');
     const docsSpec = CaseDocumentsSpecSchema.parse(JSON.parse(fs.readFileSync(docsPath, 'utf8')));
 
+    // Anti-entrega: DOC-08 não entrega os nomes das Horas, e DOC-11 + REL-02 não nomeiam o culpado
+    const doc08 = docsSpec.documents.find((d) => d.doc_code === 'DOC-08')!;
+    const doc08Text = JSON.stringify(doc08.sections);
+    for (const hourName of ['Matinas', 'Prima', 'Terça', 'Sexta', 'Noa', 'Vésperas', 'Completas']) {
+      expect(doc08Text).not.toContain(hourName);
+    }
+
+    const doc11 = docsSpec.documents.find((d) => d.doc_code === 'DOC-11')!;
+    expect(JSON.stringify(doc11)).not.toContain('Gilberto');
+
+    const rel02 = validated.blueprint.folders
+      .flatMap((f) => f.evidences)
+      .find((e) => e.id === 'ev_testimony_sineiro')!;
+    expect(rel02.transcript ?? '').not.toContain('Gilberto');
+
     // Cobre todos os 5 arquétipos editoriais PDF no caso real
     const archetypes = new Set(docsSpec.documents.map((d) => d.archetype));
     expect(archetypes).toEqual(
@@ -143,7 +158,7 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
     expect(dto.resolution).toBeNull();
   });
 
-  it('valida as 3 charadas monásticas (ARSENICUM -> VERITAS -> 1298) e a unicidade da sentença (Dom Gilberto + REL-02)', () => {
+  it('valida as 3 charadas endurecidas (ARSENICUM 2 -> VERITAS -> 1298) e a unicidade da sentença (Dom Gilberto + REL-02)', () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
 
@@ -152,10 +167,14 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
     const f3 = bp.folders.find((f) => f.id === 'folder_03_pericia_vigilia')!;
     const f4 = bp.folders.find((f) => f.id === 'folder_04_cripta_bula')!;
 
-    expect(matchesFolderUnlockAnswer('arsênico', f2.unlock_answers)).toBe(true);
-    expect(matchesFolderUnlockAnswer('arsenicum album', f2.unlock_answers)).toBe(true);
+    // Lacre 02 exige a conversão onça->dracma (nome + déficit 2); nome isolado não passa
+    expect(matchesFolderUnlockAnswer('arsênico', f2.unlock_answers)).toBe(false);
+    expect(matchesFolderUnlockAnswer('arsenicum', f2.unlock_answers)).toBe(false);
+    expect(matchesFolderUnlockAnswer('arsênico 2', f2.unlock_answers)).toBe(true);
+    expect(matchesFolderUnlockAnswer('arsenicum album 2', f2.unlock_answers)).toBe(true);
     expect(matchesFolderUnlockAnswer('  véritas ', f3.unlock_answers)).toBe(true);
     expect(matchesFolderUnlockAnswer('1298', f4.unlock_answers)).toBe(true);
+    expect(matchesFolderUnlockAnswer('mccxcviii', f4.unlock_answers)).toBe(true);
 
     const allFolderIds = bp.folders.map((f) => f.id);
 

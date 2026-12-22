@@ -229,13 +229,147 @@ dialog::backdrop {
   backdrop-filter: blur(5px);
 }
 
-/* Transições compositor-only respeitando prefers-reduced-motion */
+/* Transições compositor-only respeitando prefers-reduced-motion (Modern Web Guidance) */
 @media (prefers-reduced-motion: no-preference) {
   .era-card-hover {
     transition: transform 220ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out;
   }
   .era-card-hover:hover {
     transform: translateY(-2px);
+  }
+
+  dialog[open] {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 180ms ease-out,
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes seal-reject-shake {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    18% {
+      transform: translateX(-8px);
+    }
+    36% {
+      transform: translateX(7px);
+    }
+    54% {
+      transform: translateX(-5px);
+    }
+    72% {
+      transform: translateX(4px);
+    }
+    88% {
+      transform: translateX(-2px);
+    }
+  }
+
+  @keyframes seal-half-left {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+    24% {
+      transform: translate(-3px, 1px) rotate(-3deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-34px, 14px) rotate(-22deg);
+      opacity: 0.78;
+    }
+  }
+
+  @keyframes seal-half-right {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+    24% {
+      transform: translate(3px, -1px) rotate(3deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(34px, 14px) rotate(22deg);
+      opacity: 0.78;
+    }
+  }
+
+  @keyframes seal-crack-flash {
+    0% {
+      opacity: 0;
+      transform: scaleY(0.15);
+    }
+    30% {
+      opacity: 1;
+      transform: scaleY(1.08);
+    }
+    100% {
+      opacity: 0.45;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes seal-halo-expand {
+    0% {
+      opacity: 0.85;
+      transform: scale(0.55);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.75);
+    }
+  }
+
+  @keyframes seal-stamp-reveal {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-seal-reject {
+    animation: seal-reject-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  .animate-seal-half-left {
+    animation: seal-half-left 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-seal-half-right {
+    animation: seal-half-right 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-seal-crack {
+    animation: seal-crack-flash 680ms ease-out forwards;
+  }
+
+  .animate-seal-halo {
+    animation: seal-halo-expand 1100ms ease-out forwards;
+  }
+
+  .animate-seal-stamp {
+    animation: seal-stamp-reveal 440ms ease-out 180ms both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-seal-half-left {
+    transform: translate(-18px, 6px) rotate(-10deg);
+  }
+  .animate-seal-half-right {
+    transform: translate(18px, 6px) rotate(10deg);
   }
 }
 
