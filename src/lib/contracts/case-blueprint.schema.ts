@@ -117,6 +117,96 @@ export const TestimonySceneSchema = z.object({
   caption: z.string().min(1).max(240),
 });
 
+export const InteractiveHotspotPinSchema = z.object({
+  id: z.string().min(1),
+  x_percent: z.number().min(2).max(98),
+  y_percent: z.number().min(2).max(98),
+  label: z.string().min(1).max(80),
+  detail: z.string().min(1).max(600),
+  note_snippet: z.string().min(1).max(220).optional(),
+});
+
+export const InteractiveLedgerRowSchema = z.object({
+  id: z.string().min(1),
+  cells: z.array(z.string().min(1)).min(2).max(6),
+  detail_note: z.string().min(1).max(400).optional(),
+  duration_bar_percent: z.number().min(0).max(100).optional(),
+});
+
+export const InteractiveStripItemSchema = z.object({
+  id: z.string().min(1),
+  initial_char: z.string().min(1).max(2),
+  primary_text: z.string().min(1).max(280),
+  secondary_tag: z.string().min(1).max(100).optional(),
+});
+
+export const InteractiveClippingBlockSchema = z.object({
+  id: z.string().min(1),
+  kicker: z.string().min(1).max(100),
+  headline: z.string().min(1).max(140),
+  paragraphs: z.array(z.string().min(1)).min(1),
+  note_snippet: z.string().min(1).max(220).optional(),
+});
+
+export const InteractiveEvidenceViewSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('scene_hotspots'),
+    image_storage_path: SafeStoragePathSchema.optional(),
+    instruction: z.string().min(1).max(260),
+    footer_context: z.string().min(1).max(600).optional(),
+    hotspots: z.array(InteractiveHotspotPinSchema).min(2).max(10),
+  }),
+  z.object({
+    kind: z.literal('flippable_artifact'),
+    surface: z.enum([
+      'parchment_folio',
+      'wax_letter',
+      'thermal_fax',
+      'receipt_stub',
+      'carbon_copy',
+    ]),
+    front_label: z.string().min(1).max(80),
+    front_stamp: z.string().min(1).max(40).optional(),
+    front_heading: z.string().min(1).max(140),
+    front_meta: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).optional(),
+    front_paragraphs: z.array(z.string().min(1)).min(1),
+    back_label: z.string().min(1).max(80),
+    back_heading: z.string().min(1).max(140),
+    back_paragraphs: z.array(z.string().min(1)).min(1),
+    back_footnote: z.string().min(1).max(300).optional(),
+    note_snippet: z.string().min(1).max(220).optional(),
+  }),
+  z.object({
+    kind: z.literal('interactive_ledger'),
+    style: z.enum(['medieval_ledger', 'stone_tablets', 'cash_register', 'crt_terminal']),
+    banner_title: z.string().min(1).max(120),
+    banner_subtitle: z.string().min(1).max(240),
+    meta_badges: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).optional(),
+    context_note: z.string().min(1).max(600).optional(),
+    columns: z.array(z.string().min(1)).min(2).max(6),
+    rows: z.array(InteractiveLedgerRowSchema).min(2),
+    helper_tool: z.enum(['none', 'oz_to_dr', 'cr_to_brl', 'roman_ref']).default('none'),
+  }),
+  z.object({
+    kind: z.literal('reorderable_strips'),
+    style: z.enum(['parchment_strips', 'vhs_cards']),
+    heading: z.string().min(1).max(140),
+    instruction: z.string().min(1).max(300),
+    items: z.array(InteractiveStripItemSchema).min(3).max(10),
+  }),
+  z.object({
+    kind: z.literal('interactive_clipping'),
+    style: z.enum(['medieval_chronicle', 'newspaper_90s']),
+    masthead: z.string().min(1).max(120),
+    edition_meta: z.string().min(1).max(160),
+    main_headline: z.string().min(1).max(140),
+    subheadline: z.string().min(1).max(240),
+    blocks: z.array(InteractiveClippingBlockSchema).min(2).max(6),
+  }),
+]);
+
+export type InteractiveEvidenceView = z.infer<typeof InteractiveEvidenceViewSchema>;
+
 export const CaseEvidenceSchema = z.object({
   id: z.string().min(1),
   code: z.string().min(1),
@@ -129,6 +219,7 @@ export const CaseEvidenceSchema = z.object({
   origin_label: z.string().min(1).max(100).nullable().optional(),
   poster_storage_path: SafeStoragePathSchema.nullable().optional(),
   testimony_scenes: z.array(TestimonySceneSchema).min(1).optional(),
+  interactive_view: InteractiveEvidenceViewSchema.optional(),
   summary: z.string().min(1),
   transcript: z.string().nullable(),
   is_alibi_breaker_candidate: z.boolean(),

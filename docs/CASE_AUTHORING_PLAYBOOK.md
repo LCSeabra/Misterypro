@@ -32,7 +32,7 @@ tests/cases/<slug>-integrity.test.ts   # Suíte obrigatória de integridade, ant
 | **Suspeitos (`suspects`)** | **5 dossiês completos** | Todos devem preencher `short_bio` + os 4 campos profundos: `relationship_to_victim`, `suspected_motive`, `declared_alibi`, `interrogation_notes` (cada um > 20 caracteres, sem revelar culpa ou absolvição). |
 | **Motivos (`motives`)** | **5 opções plausíveis** | Um motivo real + quatro motivos verossímeis diretamente ligados aos segredos reais dos 4 suspeitos inocentes. |
 | **Estrutura de Pastas (`folders`)** | **4 pastas** (`1` inicial + `3` seladas) | Fluxo linear ou ramificado em **Grafo Acíclico (DAG)**. Cada pasta selada define `unlock_success_message` curta e imersiva para o ritual visual/sonoro de ruptura. |
-| **Volume de Indícios (`evidences`)** | **14 a 18 indícios** | Mínimo 10–12 PDFs cobrindo **todos os 5 arquétipos** + 2 pranchas/fotos forenses (`.webp`) + 2 ou mais mídias de áudio/vídeo/depoimento conforme a era. |
+| **Volume & Mix Visual (`evidences`)** | **14 a 18 indícios (≤ 25–30% PDFs puros)** | Priorizar **meios visuais, interativos e multimídia** (`interactive_view`, fotos/pranchas `.webp`, áudios/vídeos/depoimentos). Apenas **3 a 4 documentos curtos** de referência/laudo devem permanecer como PDF puro; demais documentos usam `interactive_view` mantendo o botão opcional `"Ver PDF Original"` e os 5 arquétipos PDF no Dossiê Imprimível. |
 | **Candidatos à Prova-Chave** | **4 a 6 evidências** | Marcar `is_alibi_breaker_candidate: true` em **4 a 6 provas espalhadas pelas pastas** (nunca apenas na prova correta!), para que a pergunta 3 do Veredito exija discernimento real. |
 | **Dicas (`hints`)** | **9 dicas** (`3` por pasta selada) | Escala fixa em 3 níveis: Nível I (`-50`), Nível II (`-100`) e Nível III Emergencial (`-250`). |
 
@@ -110,7 +110,18 @@ Cada pasta trancada deve possuir exatamente **3 dicas sequenciais** vinculadas �
 - **Regra de Precisão Acústica:** Ao sintetizar áudios (ex.: via Edge-TTS com vozes distintas e estáveis como `pt-BR-AntonioNeural`, `pt-BR-FranciscaNeural`, `pt-PT-DuarteNeural`, `pt-PT-RaquelNeural`), **sempre** medir a duração real de cada faixa (`mutagen.mp3` ou `ffprobe`) antes de gravar `duration_seconds`, `testimony_scenes[].start_seconds` e os timestamps `[MM:SS]` no `case.manifest.json`. Jamais chutar tempos no olho.
 - **Vídeos CFTV/VHS (Contemporânea) & Prólogos:** manter cada `.webm` abaixo de ~10–15 MB (VP8/VP9 + Opus, 1280×720) para carregamento rápido via Signed URL do Supabase Storage (suporte nativo a HTTP 206 Range).
 
-### 6.3 Fábrica de PDFs A4 (`documents.json`) & Inspeção Visual Obrigatória
+### 6.4 Evidências Visuais & Interativas (`interactive_view` — Padrão Obrigatório)
+Para eliminar o cansaço de leitura em PDFs sequenciais, **pelo menos 70–80% das evidências de um caso** devem ser consumidas como peças visuais, táteis, auditivas ou audiovisuais, declarando `interactive_view` em `case.manifest.json` (mantendo o PDF original como fallback acessível via botão `"Ver PDF Original"`):
+
+| `kind` | Estéticas / Variantes | Uso Recomendado | Regra Anti-Spoiler |
+| :--- | :--- | :--- | :--- |
+| **`scene_hotspots`** | Cena pericial dedicada (`image_storage_path` `.webp`) ou planta existente (`ev.signed_url`) | `DOC-01` (Cena do crime clicável com 5+ vestígios) e `IMG-01` (Planta/Mapa clicável com rotas e linhas de visão). | **Inspecionar a imagem gerada antes de fixar `(x_percent, y_percent)`**; jamais citar segredos de pastas trancadas nos detalhes dos pins iniciais. |
+| **`flippable_artifact`** | `parchment_folio`, `wax_letter`, `thermal_fax`, `receipt_stub`, `carbon_copy` | Artefatos físicos frente-e-verso com giro 3D: salvo-condutos, cartas com lacre, cupons fiscais, faxes com anotação no verso, fólios e recibos carbonados. | Na Pasta 04 (`DOC-11`), manter o verso 100% livre de entrega nominal do culpado. |
+| **`interactive_ledger`** | `medieval_ledger`, `stone_tablets`, `cash_register`, `crt_terminal` | Tabelas de auditoria com marcação `Confere / Anomalia`, busca por linha, barras proporcionais de duração (`duration_bar_percent`), lápides clicáveis e **auxiliar manual neutro** (`oz_to_dr`, `cr_to_brl`, `roman_ref`). | O auxiliar jamais valida respostas nem entrega qual linha está errada; é apenas ferramenta neutra. |
+| **`reorderable_strips`** | `parchment_strips`, `vhs_cards` | Enigmas de ordenação (ex.: tiras de versos, fichas de acervo, extratos cronológicos) com arraste e botões `▲ / ▼` + visor neutro da sequência atual. | Jamais embutir a ordem correta ou validação automática no cliente; proibido incluir rótulos literais proibidos pela charada. |
+| **`interactive_clipping`** | `medieval_chronicle`, `newspaper_90s` | Recortes de jornal, editais, proclamações e atas em colunas clicáveis com **Marca-Texto** e botão `+ Diário`. | Manter múltiplos suspeitos/fatos em igualdade formal para exigir cruzamento. |
+
+### 6.5 Fábrica de PDFs A4 (`documents.json`) & Inspeção Visual Obrigatória
 Nunca renderize documentos textuais longos em geradores de imagem. Utilize os **5 arquétipos vetoriais nativos** (todos obrigatórios em cada caso completo):
 1. **`official-report`:** Boletins de ocorrência, laudos do IML/periciais, autos inquisitoriais, tábuas magistratuais.
 2. **`ledger-receipt`:** Extratos bancários, contas telefônicas, logs de catraca, livros de botica, inventários (`ledger_rows`).

@@ -126,6 +126,9 @@ export function validateCaseDirectory(slug: string) {
           referencedPaths.add(scene.image_storage_path);
         }
       }
+      if (ev.interactive_view?.kind === 'scene_hotspots' && ev.interactive_view.image_storage_path) {
+        referencedPaths.add(ev.interactive_view.image_storage_path);
+      }
     }
   }
   if (blueprint.gm_layer?.guide_pdf_storage_path) {

@@ -44,6 +44,14 @@ describe('CASO #002 (Era Contemporânea • 1994) — Fita Sem Retorno: Integrid
     const allEvidences = bp.folders.flatMap((f) => f.evidences);
     expect(allEvidences).toHaveLength(17);
 
+    // Trilha D: 10 evidências visuais/interativas (restando apenas 3 PDFs puros: DOC-02, DOC-07 e DOC-09)
+    const interactiveEvidences = allEvidences.filter((ev) => Boolean(ev.interactive_view));
+    expect(interactiveEvidences).toHaveLength(10);
+    const purePdfCodes = allEvidences
+      .filter((ev) => ev.type === 'document' && !ev.interactive_view)
+      .map((ev) => ev.code);
+    expect(purePdfCodes).toEqual(['DOC-02', 'DOC-07', 'DOC-09']);
+
     // Coerência contemporânea: possui 1 vídeo real (Hi8) + 2 áudios K7 com timestamps [MM:SS]
     const videos = allEvidences.filter((e) => e.type === 'video');
     expect(videos).toHaveLength(1);
@@ -88,9 +96,13 @@ describe('CASO #002 (Era Contemporânea • 1994) — Fita Sem Retorno: Integrid
       new Set(['official-report', 'ledger-receipt', 'ticket-stub', 'correspondence', 'press-clipping']),
     );
 
-    // Anti-entrega nominal: DOC-11 e VID-01 jamais citam Cláudio ou Meirelles
+    // Anti-entrega nominal: DOC-11 (PDF + interactive_view) e VID-01 jamais citam Cláudio ou Meirelles
     const doc11 = docsSpec.documents.find((d) => d.doc_code === 'DOC-11')!;
+    const doc11Manifest = validated.blueprint.folders
+      .flatMap((f) => f.evidences)
+      .find((e) => e.id === 'ev_rascunho_fita00')!;
     expect(JSON.stringify(doc11)).not.toMatch(/Cláudio|Meirelles/i);
+    expect(JSON.stringify(doc11Manifest.interactive_view)).not.toMatch(/Cláudio|Meirelles/i);
 
     const vid01 = validated.blueprint.folders
       .flatMap((f) => f.evidences)
@@ -125,6 +137,7 @@ describe('CASO #002 (Era Contemporânea • 1994) — Fita Sem Retorno: Integrid
 
     expect(paths).toContain('fita-sem-retorno/prologo-fita-sem-retorno.webm');
     expect(paths).toContain('fita-sem-retorno/prologo-poster.webp');
+    expect(paths).toContain('fita-sem-retorno/pasta-01/cena-sala-projecao-pericia.webp');
     expect(paths.some((p) => p.includes('/pasta-02/'))).toBe(false);
     expect(paths.some((p) => p.includes('/pasta-03/'))).toBe(false);
     expect(paths.some((p) => p.includes('/pasta-04/'))).toBe(false);
@@ -148,8 +161,14 @@ describe('CASO #002 (Era Contemporânea • 1994) — Fita Sem Retorno: Integrid
 
     const serialized = JSON.stringify(dto);
     expect(dto.preamble?.video_signed_url).toContain('prologo-fita-sem-retorno.webm');
+    const doc01Dto = dto.folders[0]?.evidences.find((e) => e.code === 'DOC-01');
+    expect(doc01Dto?.interactive_view?.kind).toBe('scene_hotspots');
+    if (doc01Dto?.interactive_view?.kind === 'scene_hotspots') {
+      expect(doc01Dto.interactive_view.image_signed_url).toContain('cena-sala-projecao-pericia.webp');
+    }
     expect(dto.verdict_options.suspects).toHaveLength(5);
     expect(serialized).not.toContain('CORTES');
+    expect(serialized).not.toContain('CPC-1988/047');
     expect(serialized).not.toContain('hi8-vitrine-locadora.webm');
     expect(serialized).not.toContain('O Crítico Por Trás da Lumières');
     expect(dto.resolution).toBeNull();

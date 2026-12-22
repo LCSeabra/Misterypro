@@ -246,6 +246,20 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
     }
   }
 
+  function handleAppendNote(snippet: string) {
+    const clean = snippet.trim();
+    if (!clean) return;
+    setNotes((prev) => {
+      const next = (prev.trim() ? `${prev.trimEnd()}\n• ${clean}` : `• ${clean}`).slice(0, 12000);
+      void fetch(`/api/sessions/${terminalState.session_id}/notes`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: next }),
+      }).catch(() => {});
+      return next;
+    });
+  }
+
   function handlePlayAudio(ev: EvidenceDTO, seekSeconds?: number) {
     setActiveAudio(ev);
     if (seekSeconds !== undefined) {
@@ -699,6 +713,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
               onMarkChange={(evId, nextMark) => void handleMarkChange(evId, nextMark)}
               onPlayAudio={handlePlayAudio}
               onOpenLightbox={(ev) => setLightboxEvidence(ev)}
+              onAppendNote={handleAppendNote}
             />
           ) : (
             <div className="era-panel rounded-2xl border p-8 text-center text-[var(--text-muted)]">

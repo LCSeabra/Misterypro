@@ -6,16 +6,19 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  FileText,
   Film,
   Headphones,
   MapPin,
   Maximize2,
+  Sparkles,
   Star,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import type { EvidenceDTO, EvidenceMark } from '@/lib/contracts/terminal-dto.schema';
 import type { CasePresentation } from '@/lib/presentation/era-presets';
+import { InteractiveEvidenceRenderer } from '@/components/terminal/InteractiveEvidenceRenderer';
 import { TestimonyReenactmentViewer } from '@/components/terminal/TestimonyReenactmentViewer';
 import { TimedMediaTranscript } from '@/components/terminal/TimedMediaTranscript';
 
@@ -29,6 +32,7 @@ interface EvidenceViewerProps {
   onMarkChange: (evidenceId: string, nextMark: EvidenceMark | null) => void;
   onPlayAudio: (evidence: EvidenceDTO, seekSeconds?: number) => void;
   onOpenLightbox: (evidence: EvidenceDTO) => void;
+  onAppendNote: (snippet: string) => void;
 }
 
 const VIDEO_SPEEDS = [1, 1.25, 1.5] as const;
@@ -43,17 +47,23 @@ export function EvidenceViewer({
   onMarkChange,
   onPlayAudio,
   onOpenLightbox,
+  onAppendNote,
 }: EvidenceViewerProps) {
   const [zoomed, setZoomed] = useState(false);
+  const [showOriginalSource, setShowOriginalSource] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoTime, setVideoTime] = useState(0);
   const [videoSpeedIdx, setVideoSpeedIdx] = useState(0);
 
   useEffect(() => {
     setZoomed(false);
+    setShowOriginalSource(false);
     setVideoTime(0);
     setVideoSpeedIdx(0);
   }, [evidence.id]);
+
+  const hasInteractiveView = Boolean(evidence.interactive_view);
+  const isShowingInteractive = hasInteractiveView && !showOriginalSource;
 
   useEffect(() => {
     const v = videoRef.current;
@@ -110,25 +120,53 @@ export function EvidenceViewer({
             <p className="text-sm text-[var(--text-secondary)]">{evidence.summary}</p>
           </div>
 
-          {(evidence.type === 'document' || evidence.type === 'record') && (
+          {(evidence.type === 'document' || evidence.type === 'record' || hasInteractiveView) && (
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenLightbox(evidence)}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
-              >
-                <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                Tela cheia
-              </button>
-              <a
-                href={evidence.signed_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
-              >
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                Abrir em nova aba
-              </a>
+              {hasInteractiveView && (
+                <button
+                  type="button"
+                  onClick={() => setShowOriginalSource((prev) => !prev)}
+                  className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                    showOriginalSource
+                      ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                      : 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]'
+                  }`}
+                >
+                  {showOriginalSource ? (
+                    <>
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      Modo Interativo
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                      {evidence.type === 'photo' ? 'Ver Imagem Limpa' : 'Ver PDF Original'}
+                    </>
+                  )}
+                </button>
+              )}
+
+              {(evidence.type === 'document' || evidence.type === 'record') && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onOpenLightbox(evidence)}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-amber-500/45 bg-[var(--accent-amber-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
+                  >
+                    <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                    Tela cheia
+                  </button>
+                  <a
+                    href={evidence.signed_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    Nova aba
+                  </a>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -192,23 +230,33 @@ export function EvidenceViewer({
         </div>
       </header>
 
-      {(evidence.type === 'document' || evidence.type === 'record') && (
-        <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)]">
-          {isInLightbox ? (
-            <div className="flex h-[62dvh] min-h-[420px] items-center justify-center p-6 text-center text-sm text-[var(--text-muted)]">
-              Documento em exibição na janela ampliada...
+      {isShowingInteractive && evidence.interactive_view ? (
+        <InteractiveEvidenceRenderer
+          evidence={evidence}
+          view={evidence.interactive_view}
+          presentation={presentation}
+          onAppendNote={onAppendNote}
+          onOpenLightbox={onOpenLightbox}
+        />
+      ) : (
+        <>
+          {(evidence.type === 'document' || evidence.type === 'record') && (
+            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)]">
+              {isInLightbox ? (
+                <div className="flex h-[62dvh] min-h-[420px] items-center justify-center p-6 text-center text-sm text-[var(--text-muted)]">
+                  Documento em exibição na janela ampliada...
+                </div>
+              ) : (
+                <iframe
+                  src={evidence.signed_url}
+                  title={`Documento ${evidence.code}: ${evidence.title}`}
+                  className="h-[62dvh] min-h-[420px] w-full bg-slate-950"
+                />
+              )}
             </div>
-          ) : (
-            <iframe
-              src={evidence.signed_url}
-              title={`Documento ${evidence.code}: ${evidence.title}`}
-              className="h-[62dvh] min-h-[420px] w-full bg-slate-950"
-            />
           )}
-        </div>
-      )}
 
-      {evidence.type === 'photo' && (
+          {evidence.type === 'photo' && (
         <figure className="space-y-3">
           <div className="flex flex-wrap justify-end gap-2">
             <button
@@ -256,6 +304,8 @@ export function EvidenceViewer({
             {evidence.code} — {evidence.summary} (clique na imagem para abrir o Lightbox de precisão)
           </figcaption>
         </figure>
+      )}
+        </>
       )}
 
       {evidence.type === 'audio' && (

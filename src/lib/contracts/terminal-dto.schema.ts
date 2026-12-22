@@ -100,6 +100,118 @@ export const TestimonySceneDTOSchema = z
   })
   .strict();
 
+export const InteractiveHotspotPinDTOSchema = z
+  .object({
+    id: z.string().min(1),
+    x_percent: z.number().min(2).max(98),
+    y_percent: z.number().min(2).max(98),
+    label: z.string().min(1),
+    detail: z.string().min(1),
+    note_snippet: z.string().min(1).optional(),
+  })
+  .strict();
+
+export const InteractiveLedgerRowDTOSchema = z
+  .object({
+    id: z.string().min(1),
+    cells: z.array(z.string().min(1)).min(2).max(6),
+    detail_note: z.string().min(1).optional(),
+    duration_bar_percent: z.number().min(0).max(100).optional(),
+  })
+  .strict();
+
+export const InteractiveStripItemDTOSchema = z
+  .object({
+    id: z.string().min(1),
+    initial_char: z.string().min(1).max(2),
+    primary_text: z.string().min(1),
+    secondary_tag: z.string().min(1).optional(),
+  })
+  .strict();
+
+export const InteractiveClippingBlockDTOSchema = z
+  .object({
+    id: z.string().min(1),
+    kicker: z.string().min(1),
+    headline: z.string().min(1),
+    paragraphs: z.array(z.string().min(1)).min(1),
+    note_snippet: z.string().min(1).optional(),
+  })
+  .strict();
+
+export const InteractiveEvidenceViewDTOSchema = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('scene_hotspots'),
+      image_signed_url: z.string().url().optional(),
+      instruction: z.string().min(1),
+      footer_context: z.string().min(1).optional(),
+      hotspots: z.array(InteractiveHotspotPinDTOSchema).min(2).max(10),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('flippable_artifact'),
+      surface: z.enum([
+        'parchment_folio',
+        'wax_letter',
+        'thermal_fax',
+        'receipt_stub',
+        'carbon_copy',
+      ]),
+      front_label: z.string().min(1),
+      front_stamp: z.string().min(1).optional(),
+      front_heading: z.string().min(1),
+      front_meta: z
+        .array(z.object({ label: z.string().min(1), value: z.string().min(1) }).strict())
+        .optional(),
+      front_paragraphs: z.array(z.string().min(1)).min(1),
+      back_label: z.string().min(1),
+      back_heading: z.string().min(1),
+      back_paragraphs: z.array(z.string().min(1)).min(1),
+      back_footnote: z.string().min(1).optional(),
+      note_snippet: z.string().min(1).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('interactive_ledger'),
+      style: z.enum(['medieval_ledger', 'stone_tablets', 'cash_register', 'crt_terminal']),
+      banner_title: z.string().min(1),
+      banner_subtitle: z.string().min(1),
+      meta_badges: z
+        .array(z.object({ label: z.string().min(1), value: z.string().min(1) }).strict())
+        .optional(),
+      context_note: z.string().min(1).optional(),
+      columns: z.array(z.string().min(1)).min(2).max(6),
+      rows: z.array(InteractiveLedgerRowDTOSchema).min(2),
+      helper_tool: z.enum(['none', 'oz_to_dr', 'cr_to_brl', 'roman_ref']),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('reorderable_strips'),
+      style: z.enum(['parchment_strips', 'vhs_cards']),
+      heading: z.string().min(1),
+      instruction: z.string().min(1),
+      items: z.array(InteractiveStripItemDTOSchema).min(3).max(10),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('interactive_clipping'),
+      style: z.enum(['medieval_chronicle', 'newspaper_90s']),
+      masthead: z.string().min(1),
+      edition_meta: z.string().min(1),
+      main_headline: z.string().min(1),
+      subheadline: z.string().min(1),
+      blocks: z.array(InteractiveClippingBlockDTOSchema).min(2).max(6),
+    })
+    .strict(),
+]);
+
+export type InteractiveEvidenceViewDTO = z.infer<typeof InteractiveEvidenceViewDTOSchema>;
+
 export const EvidenceDTOSchema = z
   .object({
     id: z.string().min(1),
@@ -113,6 +225,7 @@ export const EvidenceDTOSchema = z
     origin_label: z.string().nullable().optional(),
     poster_signed_url: z.string().url().nullable().optional(),
     testimony_scenes: z.array(TestimonySceneDTOSchema).optional(),
+    interactive_view: InteractiveEvidenceViewDTOSchema.optional(),
     summary: z.string().min(1),
     transcript: z.string().nullable(),
   })

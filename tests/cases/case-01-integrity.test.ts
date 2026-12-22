@@ -47,6 +47,14 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
     expect(allEvidences).toHaveLength(16);
     expect(allEvidences.some((ev) => ev.type === 'video')).toBe(false);
 
+    // Trilha D: 10 evidências visuais/interativas (restando apenas 3 PDFs puros: DOC-02, DOC-07 e DOC-09)
+    const interactiveEvidences = allEvidences.filter((ev) => Boolean(ev.interactive_view));
+    expect(interactiveEvidences).toHaveLength(10);
+    const purePdfCodes = allEvidences
+      .filter((ev) => ev.type === 'document' && !ev.interactive_view)
+      .map((ev) => ev.code);
+    expect(purePdfCodes).toEqual(['DOC-02', 'DOC-07', 'DOC-09']);
+
     // 2 depoimentos reconstituídos com cenas sincronizadas e timestamps [MM:SS]
     const testimonies = allEvidences.filter((ev) => ev.type === 'testimony');
     expect(testimonies).toHaveLength(2);
@@ -76,15 +84,22 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
     const docsPath = path.join(process.cwd(), 'cases-data', CASE_SLUG, 'documents.json');
     const docsSpec = CaseDocumentsSpecSchema.parse(JSON.parse(fs.readFileSync(docsPath, 'utf8')));
 
-    // Anti-entrega: DOC-08 não entrega os nomes das Horas, e DOC-11 + REL-02 não nomeiam o culpado
+    // Anti-entrega: DOC-08 não entrega os nomes das Horas, e DOC-11 + REL-02 não nomeiam o culpado (PDF + interactive_view)
     const doc08 = docsSpec.documents.find((d) => d.doc_code === 'DOC-08')!;
-    const doc08Text = JSON.stringify(doc08.sections);
+    const doc08Manifest = validated.blueprint.folders
+      .flatMap((f) => f.evidences)
+      .find((e) => e.id === 'ev_bilhete_acrostico')!;
+    const doc08Text = `${JSON.stringify(doc08.sections)} ${JSON.stringify(doc08Manifest.interactive_view)}`;
     for (const hourName of ['Matinas', 'Prima', 'Terça', 'Sexta', 'Noa', 'Vésperas', 'Completas']) {
       expect(doc08Text).not.toContain(hourName);
     }
 
     const doc11 = docsSpec.documents.find((d) => d.doc_code === 'DOC-11')!;
+    const doc11Manifest = validated.blueprint.folders
+      .flatMap((f) => f.evidences)
+      .find((e) => e.id === 'ev_folio_cxiv')!;
     expect(JSON.stringify(doc11)).not.toContain('Gilberto');
+    expect(JSON.stringify(doc11Manifest.interactive_view)).not.toContain('Gilberto');
 
     const rel02 = validated.blueprint.folders
       .flatMap((f) => f.evidences)
@@ -126,6 +141,7 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
 
     expect(paths).toContain('o-calice-das-completas/prologo-calice-completas.webm');
     expect(paths).toContain('o-calice-das-completas/prologo-poster.webp');
+    expect(paths).toContain('o-calice-das-completas/lacre-01/cena-scriptorium-pericia.webp');
     expect(paths.some((p) => p.includes('/lacre-02/'))).toBe(false);
     expect(paths.some((p) => p.includes('/lacre-03/'))).toBe(false);
     expect(paths.some((p) => p.includes('/lacre-04/'))).toBe(false);
@@ -149,10 +165,16 @@ describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3
 
     const serialized = JSON.stringify(dto);
     expect(dto.preamble?.video_signed_url).toContain('prologo-calice-completas.webm');
+    const doc01Dto = dto.folders[0]?.evidences.find((e) => e.code === 'DOC-01');
+    expect(doc01Dto?.interactive_view?.kind).toBe('scene_hotspots');
+    if (doc01Dto?.interactive_view?.kind === 'scene_hotspots') {
+      expect(doc01Dto.interactive_view.image_signed_url).toContain('cena-scriptorium-pericia.webp');
+    }
     expect(dto.verdict_options.suspects).toHaveLength(5);
     expect(dto.verdict_options.suspects[2]?.declared_alibi).toContain('20h20');
     expect(serialized).not.toContain('VERITAS');
     expect(serialized).not.toContain('1298');
+    expect(serialized).not.toContain('CDXX');
     expect(serialized).not.toContain('depoimento-tomas.mp3');
     expect(serialized).not.toContain('A Queda do Falso Prior');
     expect(dto.resolution).toBeNull();

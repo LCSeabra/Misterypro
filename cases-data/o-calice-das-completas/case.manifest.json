@@ -117,6 +117,54 @@
           "storage_path": "o-calice-das-completas/lacre-01/doc-01-auto-scriptorium.pdf",
           "in_world_date": "14/10/1347 — 21h40",
           "origin_label": "Scriptorium Superior",
+          "interactive_view": {
+            "kind": "scene_hotspots",
+            "image_storage_path": "o-calice-das-completas/lacre-01/cena-scriptorium-pericia.webp",
+            "instruction": "Clique nos 5 vestígios iluminados sobre o atril e na escadaria do Scriptorium para inspecionar os autos.",
+            "footer_context": "Corpo achado às 21h35 (porta fechada sem arrombamento; calor residual de 15–30 min). Frei Anselmo fora dispensado das Completas pelo Prior para concluir o códice. Noviços ouviram discussão com Frei Malaquias às 19h00 ('telhado e florins'); a criada Inês ouviu vozes alteradas entre 20h30 e 20h45 enquanto aguardava Dona Beatriz.",
+            "hotspots": [
+              {
+                "id": "hs_pigmento",
+                "x_percent": 16,
+                "y_percent": 69,
+                "label": "Concha de Azul-Ultramarino & Pincel",
+                "detail": "Concha de pigmento azul-ultramarino (moído de lápis-lazúli) ao lado do pincel de pelo de marta. Os dedos da mão direita e a própria ponta da língua de Frei Anselmo estavam fortemente manchados de azul: há trinta anos ele tinha o costume involuntário de afinar a ponta do pincel entre os lábios.",
+                "note_snippet": "[DOC-01] Dedos e língua de Frei Anselmo manchados de azul-ultramarino (costume de afinar o pincel nos lábios)."
+              },
+              {
+                "id": "hs_calice",
+                "x_percent": 35,
+                "y_percent": 55,
+                "label": "Cálice de Latão com Hipocrás",
+                "detail": "Cálice contendo dois dedos de vinho hipocrás ainda tépido, exalando aroma pronunciado de cravo, canela e amêndoas amargas. O corpo apresentava forte espasmo muscular e leve espuma amarga nos cantos da boca.",
+                "note_snippet": "[DOC-01] Cálice com vinho hipocrás tépido (aroma de cravo, canela e amêndoas amargas) sobre o atril."
+              },
+              {
+                "id": "hs_vela",
+                "x_percent": 52,
+                "y_percent": 25,
+                "label": "Vela de Cera de Abelha com Mirra",
+                "detail": "Castiçal de latão sustentando uma vela alta de cera de abelha pura perfumada com mirra, cuja chama ainda tremia às 21h35. Detalhe anômalo notado pelo escriba: os copistas do Scriptorium trabalham apenas com velas comuns de sebo escuro.",
+                "note_snippet": "[DOC-01] Vela alta de cera de abelha com mirra acesa no Scriptorium (copistas só usam sebo escuro)."
+              },
+              {
+                "id": "hs_codice",
+                "x_percent": 59,
+                "y_percent": 49,
+                "label": "Códice Cortado no Fólio CXIV",
+                "detail": "O Códice Genealógico da Casa de Alencastro, aberto sobre o atril de carvalho, exibia corte limpo de estilete na lombada interna — faltando-lhe exatamente a centésima décima quarta folha (Fólio CXIV).",
+                "note_snippet": "[DOC-01] Códice de Alencastro com corte limpo de estilete na lombada: falta o Fólio CXIV."
+              },
+              {
+                "id": "hs_lenco",
+                "x_percent": 84,
+                "y_percent": 84,
+                "label": "Lenço de Seda na Escadaria",
+                "detail": "Recolhido no quinto degrau da escada de pedra que desce do Scriptorium ao claustro: lenço de seda fina bordado em fio carmesim com a divisa da Torre e do Corvo (brasão da Casa de Alencastro).",
+                "note_snippet": "[DOC-01] Lenço de seda com brasão Torre & Corvo (Alencastro) achado no 5º degrau da escada."
+              }
+            ]
+          },
           "summary": "Auto lavrado pelo Escriba da Visitadoria descrevendo o estado do corpo, os objetos encontrados sobre o atril e os relatos iniciais colhidos no claustro.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -130,6 +178,61 @@
           "storage_path": "o-calice-das-completas/lacre-01/planta-abadia.webp",
           "in_world_date": "14/10/1347 — 21h45",
           "origin_label": "Levantamento do Claustro",
+          "interactive_view": {
+            "kind": "scene_hotspots",
+            "instruction": "Explore os 6 setores-chave da Abadia para conferir distâncias, pontos de vigia e os deslocamentos da noite.",
+            "footer_context": "Distância medida pelo claustro entre a porta do Scriptorium e a Sacristia: cerca de 45 passos (menos de 2 minutos sob chuva). Todos os portões externos ficaram cerrados até o toque das Matinas.",
+            "hotspots": [
+              {
+                "id": "mp_portao",
+                "x_percent": 33,
+                "y_percent": 24,
+                "label": "1. Portão Norte & Ponte",
+                "detail": "Única passagem externa da abadia sobre o rio. Tranca dupla vigiada pelo Porteiro-Mor Irmão Lourenço; saída registrada de Frei Severino às 20h05 e retorno às 21h30.",
+                "note_snippet": "[IMG-01] Portão Norte: única saída externa (Frei Severino 20h05–21h30)."
+              },
+              {
+                "id": "mp_nave",
+                "x_percent": 59,
+                "y_percent": 34,
+                "label": "2. Nave do Coro & Altar",
+                "detail": "Local do Ofício das Completas (21h00–21h25) presidido pelo Prior Dom Gilberto e regido por Frei Malaquias diante de 18 monges. Frei Malaquias foi visto chegando apressado do corredor leste às 20h56.",
+                "note_snippet": "[IMG-01] Nave do Coro: Completas das 21h00 às 21h25 (18 monges presentes)."
+              },
+              {
+                "id": "mp_campanario",
+                "x_percent": 30,
+                "y_percent": 56,
+                "label": "3. Campanário (Grande Sino)",
+                "detail": "Torre elevada com janelas abertas diretamente voltadas para o pátio descoberto do Claustro Central. Irmão Tomás esteve escalado nas cordas do sino entre 20h48 e 21h28.",
+                "note_snippet": "[IMG-01] Campanário (Tomás 20h48–21h28) tem linha de visão direta para o pátio do Claustro."
+              },
+              {
+                "id": "mp_scriptorium",
+                "x_percent": 35,
+                "y_percent": 72,
+                "label": "4. Scriptorium (Piso Superior)",
+                "detail": "Cena do óbito de Frei Anselmo, acessível por escada de pedra a partir da galeria oeste do claustro. Corpo encontrado às 21h35 com a porta fechada sem arrombamento.",
+                "note_snippet": "[IMG-01] Scriptorium: acesso pela galeria oeste; a ~45 passos da Sacristia."
+              },
+              {
+                "id": "mp_sacristia",
+                "x_percent": 63,
+                "y_percent": 57,
+                "label": "6. Sacristia & Oratório do Prior",
+                "detail": "Dependência reservada no lado leste do claustro com acesso direto ao altar-mor e guarda das alfaias. O Prior Dom Gilberto declarou ter permanecido só e trancado ali das 20h00 às 21h00.",
+                "note_snippet": "[IMG-01] Sacristia: lado leste do claustro, ligada diretamente ao altar (~45 passos do Scriptorium)."
+              },
+              {
+                "id": "mp_botica",
+                "x_percent": 74,
+                "y_percent": 74,
+                "label": "7. Botica & Jardim de Ervas",
+                "detail": "Oficina de Frei Severino onde ficam armazenados ervas, tintas minerais e o armário trancado de venenos contra pragas (duas chaves legítimas: Boticário e Molho-Mestre do Prior).",
+                "note_snippet": "[IMG-01] Botica: armário de pragas possui apenas 2 chaves (Boticário e Molho-Mestre do Prior)."
+              }
+            ]
+          },
           "summary": "Levantamento espacial das oito dependências da abadia interligadas pelo claustro, útil para aferir distâncias, linhas de visão e deslocamentos noturnos.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -156,6 +259,31 @@
           "storage_path": "o-calice-das-completas/lacre-01/doc-03-livro-botica.pdf",
           "in_world_date": "14/10/1347 — Conferência",
           "origin_label": "Botica do Claustro",
+          "interactive_view": {
+            "kind": "interactive_ledger",
+            "style": "medieval_ledger",
+            "banner_title": "Balanço de Ervas, Tintas e Venenos da Botica",
+            "banner_subtitle": "Conferência em balança de latão aferida (15/10/1347) — protocolo BOT-1347/44",
+            "meta_badges": [
+              { "label": "Boticário Titular", "value": "Frei Severino de Coimbra" },
+              { "label": "Chaves do Armário de Pragas", "value": "2 cópias legítimas (Boticário e Molho-Mestre do Prior)" },
+              { "label": "Regra da Balança", "value": "1 onça = 8 dracmas (sem sinais de arrombamento)" },
+              { "label": "Nota do Banqueiro", "value": "Marco Contarini (Veneza) cobra 3 onças de lápis-lazúli por dívidas em Pádua" }
+            ],
+            "context_note": "Converta o estoque matinal de cada linha usando a balança auxiliar abaixo (1 onça = 8 dracmas), desconte a saída assinada e marque cada linha como Confere ou Anomalia.",
+            "columns": ["Substância", "Estoque Matinal", "Saída Assinada", "Peso Aferido"],
+            "rows": [
+              { "id": "b1", "cells": ["Goma-Arábica (aglutinante)", "3 onças", "-4 dracmas", "20 dracmas"] },
+              { "id": "b2", "cells": ["Absinto Seco (hipocrás)", "2 onças e 2 dr", "-3 dracmas", "15 dracmas"] },
+              { "id": "b3", "cells": ["Lápis-Lazúli Puro (azul ultramar)", "16 onças", "-1 onça", "12 onças"] },
+              { "id": "b4", "cells": ["Azurita Moída (azul comum)", "10 onças", "0 onças", "13 onças"] },
+              { "id": "b5", "cells": ["Resina de Mirra Bruta (incenso)", "3 onças e 6 dr", "-6 dracmas", "24 dracmas"] },
+              { "id": "b6", "cells": ["Ouropimente Amarelo (pigmento)", "1 onça e 4 dr", "-2 dracmas", "10 dracmas"] },
+              { "id": "b7", "cells": ["Arsenicum Album (armário trancado)", "2 onças", "-3 dracmas", "11 dracmas"] },
+              { "id": "b8", "cells": ["Cravo e Amêndoas Amargas (adega)", "2 onças e 4 dr", "-5 dracmas", "15 dracmas"] }
+            ],
+            "helper_tool": "oz_to_dr"
+          },
           "summary": "Tabela completa de aferição em balança dos oito principais minerais, ervas e compostos químicos mantidos sob guarda da botica.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
@@ -169,6 +297,31 @@
           "storage_path": "o-calice-das-completas/lacre-01/doc-04-salvo-conduto.pdf",
           "in_world_date": "14/10/1347 — 20h05 / 21h30",
           "origin_label": "Portão Norte • Ponte",
+          "interactive_view": {
+            "kind": "flippable_artifact",
+            "surface": "parchment_folio",
+            "front_label": "Salvo-Conduto (Frente)",
+            "front_stamp": "PASSAGEM VÁLIDA",
+            "front_heading": "Registro do Portão Norte • PORTA-4819",
+            "front_meta": [
+              { "label": "Portador Autorizado", "value": "Frei Severino de Coimbra (Boticário)" },
+              { "label": "Destino Declarado", "value": "Aldeia do Molar do Rio (meia légua rio abaixo)" },
+              { "label": "Hora de Saída", "value": "20h05 (ponte levadiça fechada em seguida)" },
+              { "label": "Hora de Retorno", "value": "21h30 (manto encharcado e barro calcário do rio)" }
+            ],
+            "front_paragraphs": [
+              "Controle obrigatório de saída extraordinária após o ofício das Vésperas na noite de tempestade de 14 de outubro de 1347.",
+              "Vire o pergaminho para conferir o atestado jurado firmado no verso pelo Irmão Lourenço, Porteiro-Mor de São Cipriano."
+            ],
+            "back_label": "Atestado Jurado (Verso)",
+            "back_heading": "Atestado sob Pena de Excomunhão — Portaria Norte",
+            "back_paragraphs": [
+              "Certifico sob pena de excomunhão que abri o postigo de ferro do Portão Norte exatamente às 20h05 para que Frei Severino acudisse o parto de risco na casa do ferreiro João do Molar, distante meia légua rio abaixo. A tranca dupla permaneceu corrida durante toda a tempestade.",
+              "Frei Severino retornou sob aguaceiro cerrado às 21h30, trazendo o recibo assinalado pela parteira da aldeia e lama esbranquiçada das margens até os joelhos, cinco minutos antes do grito de alarme no Scriptorium. Nenhuma outra pessoa atravessou os muros da abadia naquela noite."
+            ],
+            "back_footnote": "Assinado: Irmão Lourenço — Porteiro-Mor de São Cipriano (14/10/1347).",
+            "note_snippet": "[DOC-04] Porteiro-Mor atesta saída de Frei Severino às 20h05 e retorno às 21h30 (lama do rio e recibo da parteira)."
+          },
           "summary": "Registro autenticado da guarda dos muros contendo os horários exatos de abertura e fechamento do postigo durante a noite de tempestade.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -182,6 +335,33 @@
           "storage_path": "o-calice-das-completas/lacre-01/doc-05-missiva-beatriz.pdf",
           "in_world_date": "13/10/1347 — Vésperas",
           "origin_label": "Ala dos Hóspedes",
+          "interactive_view": {
+            "kind": "flippable_artifact",
+            "surface": "wax_letter",
+            "front_label": "Sinete & Margem (Frente)",
+            "front_stamp": "LACRE ROTO",
+            "front_heading": "Missiva da Casa de Alencastro • MISSIVA-AL-13",
+            "front_meta": [
+              { "label": "Remetente", "value": "Dona Beatriz de Alencastro (Ala dos Hóspedes)" },
+              { "label": "Destinatário", "value": "Mestre Iluminador Frei Anselmo" },
+              { "label": "Sinete em Cera Escarlate", "value": "Torre e Corvo da Casa de Alencastro" },
+              { "label": "Anotação de Frei Anselmo", "value": "'Recusei o ouro. A verdade não se vende.'" }
+            ],
+            "front_paragraphs": [
+              "Correspondência privada encontrada dobrada no fundo do baú pessoal de Frei Anselmo na noite de 14 de outubro de 1347.",
+              "Vire a carta para ler o texto integral dirigido ao Mestre Iluminador e o registro da Visitadoria sobre a criada Inês."
+            ],
+            "back_label": "Carta Integral (Verso)",
+            "back_heading": "Súplica de Dona Beatriz de Alencastro (13/10/1347)",
+            "back_paragraphs": [
+              "Reverendo Frei Anselmo,",
+              "Soube por murmúrios da corte que o Fólio CXIV do Códice Genealógico que vossa mão restaura pode lançar sombra sobre a legitimidade do nascimento de meu falecido esposo. Se o Visitador Episcopal levar tal folha ao Rei, minhas terras e o futuro de meus filhos serão confiscados antes do inverno.",
+              "Rogo-vos pela memória dos dotes que minha família doou a esta abadia: suprimis essa folha antes da inspeção de sexta-feira. Deixarei trezentos maravedis de ouro em vosso cofre sem que ninguém saiba. Subirei ao Scriptorium amanhã após as Vésperas para ouvir vossa resposta derradeira.",
+              "Vossa serva angustiada, Beatriz de Alencastro."
+            ],
+            "back_footnote": "Registro da Visitadoria: a criada Inês acompanhou Dona Beatriz até o pé da escada do Scriptorium às 20h35, retirando-se em seguida para aguardar no claustro externo.",
+            "note_snippet": "[DOC-05] Dona Beatriz ofereceu 300 maravedis pelo Fólio CXIV (Anselmo recusou); criada Inês a deixou na escada às 20h35."
+          },
           "summary": "Correspondência particular recolhida no baú de Frei Anselmo acompanhada de nota marginal do escriba sobre a noite de 14 de outubro.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
@@ -238,6 +418,27 @@
           "storage_path": "o-calice-das-completas/lacre-02/doc-06-inventario-sacristia.pdf",
           "in_world_date": "15/10/1347 — 08h00",
           "origin_label": "Sacristia & Tesouro",
+          "interactive_view": {
+            "kind": "interactive_ledger",
+            "style": "medieval_ledger",
+            "banner_title": "Inventário de Cera Litúrgica, Alfaias e Contas do Coro",
+            "banner_subtitle": "Conferência extraordinária da Sacristia e da Tesouraria — protocolo SAC-1347/09",
+            "meta_badges": [
+              { "label": "Acesso à Sacristia", "value": "Prior Dom Gilberto (molho tríplice) e Tesoureiro Frei Malaquias" },
+              { "label": "Velas de Abelha c/ Mirra", "value": "Uso exclusivo do Oratório do Prior e procissões solenes" },
+              { "label": "Contas de Obra", "value": "Nota de 140 florins em telhas de barro jamais entregues" },
+              { "label": "Pesagem do Altar", "value": "Cálice Relicário aferido em 310g (som surdo de cobre dourado)" }
+            ],
+            "context_note": "Marque cada divergência encontrada na Sacristia e na Tesouraria para confrontar depois com a Ata Capitular de 1341.",
+            "columns": ["Data", "Item Conferido", "Situação", "Registro"],
+            "rows": [
+              { "id": "s1", "cells": ["14/10 08h", "Velas de Cera de Abelha c/ Mirra (Armário da Sacristia)", "Estoque Anterior", "12 unidades"] },
+              { "id": "s2", "cells": ["15/10 08h", "Velas de Cera de Abelha c/ Mirra (Armário da Sacristia)", "Falta 1 vela", "11 unidades"] },
+              { "id": "s3", "cells": ["11/10/1347", "Recibo de Telhas de Barro (Tesouraria do Coro — obra inexistente)", "Divergência", "140 florins"] },
+              { "id": "s4", "cells": ["15/10/1347", "Cálice Relicário exposto no Altar (sinal de cobre sob folha dourada)", "Pesagem Atual", "310 gramas"] }
+            ],
+            "helper_tool": "none"
+          },
           "summary": "Balanço extraordinário das velas litúrgicas da Sacristia, das notas de obra do tesoureiro e da pesagem oficial das alfaias do altar.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
@@ -264,6 +465,49 @@
           "storage_path": "o-calice-das-completas/lacre-02/doc-08-prece-anselmo.pdf",
           "in_world_date": "14/10/1347 — 19h15",
           "origin_label": "Bíblia do Scriptorium",
+          "interactive_view": {
+            "kind": "reorderable_strips",
+            "style": "parchment_strips",
+            "heading": "Sete Versos Costurados no Saltério de Frei Anselmo",
+            "instruction": "Arraste ou use as setas ▲/▼ para ordenar os sete versos conforme a sequência solar da Regra perpétua (DOC-02) e observe a leitura vertical das letras capitulares.",
+            "items": [
+              {
+                "id": "v_i",
+                "initial_char": "I",
+                "primary_text": "Indagai sob o sol a pino do meio-dia quem empunha as chaves do armário e a cera de mirra;"
+              },
+              {
+                "id": "v_v",
+                "initial_char": "V",
+                "primary_text": "Vede ainda nas trevas antes da aurora, sob a estrela d'alva, a tinta fresca no pergaminho de 1341;"
+              },
+              {
+                "id": "v_s",
+                "initial_char": "S",
+                "primary_text": "Selado ficará meu silêncio quando soar o derradeiro ofício antes do recolher e da última vela;"
+              },
+              {
+                "id": "v_r",
+                "initial_char": "R",
+                "primary_text": "Recusai na terceira hora do sol matinal a mentira de que o veneno foi servido no vinho do cálice;"
+              },
+              {
+                "id": "v_e",
+                "initial_char": "E",
+                "primary_text": "Escolhei ao primeiro raio da alvorada pesar de novo o cálice sagrado que repousa no altar;"
+              },
+              {
+                "id": "v_a",
+                "initial_char": "A",
+                "primary_text": "Ao mergulhar do sol no poente, quando acendem-se os candeeiros, confio ao Visitador o verso do fólio arrancado;"
+              },
+              {
+                "id": "v_t",
+                "initial_char": "T",
+                "primary_text": "Temo na nona hora, quando a tarde declina sobre o claustro, não alcançar vivo o romper do novo dia."
+              }
+            ]
+          },
           "summary": "Folha manuscrita com sete versos soltos encontrada costurada na encadernação da Bíblia pessoal do Mestre Iluminador.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -346,6 +590,45 @@
           "storage_path": "o-calice-das-completas/lacre-03/doc-10-rol-lapidar-abades.pdf",
           "in_world_date": "Arquivo Perpétuo • 15/10/1347",
           "origin_label": "Cripta Inferior",
+          "interactive_view": {
+            "kind": "interactive_ledger",
+            "style": "stone_tablets",
+            "banner_title": "As Cinco Lápides dos Abades da Cripta",
+            "banner_subtitle": "Clique em cada lápide de pedra esculpida para ler o epitáfio literal e consultar a tábua romana",
+            "meta_badges": [
+              { "label": "Ferrolho do Ossuário", "value": "Grade de ferro com trava de quatro dígitos ou numerais" },
+              { "label": "Nota do Arquivista", "value": "Marcos históricos citados em pedra constam na Regra Capitular (DOC-02)" }
+            ],
+            "columns": ["Ordem", "Abade", "Estado", "Ano Lapidar"],
+            "rows": [
+              {
+                "id": "ab1",
+                "cells": ["I Abade", "Dom Mateus", "Lápide Íntegra", "MCCXLIX"],
+                "detail_note": "Fundador — 'Ergueu as pedras do claustro sob o báculo de carvalho.'"
+              },
+              {
+                "id": "ab2",
+                "cells": ["II Abade", "Dom Afonso", "Lápide Íntegra", "MCCLXXVIII"],
+                "detail_note": "Dom Afonso de Braga — 'Plantou o jardim da botica e trouxe os primeiros códices.'"
+              },
+              {
+                "id": "ab3",
+                "cells": ["III Abade", "Dom Gonçalo", "Sino & Chaves", "Data corroída"],
+                "detail_note": "'Guardião das chaves de São Pedro; eleito no inverno da Grande Geada do Vale, fundiu o Grande Sino de Bronze após X invernos de governo e entregou a alma IV outonos depois.'"
+              },
+              {
+                "id": "ab4",
+                "cells": ["IV Abade", "Dom Rodrigo", "Lápide Íntegra", "MCCCXXII"],
+                "detail_note": "Dom Rodrigo do Vale — 'Construiu a ponte de pedra do Portão Norte contra as cheias.'"
+              },
+              {
+                "id": "ab5",
+                "cells": ["V Abade", "Dom Henrique", "Lápide Íntegra", "MCCCXLI"],
+                "detail_note": "'Faleceu subitamente na primavera antes do capítulo de maio.'"
+              }
+            ],
+            "helper_tool": "roman_ref"
+          },
           "summary": "Transcrição literal dos cinco epitáfios gravados em algarismos romanos nas lápides dos antigos abades sob o claustro.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -371,6 +654,32 @@
           "storage_path": "o-calice-das-completas/lacre-04/doc-11-folio-cxiv-recuperado.pdf",
           "in_world_date": "14/10/1347 — 20h20",
           "origin_label": "Cripta • Túmulo do III Abade",
+          "interactive_view": {
+            "kind": "flippable_artifact",
+            "surface": "parchment_folio",
+            "front_label": "Anverso (Casa de Alencastro)",
+            "front_stamp": "MANUSCRITO CRIPTA",
+            "front_heading": "Fólio CXIV — Genealogia Restaurada",
+            "front_meta": [
+              { "label": "Estado do Pergaminho", "value": "Intacto, com corte limpo de estilete na lombada interna" },
+              { "label": "Carta Régia Confirmada", "value": "Linhagem legítima confirmada em MCCCXIX (1319)" },
+              { "label": "Local de Recuperação", "value": "Cripta Inferior — sob a lápide do III Abade" },
+              { "label": "Verso do Pergaminho", "value": "Três notas técnicas recentes sem nomes próprios" }
+            ],
+            "front_paragraphs": [
+              "Concluída a restauração da capitular em azul-ultramarino, confirma-se que o falecido Senhor de Alencastro fora plenamente legitimado por carta régia de 1319. O temor que levou Dona Beatriz a oferecer ouro nascia de rumor infundado; nenhuma propriedade de sua casa estava ameaçada pela inspeção.",
+              "Vire o pergaminho para examinar as três anotações paleográficas de trabalho deixadas por Frei Anselmo no verso da folha."
+            ],
+            "back_label": "Verso (3 Notas Cifradas)",
+            "back_heading": "Notas Técnicas de Conferência (Sem Assinatura Nominal)",
+            "back_paragraphs": [
+              "Nota I (Pergaminho de Investidura — Maio de MCCCXLI): Ao confrontar tintas da mesma década, constatei que a bula de nomeação lavrada em maio de MCCCXLI não apresenta oxidação férrica compatível com seis invernos, exibindo bolha de molde reaquecido no lacre papal. Trata-se de falsificação recente sob aparência antiga.",
+              "Nota II (Fita de Câmbio Genovesa recolhida sob o forro do altar-mor): 'Recebida peça litúrgica de ouro 24k — peso conferido: CDXX gramas exatas. Liquidados CM florins ao portador do sinete abacial de São Cipriano.' Conferir de imediato o peso real da peça hoje exposta no altar.",
+              "Nota III (Fim da tarde de 14/10): Comuniquei em reserva, após a conferência das contas do coro, que o Visitador pesaria amanhã todas as alfaias e examinaria a carta de MCCCXLI. Pouco depois recebi dispensa oficial das Completas para concluir o códice a sós esta noite."
+            ],
+            "back_footnote": "Anotações de trabalho em caligrafia autêntica de Frei Anselmo de Valença — sem identificação nominal direta.",
+            "note_snippet": "[DOC-11 Verso] Bula de maio de MCCCXLI forjada; fita genovesa: peça ouro 24k de CDXXg vendida por CM florins ao portador do sinete abacial."
+          },
           "summary": "Transcrição integral do anverso e das três anotações técnicas cifradas deixadas no verso do pergaminho ocultado na cripta.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
@@ -384,6 +693,35 @@
           "storage_path": "o-calice-das-completas/lacre-04/doc-12-edito-pregao-1341.pdf",
           "in_world_date": "03/05/1341 — Capítulo Solene",
           "origin_label": "Arquivo Diocesano",
+          "interactive_view": {
+            "kind": "interactive_clipping",
+            "style": "medieval_chronicle",
+            "masthead": "CRÔNICA & EDITAL CAPITULAR DA DIOCESE",
+            "edition_meta": "03 de Maio de 1341 (MCCCXLI) • Sala Capitular & Praça da Catedral • Protocolo CAP-1341/V",
+            "main_headline": "Capítulo Extraordinário & Conferência de Maio de 1341",
+            "subheadline": "Proclamação da posse dos quatro oficiais da abadia e pesagem geral das alfaias após a morte súbita do V Abade Dom Henrique",
+            "blocks": [
+              {
+                "id": "ed_posse",
+                "kicker": "SEÇÃO I • POSSE DOS OFICIAIS",
+                "headline": "Posse dos Quatro Oficiais da Casa",
+                "paragraphs": [
+                  "Proclama-se aos fiéis e ao clero que, tendo falecido subitamente o venerável V Abade Dom Henrique na primavera de MCCCXLI sem deixar testamento capitular, apresentou-se em capítulo extraordinário carta selada vinda de Avignon designando Dom Gilberto de Santarém como Prior administrador, guardião do sinete abacial e do molho tríplice de chaves.",
+                  "Na mesma solenidade foram confirmados Frei Malaquias de Évora como Cantor-Mor e Tesoureiro das alfaias (tendo co-assinado a recepção da carta capitular), Frei Severino de Coimbra como Boticário-Mor e Frei Anselmo de Valença como Mestre Iluminador do Scriptorium."
+                ],
+                "note_snippet": "[DOC-12] Maio de MCCCXLI: Dom Gilberto assume por carta de Avignon como guardião do sinete abacial e do molho tríplice de chaves."
+              },
+              {
+                "id": "ed_tesouro",
+                "kicker": "SEÇÃO II • BALANÇA DIOCESANA",
+                "headline": "Conferência Geral do Tesouro em Balança",
+                "paragraphs": [
+                  "Perante o notário diocesano pesaram-se e inventariaram-se todas as peças principais confiadas à nova administração, registradas em algarismos romanos no livro perpétuo da Cúria: o par de candeeiros de prata lavrada do altar-mor (CLXXX gramas), a cruz processional de prata dourada (DXL gramas), o histórico Cálice Relicário de São Cipriano em ouro maciço de vinte e quatro quilates (CDXX gramas exatas), o sino menor de bronze da capela dos hóspedes (XC libras) e trinta e seis volumes iluminados do armário capitular (XXXVI volumes)."
+                ],
+                "note_snippet": "[DOC-12] Inventário 1341: Cálice Relicário em ouro maciço 24k pesava CDXX gramas exatas (420g) vs 310g hoje (DOC-06)."
+              }
+            ]
+          },
           "summary": "Registro capitular da posse dos quatro oficiais da abadia e conferência geral das alfaias em maio de 1341.",
           "transcript": null,
           "is_alibi_breaker_candidate": false

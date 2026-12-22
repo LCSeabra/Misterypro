@@ -373,6 +373,75 @@ dialog::backdrop {
   }
 }
 
+/* Evidências Visuais & Interativas (Trilha D — Compositor-Only + Reduced Motion) */
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip-card {
+    transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .flip-card[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+
+  @keyframes hotspot-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.72;
+    }
+    70% {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+  }
+
+  .hotspot-ring {
+    animation: hotspot-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face--back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card[data-flipped="true"] .flip-face--front {
+    display: none;
+  }
+  .flip-card[data-flipped="false"] .flip-face--back {
+    display: none;
+  }
+  .flip-face--back {
+    transform: none;
+  }
+}
+
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
 /* Utilitário canônico acessível para skip links e textos apenas de leitor de tela */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;

@@ -78,12 +78,17 @@ export interface CaseBlueprint {
     unlock_success_message: string | null;
     evidences: Array<{
       id: string;
-      code: string;                // ex: "DOC-01", "AUD-01"
+      code: string;                // ex: "DOC-01", "AUD-01", "VID-01", "REL-01"
       title: string;
-      type: 'document' | 'photo' | 'audio' | 'record';
+      type: 'document' | 'photo' | 'audio' | 'video' | 'testimony' | 'record';
       mime_type: string;
       storage_path: string;        // Substituído por signed_url no DTO
       duration_seconds?: number | null;
+      in_world_date?: string | null;
+      origin_label?: string | null;
+      poster_storage_path?: string | null;
+      testimony_scenes?: Array<{ start_seconds: number; image_storage_path: string; caption: string }>;
+      interactive_view?: InteractiveEvidenceView; // Opcional: 5 modos visuais interativos (server assina image_storage_path só qdo pasta aberta)
       summary: string;
       transcript: string | null;
       is_alibi_breaker_candidate: boolean;
@@ -149,10 +154,15 @@ export interface TerminalStateDTO {
       id: string;
       code: string;
       title: string;
-      type: 'document' | 'photo' | 'audio' | 'record';
+      type: 'document' | 'photo' | 'audio' | 'video' | 'testimony' | 'record';
       mime_type: string;
       signed_url: string;
       duration_seconds?: number | null;
+      in_world_date?: string | null;
+      origin_label?: string | null;
+      poster_signed_url?: string | null;
+      testimony_scenes?: Array<{ start_seconds: number; image_signed_url: string; caption: string }>;
+      interactive_view?: InteractiveEvidenceViewDTO | null; // Modo visual interativo com image_signed_url (sem storage_path privado)
       summary: string;
       transcript: string | null;
     }>;

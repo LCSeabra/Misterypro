@@ -1,4 +1,7 @@
-import type { CaseBlueprint } from '@/lib/contracts/case-blueprint.schema';
+import type {
+  CaseBlueprint,
+  InteractiveEvidenceView,
+} from '@/lib/contracts/case-blueprint.schema';
 import {
   TerminalStateDTOSchema,
   type BadgeCode,
@@ -7,6 +10,7 @@ import {
   type EvidenceMarksMap,
   type FolderDTO,
   type HintDTO,
+  type InteractiveEvidenceViewDTO,
   type OfficialRecordSummaryDTO,
   type SessionAutopsyDTO,
   type SessionStatus,
@@ -114,6 +118,12 @@ export function collectRequiredStoragePaths(
         for (const scene of evidence.testimony_scenes) {
           paths.add(scene.image_storage_path);
         }
+      }
+      if (
+        evidence.interactive_view?.kind === 'scene_hotspots' &&
+        evidence.interactive_view.image_storage_path
+      ) {
+        paths.add(evidence.interactive_view.image_storage_path);
       }
     }
   }
@@ -241,6 +251,22 @@ function requireSignedUrl(signedUrlMap: Readonly<Record<string, string>>, storag
   return url;
 }
 
+function projectInteractiveView(
+  view: InteractiveEvidenceView,
+  signedUrlMap: Readonly<Record<string, string>>,
+): InteractiveEvidenceViewDTO {
+  if (view.kind === 'scene_hotspots') {
+    const { image_storage_path, ...rest } = view;
+    return {
+      ...rest,
+      ...(image_storage_path
+        ? { image_signed_url: requireSignedUrl(signedUrlMap, image_storage_path) }
+        : {}),
+    };
+  }
+  return view;
+}
+
 /**
  * Barreira central anti-spoiler por lista branca:
  * Converte `CaseBlueprint` (segredo de servidor) + estado da sessão em `TerminalStateDTO` seguro.
@@ -310,6 +336,9 @@ export function projectTerminalState(input: ProjectTerminalStateInput): Terminal
                 caption: sc.caption,
               })),
             }
+          : {}),
+        ...(ev.interactive_view
+          ? { interactive_view: projectInteractiveView(ev.interactive_view, signedUrlMap) }
           : {}),
         summary: ev.summary,
         transcript: ev.transcript,

@@ -19,6 +19,8 @@ const CANARY_SECRETS = {
   LOCKED_EVIDENCE_SUMMARY: 'RESUMO_TRANCADO_CONFIDENCIAL_B33',
   LOCKED_EVIDENCE_TRANSCRIPT: 'TRANSCRICAO_TRANCADA_Q55',
   LOCKED_STORAGE_PATH: 'canary/pasta-02/confissao-secreta-R66.mp3',
+  LOCKED_HOTSPOT_IMAGE: 'canary/pasta-02/cena-secreta-H44.webp',
+  LOCKED_HOTSPOT_DETAIL: 'DETALHE_HOTSPOT_TRANCADO_V19',
   HIDDEN_FOLDER_TITLE: 'PASTA_OCULTA_INVISIVEL_H77',
   HIDDEN_FOLDER_PROMPT: 'PROMPT_OCULTO_SECRETO_P88',
   UNREVEALED_HINT_1: 'DICA_NAO_REVELADA_NIVEL1_Y88',
@@ -79,6 +81,15 @@ function buildCanaryBlueprint(): CaseBlueprint {
             type: 'document',
             mime_type: 'application/pdf',
             storage_path: 'canary/pasta-01/bo.pdf',
+            interactive_view: {
+              kind: 'scene_hotspots',
+              image_storage_path: 'canary/pasta-01/cena-publica.webp',
+              instruction: 'Clique nos pontos da cena inicial.',
+              hotspots: [
+                { id: 'p1', x_percent: 25, y_percent: 40, label: 'Ponto A', detail: 'Detalhe público A' },
+                { id: 'p2', x_percent: 70, y_percent: 60, label: 'Ponto B', detail: 'Detalhe público B' },
+              ],
+            },
             summary: 'Documento inicial liberado.',
             transcript: null,
             is_alibi_breaker_candidate: true,
@@ -103,6 +114,15 @@ function buildCanaryBlueprint(): CaseBlueprint {
             mime_type: 'audio/mpeg',
             storage_path: CANARY_SECRETS.LOCKED_STORAGE_PATH,
             duration_seconds: 50,
+            interactive_view: {
+              kind: 'scene_hotspots',
+              image_storage_path: CANARY_SECRETS.LOCKED_HOTSPOT_IMAGE,
+              instruction: 'Cena trancada',
+              hotspots: [
+                { id: 'lp1', x_percent: 30, y_percent: 30, label: 'Segredo 1', detail: CANARY_SECRETS.LOCKED_HOTSPOT_DETAIL },
+                { id: 'lp2', x_percent: 60, y_percent: 60, label: 'Segredo 2', detail: 'Outro detalhe fechado' },
+              ],
+            },
             summary: CANARY_SECRETS.LOCKED_EVIDENCE_SUMMARY,
             transcript: CANARY_SECRETS.LOCKED_EVIDENCE_TRANSCRIPT,
             is_alibi_breaker_candidate: true,
@@ -193,8 +213,10 @@ describe('TerminalProjector — Suíte Canário Anti-Spoiler', () => {
       'canary/fotos/s1.webp',
       'canary/fotos/s2.webp',
       'canary/pasta-01/bo.pdf',
+      'canary/pasta-01/cena-publica.webp',
     ]);
     expect(requiredPaths).not.toContain(CANARY_SECRETS.LOCKED_STORAGE_PATH);
+    expect(requiredPaths).not.toContain(CANARY_SECRETS.LOCKED_HOTSPOT_IMAGE);
     expect(requiredPaths).not.toContain(CANARY_SECRETS.GM_GUIDE_PATH);
     expect(requiredPaths).not.toContain('canary/pasta-03/secreto.pdf');
     expect(requiredPaths).not.toContain('canary/dossie-inicial.pdf');
@@ -225,6 +247,14 @@ describe('TerminalProjector — Suíte Canário Anti-Spoiler', () => {
       { id: 'folder_01', unlocked: true, count: 1 },
       { id: 'folder_02', unlocked: false, count: 0 },
     ]);
+
+    // interactive_view da Pasta 01 recebe image_signed_url e nunca expõe image_storage_path
+    const openInteractive = dto.folders[0]?.evidences[0]?.interactive_view;
+    expect(openInteractive?.kind).toBe('scene_hotspots');
+    if (openInteractive?.kind === 'scene_hotspots') {
+      expect(openInteractive.image_signed_url).toContain(encodeURIComponent('canary/pasta-01/cena-publica.webp'));
+      expect('image_storage_path' in openInteractive).toBe(false);
+    }
 
     // Apenas evidências desbloqueadas aparecem como elegíveis para o veredito
     expect(dto.verdict_options.eligible_evidences).toEqual([
@@ -261,6 +291,7 @@ describe('TerminalProjector — Suíte Canário Anti-Spoiler', () => {
   it('revela exatamente a dica paga e libera a pasta 02 mantendo pasta 03 e solução protegidas', () => {
     const requiredPaths = collectRequiredStoragePaths(blueprint, ['folder_01', 'folder_02']);
     expect(requiredPaths).toContain(CANARY_SECRETS.LOCKED_STORAGE_PATH);
+    expect(requiredPaths).toContain(CANARY_SECRETS.LOCKED_HOTSPOT_IMAGE);
     expect(requiredPaths).not.toContain('canary/pasta-03/secreto.pdf');
 
     const dto = projectTerminalState({
