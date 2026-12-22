@@ -1,28 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Ban,
-  BookOpenCheck,
-  CheckCircle2,
-  ClipboardList,
-  FileText,
-  Film,
-  FolderOpen,
-  Headphones,
-  Image as ImageIcon,
-  LayoutGrid,
-  Lock,
-  Star,
-  Users,
-} from 'lucide-react';
 import type {
   EvidenceDTO,
-  EvidenceMark,
   EvidenceMarksMap,
   FolderDTO,
 } from '@/lib/contracts/terminal-dto.schema';
 import type { CasePresentation } from '@/lib/presentation/era-presets';
+import {
+  EraEvidenceGlyph,
+  EraMarkGlyph,
+  EraNavGlyph,
+  EraSealGlyph,
+} from '@/components/terminal/EraGlyphs';
 
 type SidebarFilter = 'all' | 'pending' | 'starred';
 
@@ -36,49 +26,6 @@ interface FolderSidebarProps {
   onSelectSuspects: () => void;
   onSelectBoard: () => void;
   onRequestUnlockFolder: (folder: FolderDTO) => void;
-}
-
-function EvidenceIcon({ type }: { type: EvidenceDTO['type'] }) {
-  if (type === 'audio')
-    return <Headphones className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />;
-  if (type === 'video')
-    return <Film className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />;
-  if (type === 'testimony')
-    return <BookOpenCheck className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />;
-  if (type === 'photo')
-    return <ImageIcon className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />;
-  if (type === 'record')
-    return <ClipboardList className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />;
-  return <FileText className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />;
-}
-
-function MarkBadge({ mark }: { mark: EvidenceMark | undefined }) {
-  if (mark === 'starred') {
-    return (
-      <Star
-        className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
-        aria-label="Pista-Chave"
-      />
-    );
-  }
-  if (mark === 'reviewed') {
-    return (
-      <CheckCircle2
-        className="h-3.5 w-3.5 shrink-0 text-emerald-400"
-        aria-label="Analisada"
-      />
-    );
-  }
-  if (mark === 'ruled_out') {
-    return <Ban className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-label="Descartada" />;
-  }
-  return (
-    <span
-      title="Ainda não catalogada"
-      aria-label="Não catalogada"
-      className="h-2 w-2 shrink-0 rounded-full bg-amber-400/70"
-    />
-  );
 }
 
 export function FolderSidebar({
@@ -97,7 +44,7 @@ export function FolderSidebar({
   return (
     <aside
       aria-label={`${presentation.folder_plural} e ${presentation.evidence_plural.toLowerCase()} do caso`}
-      className="era-panel flex flex-col gap-3.5 rounded-2xl border p-4"
+      className="era-panel manuscript-frame flex flex-col gap-3.5 rounded-2xl border p-4"
     >
       <div className="grid grid-cols-1 gap-2">
         <button
@@ -110,7 +57,11 @@ export function FolderSidebar({
               : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
           }`}
         >
-          <LayoutGrid className="h-4 w-4 shrink-0 text-[var(--accent-amber)]" aria-hidden="true" />
+          <EraNavGlyph
+            era={presentation.era}
+            kind="board"
+            className="h-4 w-4 shrink-0 text-[var(--accent-amber)]"
+          />
           <span>{presentation.board_tab_label}</span>
         </button>
 
@@ -124,7 +75,11 @@ export function FolderSidebar({
               : 'border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
           }`}
         >
-          <Users className="h-4 w-4 shrink-0 text-[var(--accent-amber)]" aria-hidden="true" />
+          <EraNavGlyph
+            era={presentation.era}
+            kind="suspects"
+            className="h-4 w-4 shrink-0 text-[var(--accent-amber)]"
+          />
           <span>{presentation.suspects_tab_label}</span>
         </button>
       </div>
@@ -137,7 +92,7 @@ export function FolderSidebar({
       >
         {(
           [
-            { id: 'all', label: 'Todas' },
+            { id: 'all', label: 'Todos' },
             { id: 'pending', label: 'Pendentes' },
             { id: 'starred', label: '★ Chave' },
           ] as const
@@ -177,20 +132,21 @@ export function FolderSidebar({
           return (
             <div
               key={folder.id}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3"
+              className={`rounded-xl border p-3.5 transition ${
+                folder.is_unlocked
+                  ? 'border-[var(--border-subtle)] bg-[var(--surface-inset)]'
+                  : 'border-[var(--accent-secondary)]/45 bg-[var(--surface-inset)]/90'
+              }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  {folder.is_unlocked ? (
-                    <FolderOpen className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                  ) : (
-                    <Lock
-                      className="h-4 w-4 shrink-0 text-[var(--accent-amber)]"
-                      aria-hidden="true"
-                    />
-                  )}
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <EraSealGlyph
+                    era={presentation.era}
+                    unlocked={folder.is_unlocked}
+                    className="h-5 w-5 shrink-0"
+                  />
                   <div className="min-w-0">
-                    <p className="font-mono text-[0.68rem] tracking-wider text-[var(--text-muted)] uppercase">
+                    <p className="font-mono text-[0.68rem] tracking-widest text-[var(--accent-amber)]/90 uppercase">
                       {folder.code}
                     </p>
                     <h2 className="truncate text-sm font-bold text-[var(--text-primary)]">
@@ -200,7 +156,7 @@ export function FolderSidebar({
                 </div>
 
                 {folder.is_unlocked && folder.evidences.length > 0 && (
-                  <span className="shrink-0 rounded bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[0.65rem] text-[var(--text-muted)]">
+                  <span className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[0.65rem] text-[var(--text-muted)]">
                     {reviewedInFolder}/{folder.evidences.length}
                   </span>
                 )}
@@ -209,10 +165,10 @@ export function FolderSidebar({
               {folder.is_unlocked ? (
                 visibleEvidences.length === 0 ? (
                   <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                    Nenhum item corresponde ao filtro atual nesta pasta.
+                    Nenhum item corresponde ao filtro atual neste arquivo.
                   </p>
                 ) : (
-                  <ul className="mt-3 space-y-1.5">
+                  <ul className="mt-3 space-y-1.5 border-t border-[var(--border-subtle)]/70 pt-2.5">
                     {visibleEvidences.map((ev) => {
                       const isSelected =
                         activeView === 'evidence' && selectedEvidenceId === ev.id;
@@ -225,27 +181,27 @@ export function FolderSidebar({
                             aria-current={isSelected ? 'true' : undefined}
                             className={`flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition ${
                               isSelected
-                                ? 'bg-[var(--accent-amber-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-amber)]/60'
+                                ? 'bg-[var(--accent-amber-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-amber)]/65'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             <span className="mt-0.5">
-                              <EvidenceIcon type={ev.type} />
+                              <EraEvidenceGlyph era={presentation.era} type={ev.type} />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block font-mono text-[0.68rem] text-[var(--text-muted)]">
+                              <span className="block font-mono text-[0.66rem] tracking-wider text-[var(--text-muted)]">
                                 {ev.code}
                               </span>
                               <span
                                 className={`block leading-snug font-medium ${
-                                  mark === 'ruled_out' ? 'line-through opacity-60' : ''
+                                  mark === 'ruled_out' ? 'line-through opacity-55' : ''
                                 }`}
                               >
                                 {ev.title}
                               </span>
                             </span>
                             <span className="mt-1">
-                              <MarkBadge mark={mark} />
+                              <EraMarkGlyph mark={mark} />
                             </span>
                           </button>
                         </li>
@@ -254,16 +210,16 @@ export function FolderSidebar({
                   </ul>
                 )
               ) : (
-                <div className="mt-3 space-y-2.5">
-                  <p className="text-xs text-[var(--text-muted)]">
+                <div className="mt-3 space-y-2.5 border-t border-[var(--border-subtle)]/70 pt-2.5">
+                  <p className="text-xs italic text-[var(--text-muted)]">
                     {presentation.locked_folder_notice}
                   </p>
                   <button
                     type="button"
                     onClick={() => onRequestUnlockFolder(folder)}
-                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-amber-500/50 bg-[var(--accent-amber-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
+                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-[var(--accent-amber)]/55 bg-[var(--accent-amber-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent-amber)] transition hover:brightness-110"
                   >
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <EraSealGlyph era={presentation.era} unlocked={false} className="h-4 w-4" />
                     {presentation.unlock_button_label}
                   </button>
                 </div>

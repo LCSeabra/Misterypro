@@ -39,6 +39,8 @@ describe('Fábrica Multi-Era HTML/CSS -> PDF A4', () => {
       'medieval',
     );
     expect(medievalHtml).toContain('sheet--medieval');
+    expect(medievalHtml).toContain('doc-root--medieval');
+    expect(medievalHtml).toContain('medieval-frame-ornament');
     expect(medievalHtml).toContain('era-seal--medieval');
     expect(medievalHtml).toContain('correspondence-box');
 

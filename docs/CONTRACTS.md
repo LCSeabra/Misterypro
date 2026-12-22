@@ -36,6 +36,15 @@ export interface CaseBlueprint {
   slug: string;
   era: 'contemporary' | 'medieval' | 'antiquity'; // Controla terminologia e skin visual na UI/PDF
   presentation_overrides?: Partial<CasePresentation>; // Opcional: sobrescreve rótulos específicos do caso
+  preamble?: {
+    title: string;
+    subtitle: string;
+    commission_letter_markdown: string;
+    video_storage_path?: string | null;
+    poster_storage_path?: string | null;
+    duration_seconds?: number | null;
+    video_transcript?: string | null;
+  } | null;
   printable_dossier_storage_path: string; // Apenas evidências is_initial
   scoring: {
     base_points: number;           // padrão: 1000
@@ -49,6 +58,10 @@ export interface CaseBlueprint {
     role: string;
     avatar_storage_path: string;
     short_bio: string;
+    relationship_to_victim?: string | null;
+    suspected_motive?: string | null;
+    declared_alibi?: string | null;
+    interrogation_notes?: string | null;
   }>;
   motives: Array<{
     id: string;
@@ -117,6 +130,15 @@ export interface TerminalStateDTO {
   projected_max_score: number;
   has_printable_dossier: boolean;
   investigator_notes: string;
+  preamble?: {
+    title: string;
+    subtitle: string;
+    commission_letter_markdown: string;
+    video_signed_url: string | null;
+    poster_signed_url: string | null;
+    duration_seconds: number | null;
+    video_transcript: string | null;
+  } | null;
   folders: Array<{
     id: string;
     code: string;
@@ -151,6 +173,10 @@ export interface TerminalStateDTO {
       name: string;
       role: string;
       short_bio: string;
+      relationship_to_victim?: string | null;
+      suspected_motive?: string | null;
+      declared_alibi?: string | null;
+      interrogation_notes?: string | null;
       avatar_signed_url: string;
     }>;
     motives: Array<{ id: string; label: string }>;

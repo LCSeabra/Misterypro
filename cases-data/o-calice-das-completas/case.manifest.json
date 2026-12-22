@@ -2,6 +2,15 @@
   "schema_version": 1,
   "slug": "o-calice-das-completas",
   "era": "medieval",
+  "preamble": {
+    "eyebrow": "14 de Outubro de 1347 • Mandado Secreto da Cúria Episcopal",
+    "title": "Convocação de Inquiridor Extraordinário",
+    "commission_text": "Por ordem reservada do Bispo da Diocese, o anel sinete da Visitadoria foi confiado às suas mãos nesta noite de tempestade. Minutos após o ofício das Completas, o Mestre Iluminador Frei Anselmo de Valença tombou morto sobre o atril do Scriptorium da Abadia de São Cipriano do Vale — e uma folha decisiva de um códice guardado sob sigilo foi arrancada à lâmina.\n\nComo há fortes indícios de que a conspiração alcança cargos de confiança dentro dos próprios muros da Ordem, nenhum religioso da abadia pôde conduzir o inquérito. Os portões permanecerão fechados até o toque das Matinas (03h00), mantendo retidos os cinco principais suspeitos.\n\nOs arquivos mais sensíveis foram lacrados sob três charadas monásticas para impedir que mãos culpadas os destruam. Use o seu Diário flutuante em cada etapa, cruze as horas dos sinos, audite balanços e profira a sentença justa perante a Corte.",
+    "video_storage_path": "o-calice-das-completas/prologo-calice-completas.webm",
+    "poster_storage_path": "o-calice-das-completas/prologo-poster.webp",
+    "duration_seconds": 58,
+    "transcript": "[00:00] Visitador Episcopal: Na noite de quatorze de outubro de mil trezentos e quarenta e sete, uma tempestade feroz isolou os muros da Abadia de São Cipriano do Vale.\n[00:08] Visitador Episcopal: Minutos após o sino das Completas, o venerável Mestre Iluminador Frei Anselmo foi encontrado morto sobre seu atril — os dedos manchados de azul-ultramarino, um cálice de hipocrás ao lado, e uma folha decisiva arrancada à faca.\n[00:20] Visitador Episcopal: Porque a corrupção pode alcançar até o topo desta Ordem, o Bispo convocou você sob sigilo como Inquiridor Extraordinário da Cúria, confiando-lhe o anel episcopal e o poder de interrogar a todos.\n[00:31] Visitador Episcopal: Cinco figuras permanecem retidas dentro da abadia até o toque das Matinas: o boticário endividado, a viúva desesperada, o cantor-mor das finanças, o jovem aprendiz do sino e o próprio Prior.\n[00:43] Visitador Episcopal: Os autos mais delicados foram selados sob charadas para evitar que mãos culpadas os destruam. Abra a Tábua de Indícios, leve seu Diário consigo, rompa os três lacres e revele a verdade antes do amanhecer."
+  },
   "printable_dossier_storage_path": "o-calice-das-completas/dossie-inicial-imprimivel.pdf",
   "scoring": {
     "base_points": 1000,
@@ -15,28 +24,55 @@
       "name": "Frei Severino de Coimbra",
       "role": "Boticário da Abadia",
       "avatar_storage_path": "o-calice-das-completas/fotos/severino.webp",
-      "short_bio": "Guardião das ervas, tintas minerais e do armário de venenos. Sofre pressões por antigas dívidas anteriores aos votos e preparava o vinho hipocrás da abadia."
+      "short_bio": "Monge de 46 anos responsável pela botica de ervas, pelo preparo do vinho hipocrás e pela guarda das tintas minerais e venenos contra pragas.",
+      "relationship_to_victim": "Fornecia diariamente pigmentos raros (como lápis-lazúli e goma-arábica) ao Scriptorium de Frei Anselmo, que recentemente comentou notar perda de brilho nas últimas remessas de azul.",
+      "suspected_motive": "Carrega dívidas antigas de jogo em Pádua cobradas por um banqueiro veneziano; há suspeitas de desvio de minerais preciosos da botica e possui uma das duas chaves do armário de venenos.",
+      "declared_alibi": "Afirma ter deixado a abadia pelo Portão Norte às 20h05 para socorrer o parto difícil da esposa do ferreiro no Molar do Rio, retornando sob aguaceiro apenas às 21h30.",
+      "interrogation_notes": "Mostrou-se visivelmente abatido e defensivo ao saber que o Livro de Pesos seria aferido em balança. Nega ter preparado veneno antes de sair."
     },
     {
       "id": "susp_beatriz",
       "name": "Dona Beatriz de Alencastro",
       "role": "Nobre Viúva & Benfeitora",
       "avatar_storage_path": "o-calice-das-completas/fotos/beatriz.webp",
-      "short_bio": "Hospedada na abadia durante o outono para acompanhar a restauração do Códice Genealógico da Casa de Alencastro, cujo Fólio CXIV temia que lhe retirasse a herança."
+      "short_bio": "Fidalga de 38 anos hospedada na Ala dos Hóspedes durante o outono para acompanhar de perto a restauração do Códice Genealógico da Casa de Alencastro.",
+      "relationship_to_victim": "Financiou pessoalmente o dote de restauração do códice entregue a Frei Anselmo, mas entrou em choque com o rigor intransigente do iluminador nos últimos dois dias.",
+      "suspected_motive": "Temia que o Fólio CXIV do códice expusesse suposta ilegitimidade de seu falecido marido, o que levaria a Coroa a confiscar todas as terras da Casa de Alencastro antes do inverno.",
+      "declared_alibi": "Reconhece ter subido à porta do Scriptorium por volta das 20h38 para suplicar a Anselmo, mas garante ter descido em prantos antes das 20h50, rezando na Capela dos Hóspedes até 21h25.",
+      "interrogation_notes": "Um lenço de seda com o brasão de sua casa foi recolhido no quinto degrau da escada do Scriptorium. Mantém postura altiva e recusa acusar qualquer monge."
+    },
+    {
+      "id": "susp_malaquias",
+      "name": "Frei Malaquias de Évora",
+      "role": "Cantor-Mor & Tesoureiro do Coro",
+      "avatar_storage_path": "o-calice-das-completas/fotos/malaquias.webp",
+      "short_bio": "Religioso severo de 50 anos encarregado dos livros de despesas correntes, obras de manutenção do claustro e regência dos ofícios cantados no coro.",
+      "relationship_to_victim": "Trabalhava ao lado de Frei Anselmo na conferência das despesas da biblioteca e teve um embate verbal acalorado com a vítima no patamar da escada logo após as Vésperas (19h00).",
+      "suspected_motive": "Frei Anselmo se recusara a assinar a prestação de contas de reparos recentes no telhado da abadia antes da chegada do Visitador Episcopal na manhã de 15 de outubro.",
+      "declared_alibi": "Declara ter ficado sozinho no coro entre 20h20 e 21h00 organizando antifonários antes de reger o canto das Completas diante de dezoito monges (21h00–21h25).",
+      "interrogation_notes": "Dois noviços contradizem parcialmente sua versão: garantem tê-lo visto chegar correndo do corredor leste às 20h56 com as mãos cobertas de pó branco."
     },
     {
       "id": "susp_tomas",
       "name": "Irmão Tomás de Braga",
       "role": "Copista-Aprendiz & Sineiro",
       "avatar_storage_path": "o-calice-das-completas/fotos/tomas.webp",
-      "short_bio": "Jovem discípulo direto de Frei Anselmo no Scriptorium e responsável pelo toque dos sinos no campanário na noite de 14 de outubro."
+      "short_bio": "Noviço de 22 anos, assistente direto de Frei Anselmo na preparação de pergaminhos e escalado como sineiro do Grande Sino de Bronze na noite de 14 de outubro.",
+      "relationship_to_victim": "Acolhido por Frei Anselmo há quatro anos como aprendiz predileto, mas ultimamente demonstrava pavor extremo de qualquer revisão do mestre sobre os contratos arquivados.",
+      "suspected_motive": "Rumor no claustro sugere que o jovem teria cometido falta grave envolvendo o sinete de aprovação de seu mestre em documentos de arrendamento rural.",
+      "declared_alibi": "Sustenta que subiu ao campanário às 20h48 e permaneceu nas cordas do sino grande durante todas as Completas até as 21h28 — só passando no Scriptorium às 21h32.",
+      "interrogation_notes": "Apresenta as palmas das mãos esfoladas pela corda grossa do sino, mas treme incontrolavelmente sempre que o Fólio CXIV ou a Cripta são mencionados."
     },
     {
       "id": "susp_gilberto",
       "name": "Prior Dom Gilberto de Santarém",
       "role": "Prior da Abadia de São Cipriano",
       "avatar_storage_path": "o-calice-das-completas/fotos/gilberto.webp",
-      "short_bio": "Superior da abadia desde 1341, guardião do molho tríplice de chaves do claustro, da botica e da sacristia. Conduziu o Ofício das Completas diante de 18 monges."
+      "short_bio": "Autoridade máxima da abadia desde a sucessão extraordinária de maio de 1341; guardião exclusivo do molho tríplice de chaves-mestras da Sacristia, do Tesouro e da Botica.",
+      "relationship_to_victim": "Dispensou pessoalmente Frei Anselmo do Ofício das Completas naquela noite para que permanecesse sozinho no Scriptorium, após uma conversa privada pela manhã.",
+      "suspected_motive": "Governa a abadia sob grande sigilo desde a morte súbita do 5º Abade em 1341 e resistiu abertamente à auditoria anual das relíquias e bulas exigida pelo Bispado.",
+      "declared_alibi": "Jura sobre a Cruz que não subiu ao Scriptorium após as 18h30, tendo rezado só na Sacristia das 20h00 às 21h00 antes de presidir as Completas diante de dezoito monges.",
+      "interrogation_notes": "Mantém serenidade gélida, exige que a Visitadoria concentre esforços na botica de Frei Severino e evitou comentar o desaparecimento de uma vela de seu oratório."
     }
   ],
   "motives": [
@@ -47,6 +83,10 @@
     {
       "id": "mot_heranca_alencastro",
       "label": "Impedir que o Fólio CXIV revelasse ilegitimidade na herança das terras de Alencastro"
+    },
+    {
+      "id": "mot_desvio_telhado",
+      "label": "Esconder o desvio de 140 florins em notas fictícias de reparo do telhado"
     },
     {
       "id": "mot_contratos_falsos",
@@ -61,7 +101,7 @@
     {
       "id": "folder_01_scriptorium",
       "code": "LACRE 01",
-      "title": "Scriptorium & Portaria (Inicial)",
+      "title": "Scriptorium, Botica & Portaria (Inicial)",
       "is_initial": true,
       "hidden_until_unlocked": false,
       "lock_prompt": null,
@@ -77,7 +117,7 @@
           "storage_path": "o-calice-das-completas/lacre-01/doc-01-auto-scriptorium.pdf",
           "in_world_date": "14/10/1347 — 21h40",
           "origin_label": "Scriptorium Superior",
-          "summary": "Levantamento inicial do falecimento de Frei Anselmo: dedos e língua tingidos de azul-ultramarino, cálice de hipocrás, vela incomum de cera de abelha com mirra e um fólio arrancado à faca.",
+          "summary": "Auto lavrado pelo Escriba da Visitadoria descrevendo o estado do corpo, os objetos encontrados sobre o atril e os relatos iniciais colhidos no claustro.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
@@ -90,46 +130,59 @@
           "storage_path": "o-calice-das-completas/lacre-01/planta-abadia.webp",
           "in_world_date": "14/10/1347 — 21h45",
           "origin_label": "Levantamento do Claustro",
-          "summary": "Mapa ilustrado das alas da abadia interligadas pelo claustro, destacando o Portão Norte, o Campanário, o Scriptorium, a Sacristia, a Botica e a Capela dos Hóspedes.",
+          "summary": "Levantamento espacial das oito dependências da abadia interligadas pelo claustro, útil para aferir distâncias, linhas de visão e deslocamentos noturnos.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
+        },
+        {
+          "id": "ev_regra_horas",
+          "code": "DOC-02",
+          "title": "Regra das Sete Horas Canônicas & Escala",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "o-calice-das-completas/lacre-01/doc-02-regra-horas-canonicas.pdf",
+          "in_world_date": "14/10/1347 — Tábua Capitular",
+          "origin_label": "Sala Capitular",
+          "summary": "Norma perpétua dos sete sinos diários de São Cipriano acompanhada da lista de presenças e escalas litúrgicas da noite do falecimento.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
         {
           "id": "ev_livro_botica",
-          "code": "DOC-02",
-          "title": "Livro de Pesos da Botica",
+          "code": "DOC-03",
+          "title": "Livro de Pesos e Balanço da Botica",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-01/doc-02-livro-botica.pdf",
-          "in_world_date": "14/10/1347 — 16h30",
+          "storage_path": "o-calice-das-completas/lacre-01/doc-03-livro-botica.pdf",
+          "in_world_date": "14/10/1347 — Conferência",
           "origin_label": "Botica do Claustro",
-          "summary": "Registro de estoque de pigmentos e venenos: revela o desvio de 3 onças de lápis-lazúli por Frei Severino e a retirada não assinada de 2 dracmas de arsênico branco.",
+          "summary": "Tabela completa de aferição em balança dos oito principais minerais, ervas e compostos químicos mantidos sob guarda da botica.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
         },
         {
           "id": "ev_salvo_conduto",
-          "code": "DOC-03",
+          "code": "DOC-04",
           "title": "Salvo-Conduto do Portão Norte",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-01/doc-03-salvo-conduto.pdf",
-          "in_world_date": "14/10/1347 — 21h30",
+          "storage_path": "o-calice-das-completas/lacre-01/doc-04-salvo-conduto.pdf",
+          "in_world_date": "14/10/1347 — 20h05 / 21h30",
           "origin_label": "Portão Norte • Ponte",
-          "summary": "Atestado jurado do Irmão Porteiro registrando a saída de Frei Severino às 20h05 para um parto na aldeia vizinha e seu retorno encharcado de chuva às 21h30.",
+          "summary": "Registro autenticado da guarda dos muros contendo os horários exatos de abertura e fechamento do postigo durante a noite de tempestade.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
         {
           "id": "ev_carta_beatriz",
-          "code": "DOC-04",
+          "code": "DOC-05",
           "title": "Missiva Selada de Dona Beatriz",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-01/doc-04-missiva-beatriz.pdf",
+          "storage_path": "o-calice-das-completas/lacre-01/doc-05-missiva-beatriz.pdf",
           "in_world_date": "13/10/1347 — Vésperas",
           "origin_label": "Ala dos Hóspedes",
-          "summary": "Carta interceptada em que Dona Beatriz oferece 300 maravedis a Frei Anselmo para suprimir o fólio do códice genealógico que temia comprometer suas terras.",
+          "summary": "Correspondência particular recolhida no baú de Frei Anselmo acompanhada de nota marginal do escriba sobre a noite de 14 de outubro.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
         }
@@ -138,12 +191,17 @@
     {
       "id": "folder_02_sacristia",
       "code": "LACRE 02",
-      "title": "Sacristia & Juramento do Prior",
+      "title": "Sacristia, Acareação & Juramento",
       "is_initial": false,
       "hidden_until_unlocked": false,
-      "lock_prompt": "Informe o número em algarismos romanos do fólio arrancado do Códice Genealógico (citado em DOC-01 e DOC-04):",
-      "unlock_answers": ["CXIV", "114", "FOLIO CXIV", "FOLIO 114"],
-      "unlock_success_message": "Selo da Sacristia rompido! Autos do juramento do Prior, inventário de relíquias e bilhete cifrado liberados.",
+      "lock_prompt": "Não moro na taça rubra que perfuma o cravo, nem na pedra azul trazida d'além-mar.\nNasci alva como a geada sob duas chaves, guardada para as pragas do celeiro exterminar.\nSomai o que havia na botica ao romper da aurora e tirai apenas o que mão honesta assinou:\nNomeai em latim ou vernáculo a única substância cujo peso um ladrão silencioso levou.",
+      "unlock_answers": [
+        "ARSENICUM",
+        "ARSENICUM ALBUM",
+        "ARSENICO",
+        "ARSENICO BRANCO"
+      ],
+      "unlock_success_message": "Enigma alquímico decifrado! Selo da Sacristia rompido: juramento do Prior, acareação do Cantor-Mor, inventário e prece manuscrita liberados.",
       "evidences": [
         {
           "id": "ev_testimony_gilberto",
@@ -159,41 +217,54 @@
             {
               "start_seconds": 0,
               "image_storage_path": "o-calice-das-completas/lacre-02/cena-gilberto-01.webp",
-              "caption": "Dom Gilberto jura sob a Cruz ter permanecido sozinho em oração silenciosa na Sacristia das 20h00 até o sino das Completas."
+              "caption": "Na Sala Capitular, Dom Gilberto jura sob a Cruz ter permanecido só na Sacristia das 20h00 até o sino das Completas."
             },
             {
               "start_seconds": 21,
               "image_storage_path": "o-calice-das-completas/lacre-02/cena-gilberto-02.webp",
-              "caption": "Às 21h00 em ponto, o Prior conduziu o cântico das Completas no altar diante de dezoito monges e sugere investigar o vinho da botica."
+              "caption": "Às 21h00 em ponto, o Prior presidiu o ofício das Completas na nave diante de dezoito monges."
             }
           ],
-          "summary": "Juramento formal do Prior na Sala Capitular: afirma jamais ter subido ao Scriptorium após as 18h30 e direciona suspeitas contra a botica.",
+          "summary": "Reconstituição oral e visual do juramento prestado pelo Prior Dom Gilberto na manhã seguinte ao óbito.",
           "transcript": "[00:00] Escriba da Cúria: Depoimento sob juramento do Prior Dom Gilberto de Santarém, tomado na Sala Capitular às sete horas e dez da manhã.\n[00:08] Prior Dom Gilberto: Juro sobre esta Cruz que não pus os pés no Scriptorium nem subi a escada do claustro depois das Vésperas, às seis e meia da tarde. Permaneci só em oração silenciosa na Sacristia das oito até o sino das Completas.\n[00:21] Prior Dom Gilberto: Às nove horas em ponto entrei no altar diante de dezoito monges e cantei todo o ofício. Jamais levei vinho nem vela alguma a Frei Anselmo. Se houve veneno, o Visitador deve buscar quem prepara o hipocrás e guarda o arsênico na botica.",
           "is_alibi_breaker_candidate": false
         },
         {
           "id": "ev_inventario_sacristia",
-          "code": "DOC-05",
-          "title": "Inventário de Cera e Relíquias da Sacristia",
+          "code": "DOC-06",
+          "title": "Inventário da Sacristia, Cera e Contas",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-02/doc-05-inventario-sacristia.pdf",
+          "storage_path": "o-calice-das-completas/lacre-02/doc-06-inventario-sacristia.pdf",
           "in_world_date": "15/10/1347 — 08h00",
           "origin_label": "Sacristia & Tesouro",
-          "summary": "Revela a exclusividade das velas de cera de abelha com mirra no oratório do Prior (falta 1 unidade!) e a queda de 420g para 310g no Cálice Relicário.",
+          "summary": "Balanço extraordinário das velas litúrgicas da Sacristia, das notas de obra do tesoureiro e da pesagem oficial das alfaias do altar.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_acareacao_malaquias",
+          "code": "DOC-07",
+          "title": "Acareação de Frei Malaquias e dos Noviços",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "o-calice-das-completas/lacre-02/doc-07-acareacao-malaquias.pdf",
+          "in_world_date": "15/10/1347 — 08h30",
+          "origin_label": "Nave do Coro & Corredor Leste",
+          "summary": "Termo de confronto entre o Cantor-Mor Frei Malaquias e os noviços sobre sua ausência antes das Completas e o pó branco visto em suas mãos.",
           "transcript": null,
           "is_alibi_breaker_candidate": true
         },
         {
           "id": "ev_bilhete_acrostico",
-          "code": "DOC-06",
-          "title": "Salmo Cifrado de Frei Anselmo",
+          "code": "DOC-08",
+          "title": "Prece das Horas de Frei Anselmo",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-02/doc-06-bilhete-acrostico.pdf",
+          "storage_path": "o-calice-das-completas/lacre-02/doc-08-prece-anselmo.pdf",
           "in_world_date": "14/10/1347 — 19h15",
           "origin_label": "Bíblia do Scriptorium",
-          "summary": "Pergaminho escondido por Frei Anselmo horas antes de morrer, contendo sete versos com uma palavra latina oculta na vertical para abrir o Lacre 03.",
+          "summary": "Folha manuscrita com sete versos soltos encontrada costurada na encadernação da Bíblia pessoal do Mestre Iluminador.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         }
@@ -205,20 +276,20 @@
       "title": "Perícia do Bispado & Campanário",
       "is_initial": false,
       "hidden_until_unlocked": false,
-      "lock_prompt": "Decifre o acróstico formado pelas letras iniciais dos sete versos do Salmo de Frei Anselmo (DOC-06):",
+      "lock_prompt": "Sete preces coseu o iluminador no couro das Escrituras antes de calar,\nMas o vento da morte trocou a ordem dos sinos que regem o rezar.\nPonde cada verso em seu justo lugar, da primeira vigília das trevas ao derradeiro ofício de deitar,\nE lereis nas letras capitulares a única palavra latina capaz de os falsos pastores desmascarar.",
       "unlock_answers": ["VERITAS"],
-      "unlock_success_message": "Acróstico VERITAS validado! Laudo toxicológico, prancha pericial e depoimento do sineiro do campanário desbloqueados.",
+      "unlock_success_message": "Charada das Sete Horas decifrada (VERITAS)! Laudo do Físico, Prancha Pericial, Depoimento do Sineiro e Rol dos Abades liberados.",
       "evidences": [
         {
           "id": "ev_laudo_fisico",
-          "code": "DOC-07",
+          "code": "DOC-09",
           "title": "Laudo Toxicológico do Físico do Bispado",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-03/doc-07-laudo-fisico.pdf",
+          "storage_path": "o-calice-das-completas/lacre-03/doc-09-laudo-fisico.pdf",
           "in_world_date": "15/10/1347 — 09h30",
           "origin_label": "Cúria Episcopal",
-          "summary": "Refuta o envenenamento do vinho: o arsênico branco foi misturado fresco na concha de tinta azul-ultramarino entre 20h35 e 20h55.",
+          "summary": "Relatório pericial de Mestre Nicolau de Évora sobre a análise química do vinho hipocrás, dos pigmentos e do intervalo real da intoxicação.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
@@ -231,7 +302,7 @@
           "storage_path": "o-calice-das-completas/lacre-03/pericia-pigmento.webp",
           "in_world_date": "15/10/1347 — 09h45",
           "origin_label": "Bancada do Scriptorium",
-          "summary": "Exame visual comparativo da concha de lápis-lazúli com cristais brancos de arsênico em suspensão, da vela de cera de mirra e do cálice de vinho limpo.",
+          "summary": "Prancha visual comparativa elaborada pelo Gabinete do Físico examinando as três amostras apreendidas sobre o atril de carvalho.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
@@ -242,29 +313,42 @@
           "type": "testimony",
           "mime_type": "audio/mpeg",
           "storage_path": "o-calice-das-completas/lacre-03/depoimento-tomas.mp3",
-          "duration_seconds": 68,
+          "duration_seconds": 70,
           "in_world_date": "15/10/1347 — 10h20",
           "origin_label": "Campanário & Sacristia",
           "testimony_scenes": [
             {
               "start_seconds": 0,
               "image_storage_path": "o-calice-das-completas/lacre-03/cena-tomas-01.webp",
-              "caption": "Irmão Tomás confessa ter arrancado o Fólio CXIV em pânico às 21h32 e escondido o pergaminho na cripta sob a lápide do 3º abade (1298)."
+              "caption": "Irmão Tomás confessa ter ocultado o Fólio CXIV na cripta sob o túmulo do Abade que fundiu o Grande Sino de Bronze."
             },
             {
-              "start_seconds": 22,
+              "start_seconds": 23,
               "image_storage_path": "o-calice-das-completas/lacre-03/cena-tomas-02.webp",
-              "caption": "Do campanário, sob relâmpago às 20h52, Tomás avistou Dom Gilberto saindo às pressas do Scriptorium rumo à Sacristia com o hábito de barra púrpura e três chaves."
+              "caption": "Da janela do campanário sob relâmpago às 20h52, Tomás testemunha o trajeto de um vulto abacial saindo do Scriptorium rumo à Sacristia."
             },
             {
-              "start_seconds": 49,
+              "start_seconds": 51,
               "image_storage_path": "o-calice-das-completas/lacre-03/cena-tomas-03.webp",
-              "caption": "Vistoria imediata da Cúria: vestígios frescos de azul-ultramarino e cera de mirra recolhidos na aldrava interna da Sacristia e no punho direito do hábito do Prior."
+              "caption": "Vistoria imediata lavrada pela Visitadoria na aldrava interna da Sacristia e no punho direito do hábito litúrgico do Prior."
             }
           ],
-          "summary": "Relato decisivo do sineiro Irmão Tomás combinado à vistoria física da Sacristia e do hábito abacial — demolindo o juramento do Prior e revelando o esconderijo na Cripta.",
-          "transcript": "[00:00] Irmão Tomás: Perdoai-me, Senhor Visitador, eu confesso o meu pecado! Quando desci do campanário às nove e trinta e dois e encontrei Frei Anselmo sem vida, entrei em pânico pensando que ele havia anotado meus contratos falsificados no Fólio cento e quatorze. Arranquei a folha e a escondi na cripta, sob a lápide do terceiro abade, marcada com o ano mil duzentos e noventa e oito.\n[00:22] Irmão Tomás: Mas eu não matei o meu mestre! Das oito e quarenta e oito até as nove e vinte e oito eu estive preso às cordas do sino grande no campanário. E foi de lá, exatamente às oito e cinquenta e dois, durante um relâmpago forte, que vi o Prior Dom Gilberto saindo às pressas da porta do Scriptorium com um castiçal apagado, correndo para a Sacristia. Reconheci a barra púrpura do seu hábito e ouvi o tilintar inconfundível do seu molho de três chaves!\n[00:49] Escriba da Cúria: Nota da vistoria imediata lavrada após o relato: na aldrava de bronze interna da Sacristia e no punho direito do hábito litúrgico de Dom Gilberto, o Visitador recolheu vestígios frescos de pigmento azul-ultramarino misturados a cera de abelha perfumada com mirra — desmentindo frontalmente o juramento do Prior.",
+          "summary": "Depoimento sob lágrimas do sineiro Irmão Tomás seguido da diligência física imediata realizada pela Cúria na Sacristia.",
+          "transcript": "[00:00] Irmão Tomás: Perdoai-me, Senhor Inquiridor, eu confesso o meu pecado! Quando desci do campanário às nove e trinta e dois e encontrei Frei Anselmo sem vida, entrei em pânico pensando que ele havia denunciado os contratos que eu falsifiquei. Arranquei o fólio e o escondi na cripta, sob o túmulo de pedra do Abade que fundiu o Grande Sino de Bronze — o único cujo epitáfio menciona as chaves de São Pedro!\n[00:23] Irmão Tomás: Mas juro por Deus que não matei o meu mestre! Das oito e quarenta e oito até as nove e vinte e oito eu estive preso às cordas do sino grande no campanário. E foi de lá, exatamente às oito e cinquenta e dois, durante um relâmpago forte, que vi o Prior Dom Gilberto saindo às pressas da porta do Scriptorium com um castiçal apagado, correndo para a Sacristia. Reconheci a barra púrpura do seu hábito e ouvi o tilintar inconfundível do seu molho de três chaves!\n[00:51] Escriba da Cúria: Nota da vistoria imediata lavrada após o relato: na aldrava de bronze interna da Sacristia e no punho direito do hábito litúrgico de Dom Gilberto, o Visitador recolheu vestígios frescos de pigmento azul-ultramarino misturados a cera de abelha perfumada com mirra — desmentindo frontalmente o juramento do Prior.",
           "is_alibi_breaker_candidate": true
+        },
+        {
+          "id": "ev_rol_abades",
+          "code": "DOC-10",
+          "title": "Rol Epigráfico dos Cinco Abades da Cripta",
+          "type": "document",
+          "mime_type": "application/pdf",
+          "storage_path": "o-calice-das-completas/lacre-03/doc-10-rol-lapidar-abades.pdf",
+          "in_world_date": "Arquivo Perpétuo • 15/10/1347",
+          "origin_label": "Cripta Inferior",
+          "summary": "Transcrição dos cinco epitáfios gravados nas lápides dos antigos abades de São Cipriano sepultados sob o claustro.",
+          "transcript": null,
+          "is_alibi_breaker_candidate": false
         }
       ]
     },
@@ -274,33 +358,33 @@
       "title": "Cripta & Fólio CXIV Recuperado",
       "is_initial": false,
       "hidden_until_unlocked": false,
-      "lock_prompt": "Informe o ano gravado na lápide do 3º abade onde Irmão Tomás escondeu o Fólio CXIV (revelado em REL-02):",
+      "lock_prompt": "Cinco pastores dormem sob as lajes frias, mas só um guarda o pergaminho rasgado:\nAquele sob cujo báculo o Grande Sino de Bronze foi pela primeira vez consagrado.\nAchai na crônica das pedras o ano da Grande Geada, somai os invernos até a fundição do bronze\nE acrescentai os outonos que ainda viveu: dizei o ano sagrado em que seu túmulo se fechou.",
       "unlock_answers": ["1298", "MCCXCVIII"],
-      "unlock_success_message": "Nicho da Cripta (1298) aberto! O Fólio CXIV intacto e o pregão histórico de 1341 revelam toda a verdade.",
+      "unlock_success_message": "Ferrolho da Cripta (1298) destravado! O Fólio CXIV recuperado e o Pregão Histórico de 1341 revelam toda a conspiração.",
       "evidences": [
         {
           "id": "ev_folio_cxiv",
-          "code": "DOC-08",
+          "code": "DOC-11",
           "title": "Fólio CXIV & Perícia Caligráfica Secreta",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-04/doc-08-folio-cxiv-recuperado.pdf",
+          "storage_path": "o-calice-das-completas/lacre-04/doc-11-folio-cxiv-recuperado.pdf",
           "in_world_date": "14/10/1347 — 20h20",
-          "origin_label": "Cripta • Lápide 1298",
-          "summary": "Inocenta a linhagem de Dona Beatriz e expõe no verso a denúncia de Frei Anselmo contra a Bula Forjada de 1341 e a venda do Cálice Relicário por 900 florins.",
+          "origin_label": "Cripta • Túmulo do 3º Abade",
+          "summary": "Transcrição integral do anverso e do verso do pergaminho retirado do esconderijo na cripta inferior.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         },
         {
           "id": "ev_edito_1341",
-          "code": "DOC-09",
+          "code": "DOC-12",
           "title": "Pregão da Posse de 1341 (Arquivo da Cúria)",
           "type": "document",
           "mime_type": "application/pdf",
-          "storage_path": "o-calice-das-completas/lacre-04/doc-09-edito-pregao-1341.pdf",
+          "storage_path": "o-calice-das-completas/lacre-04/doc-12-edito-pregao-1341.pdf",
           "in_world_date": "03/05/1341 — Pregão",
           "origin_label": "Arquivo Diocesano",
-          "summary": "Crônica pública da investidura extraordinária de Dom Gilberto em 1341, comprovando o peso original de 420g do Cálice Relicário de ouro maciço.",
+          "summary": "Cópia da proclamação pública da investidura de maio de 1341 conservada nos arquivos da Catedral.",
           "transcript": null,
           "is_alibi_breaker_candidate": false
         }
@@ -312,49 +396,73 @@
       "id": "hint_l1_01",
       "folder_id": "folder_01_scriptorium",
       "order": 1,
-      "title": "Nota sobre o Fólio Faltante",
+      "title": "Nota I — Onde Procurar o Fio do Lacre 02",
       "penalty_points": 50,
-      "text": "Tanto o Auto do Scriptorium (DOC-01) quanto a Missiva de Dona Beatriz (DOC-04) citam exatamente o número em algarismos romanos do fólio arrancado do códice."
+      "text": "A charada do Lacre 02 fala de uma substância branca usada contra pragas do celeiro e guardada sob duas chaves. Abra o Livro de Pesos da Botica (DOC-03) e desconfie dos números."
     },
     {
       "id": "hint_l1_02",
       "folder_id": "folder_01_scriptorium",
       "order": 2,
-      "title": "Chave do Lacre da Sacristia",
+      "title": "Nota II — Método de Auditoria da Botica",
       "penalty_points": 100,
-      "text": "Para romper o Lacre 02, insira o número romano CXIV (ou 114)."
+      "text": "Em cada uma das oito linhas da tabela de DOC-03, subtraia as requisições assinadas do estoque matinal e compare com o peso aferido na balança. Ignore a troca entre Lápis-Lazúli e Azurita: há um pó branco cuja balança acusa falta inexplicada de 2 dracmas."
+    },
+    {
+      "id": "hint_l1_03",
+      "folder_id": "folder_01_scriptorium",
+      "order": 3,
+      "title": "Nota III (Emergencial) — Quebra-Lacre da Sacristia",
+      "penalty_points": 250,
+      "text": "Resposta emergencial do Lacre 02: na sétima linha do balanço da botica (14 dracmas iniciais menos 1 assinada deveria dar 13, mas pesou 11), a substância faltante é ARSENICUM (ou ARSENICUM ALBUM)."
     },
     {
       "id": "hint_l2_01",
       "folder_id": "folder_02_sacristia",
       "order": 1,
-      "title": "Como Ler o Salmo de Frei Anselmo",
+      "title": "Nota I — O Segredo na Prece de Frei Anselmo",
       "penalty_points": 50,
-      "text": "Abra o documento DOC-06 (Salmo Cifrado) e leia apenas a primeira letra de cada um dos sete versos, de cima para baixo."
+      "text": "Observe a Prece das Horas (DOC-08): cada um dos sete versos cita explicitamente um ofício litúrgico do dia monástico, mas fora da ordem natural do sol."
     },
     {
       "id": "hint_l2_02",
       "folder_id": "folder_02_sacristia",
       "order": 2,
-      "title": "Palavra do Acróstico Monástico",
+      "title": "Nota II — Como Ordenar os Sete Versos",
       "penalty_points": 100,
-      "text": "As iniciais dos sete versos de DOC-06 formam a palavra latina VERITAS, que abre o Lacre 03."
+      "text": "Consulte a ordem exata das sete Horas Canônicas em DOC-02 (1. Matinas, 2. Prima, 3. Terça, 4. Sexta, 5. Noa, 6. Vésperas, 7. Completas). Anote no seu Diário Flutuante apenas a primeira letra de cada verso de DOC-08 reordenado nessa sequência."
+    },
+    {
+      "id": "hint_l2_03",
+      "folder_id": "folder_02_sacristia",
+      "order": 3,
+      "title": "Nota III (Emergencial) — Quebra-Lacre da Perícia",
+      "penalty_points": 250,
+      "text": "Resposta emergencial do Lacre 03: reordenando os versos de Matinas a Completas (V-E-R-I-T-A-S), a palavra latina que rompe o selo é VERITAS."
     },
     {
       "id": "hint_l3_01",
       "folder_id": "folder_03_pericia_vigilia",
       "order": 1,
-      "title": "Confronto dos Dois Depoimentos",
+      "title": "Nota I — Qual Túmulo da Cripta Esconde o Fólio",
       "penalty_points": 50,
-      "text": "Ouça ou leia o início [00:00] de REL-02 para achar o ano gravado na lápide da Cripta, e compare o trecho [00:22]–[00:49] com o juramento feito em REL-01."
+      "text": "Ouça o primeiro trecho [00:00] de REL-02 para saber qual dos cinco abades de DOC-10 (Rol Epigráfico) teve seu túmulo escolhido por Irmão Tomás."
     },
     {
       "id": "hint_l3_02",
       "folder_id": "folder_03_pericia_vigilia",
       "order": 2,
-      "title": "Chave da Cripta e Prova Fatal",
+      "title": "Nota II — A Conta Gravada na Pedra",
       "penalty_points": 100,
-      "text": "Use 1298 para abrir o Lacre 04 e revelar o móvel oculto no Fólio CXIV; o indício que desmente frontalmente o álibi do culpado é o depoimento e vistoria de REL-02."
+      "text": "No Rol Epigráfico (DOC-10), localize o 3º Abade (Dom Gonçalo, o único ligado ao Grande Sino de Bronze e às chaves de São Pedro). Parta do ano da Grande Geada citado na inscrição e some os dois intervalos de anos até o seu falecimento."
+    },
+    {
+      "id": "hint_l3_03",
+      "folder_id": "folder_03_pericia_vigilia",
+      "order": 3,
+      "title": "Nota III (Emergencial) — Quebra-Lacre da Cripta",
+      "penalty_points": 250,
+      "text": "Resposta emergencial do Lacre 04: 1284 (Grande Geada) + 10 invernos + 4 outonos = 1298. Além disso, para a sentença final, compare o juramento de REL-01 com a testemunha e vistoria de REL-02."
     }
   ],
   "solution": {
@@ -362,17 +470,19 @@
     "motive_id": "mot_bula_reliquia",
     "key_evidence_id": "ev_testimony_sineiro",
     "debriefing_title": "A Queda do Falso Prior de São Cipriano",
-    "debriefing_markdown": "Prior Dom Gilberto de Santarém forjou sua própria Bula de Nomeação em 1341 e vendeu o autêntico Cálice Relicário de ouro de 420g a um emissário genovês por 900 florins, substituindo-o no altar por uma réplica de cobre dourado de 310g.\n\nQuando Frei Anselmo descobriu a fraude pela oxidação recente da tinta e anunciou que entregaria o Fólio CXIV ao Visitador na manhã seguinte, Gilberto usou sua chave-mestra para retirar arsênico branco da botica (apontando a culpa para o endividado Frei Severino), subiu ao Scriptorium às 20h45 com uma vela exclusiva de cera de mirra e um cálice de vinho limpo como pretexto de paz, e misturou o veneno diretamente na concha de tinta azul-ultramarino — explorando o hábito do iluminador de umedecer o pincel nos lábios.\n\nEmbora Dom Gilberto tenha descido antes das 21h00 para forjar um álibi público no coro das Completas, o avistamento de Irmão Tomás no campanário às 20h52 sob o relâmpago e os vestígios frescos de azul-ultramarino com cera de mirra recolhidos na aldrava da Sacristia e no punho de seu hábito (REL-02) demoliram seu juramento e encerraram o engodo.",
+    "debriefing_markdown": "Prior Dom Gilberto de Santarém forjou sua própria Bula de Nomeação em 1341 e vendeu o autêntico Cálice Relicário de ouro de 420g a um emissário genovês por 900 florins, substituindo-o no altar por uma réplica de cobre dourado de 310g.\n\nEnquanto os quatro demais suspeitos ocultavam falhas humanas reais — Frei Severino desviava lápis-lazúli, Dona Beatriz temia um rumor infundado sobre sua herança, Frei Malaquias escondia notas frias de 140 florins em um nicho de cal, e Irmão Tomás arrancou o Fólio CXIV em pânico por contratos falsificados — apenas Dom Gilberto reunia chave-mestra da botica, exclusividade das velas de cera de mirra e um segredo capaz de levá-lo à prisão perpétua na manhã seguinte.\n\nSubindo ao Scriptorium às 20h45 sob pretexto de paz, despejou Arsenicum Album fresco diretamente na concha de tinta azul-ultramarino de Frei Anselmo e desceu antes das 21h00 para forjar um álibi público no coro das Completas. O avistamento de Irmão Tomás do alto do campanário às 20h52 sob o relâmpago e os vestígios frescos de azul-ultramarino e cera de mirra na aldrava interna da Sacristia e no punho de seu hábito (REL-02) demoliram seu juramento.",
     "timeline": [
-      { "time": "03/05/1341", "event": "Dom Gilberto assume o priorado com bula forjada; o Cálice Relicário de ouro registra 420g exatas no pregão da Cúria (DOC-09)." },
-      { "time": "14/10 • 16h30", "event": "Dom Gilberto usa a chave-mestra para retirar 2 dracmas de arsênico branco da botica sem assinar o Livro de Pesos (DOC-02)." },
-      { "time": "14/10 • 19h15", "event": "Pressentindo o perigo, Frei Anselmo oculta o salmo acróstico VERITAS na Bíblia do Scriptorium (DOC-06)." },
-      { "time": "14/10 • 20h05", "event": "Frei Severino deixa a abadia pelo Portão Norte sob salvo-conduto (PORTA-4819) rumo ao Molar do Rio (DOC-03)." },
+      { "time": "03/05/1341", "event": "Dom Gilberto assume o priorado com bula forjada; o Cálice Relicário de ouro registra 420g exatas no pregão da Cúria (DOC-12)." },
+      { "time": "14/10 • 16h30", "event": "Dom Gilberto usa a chave-mestra para retirar 2 dracmas de Arsenicum Album da botica sem assinar o Livro de Pesos (DOC-03)." },
+      { "time": "14/10 • 19h00", "event": "Frei Malaquias discute com Frei Anselmo na escada sobre os 140 florins fictícios do telhado (DOC-01 / DOC-07)." },
+      { "time": "14/10 • 19h15", "event": "Pressentindo o perigo, Frei Anselmo oculta a Prece das Sete Horas (VERITAS) na Bíblia do Scriptorium (DOC-08)." },
+      { "time": "14/10 • 20h05", "event": "Frei Severino deixa a abadia pelo Portão Norte sob salvo-conduto (PORTA-4819) rumo ao parto no Molar do Rio (DOC-04)." },
       { "time": "14/10 • 20h38", "event": "Dona Beatriz discute à porta do Scriptorium, deixa cair o lenço na escada e recolhe-se em prantos na Capela dos Hóspedes até 21h25." },
-      { "time": "14/10 • 20h45", "event": "Dom Gilberto sobe com vela de mirra e vinho hipocrás limpo, despejando arsênico fresco na concha de azul-ultramarino (DOC-07)." },
+      { "time": "14/10 • 20h45", "event": "Dom Gilberto sobe com vela de mirra e vinho hipocrás limpo, despejando arsênico fresco na concha de azul-ultramarino (DOC-09)." },
       { "time": "14/10 • 20h52", "event": "Irmão Tomás avista Dom Gilberto saindo apressado do Scriptorium rumo à Sacristia sob relâmpago, onde ficam manchas azuis e cera de mirra (REL-02)." },
+      { "time": "14/10 • 20h56", "event": "Frei Malaquias surge no coro com giz de cal nas mãos após esconder suas notas frias no corredor leste (DOC-07)." },
       { "time": "14/10 • 21h10", "event": "Enquanto Gilberto canta as Completas no altar, Frei Anselmo tomba envenenado ao umedecer o pincel azul nos lábios." },
-      { "time": "14/10 • 21h32", "event": "Irmão Tomás encontra o mestre morto, arranca o Fólio CXIV em pânico e o oculta na cripta sob a lápide 1298 (DOC-08)." }
+      { "time": "14/10 • 21h32", "event": "Irmão Tomás encontra o mestre morto, arranca o Fólio CXIV em pânico e o oculta na cripta sob a lápide do 3º Abade Dom Gonçalo (1298)." }
     ]
   },
   "gm_layer": null

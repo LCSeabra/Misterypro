@@ -4,6 +4,7 @@ import {
   escapeHtml,
   renderAntiquityMeanderSvg,
   renderEraSealSvg,
+  renderMedievalIlluminatedFrameSvg,
 } from './styles.ts';
 
 function renderDocumentSheet(doc: PdfDocumentSpec, defaultEra: PdfEra): string {
@@ -98,12 +99,14 @@ function renderDocumentSheet(doc: PdfDocumentSpec, defaultEra: PdfEra): string {
     : `<div class="signature-block"><p class="signature-role">${escapeHtml(doc.location_label)} • ${escapeHtml(doc.date_label)}</p></div>`;
 
   const sealHtml = doc.stamp_text ? renderEraSealSvg(era, doc.stamp_text) : '';
+  const medievalFrame = era === 'medieval' ? renderMedievalIlluminatedFrameSvg() : '';
   const antiquityTop = era === 'antiquity' ? renderAntiquityMeanderSvg() : '';
   const antiquityBottom = era === 'antiquity' ? renderAntiquityMeanderSvg() : '';
 
   return `
     <section class="sheet sheet--${era}">
-      <div>
+      ${medievalFrame}
+      <div class="sheet-content">
         ${antiquityTop}
         <header class="doc-header">
           <div>
@@ -128,7 +131,7 @@ function renderDocumentSheet(doc: PdfDocumentSpec, defaultEra: PdfEra): string {
         ${footnotesHtml}
       </div>
 
-      <div>
+      <div class="sheet-content">
         <footer class="doc-footer">
           ${signatureHtml}
           ${sealHtml}
@@ -139,7 +142,7 @@ function renderDocumentSheet(doc: PdfDocumentSpec, defaultEra: PdfEra): string {
   `;
 }
 
-function wrapHtmlDocument(title: string, bodyContent: string): string {
+function wrapHtmlDocument(title: string, bodyContent: string, era: PdfEra): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -147,7 +150,7 @@ function wrapHtmlDocument(title: string, bodyContent: string): string {
   <title>${escapeHtml(title)}</title>
   <style>${BASE_PRINT_CSS}</style>
 </head>
-<body>
+<body class="doc-root doc-root--${era}">
   ${bodyContent}
 </body>
 </html>`;
@@ -157,7 +160,12 @@ export function renderSingleDocumentHtml(
   doc: PdfDocumentSpec,
   defaultEra: PdfEra,
 ): string {
-  return wrapHtmlDocument(`${doc.doc_code} — ${doc.title}`, renderDocumentSheet(doc, defaultEra));
+  const effectiveEra = doc.era_override ?? defaultEra;
+  return wrapHtmlDocument(
+    `${doc.doc_code} — ${doc.title}`,
+    renderDocumentSheet(doc, defaultEra),
+    effectiveEra,
+  );
 }
 
 /**
@@ -183,7 +191,8 @@ export function renderUnifiedDossierHtml(
 
   const coverHtml = `
     <section class="sheet sheet--${era} cover-sheet">
-      <div>
+      ${era === 'medieval' ? renderMedievalIlluminatedFrameSvg() : ''}
+      <div class="sheet-content">
         ${antiquityTop}
         <p class="cover-kicker">${escapeHtml(caseCode)} • DOSSIÊ IMPRIMÍVEL INICIAL</p>
         <h1 class="cover-title">${escapeHtml(spec.dossier_title)}</h1>
@@ -205,7 +214,7 @@ export function renderUnifiedDossierHtml(
         </div>
       </div>
 
-      <div style="display:flex; justify-content:center; padding-top: 16px;">
+      <div class="sheet-content" style="display:flex; justify-content:center; padding-top: 16px;">
         ${renderEraSealSvg(era, spec.dossier_seal_label)}
       </div>
       ${antiquityBottom}
@@ -216,5 +225,5 @@ export function renderUnifiedDossierHtml(
     .map((doc) => renderDocumentSheet(doc, era))
     .join('\n');
 
-  return wrapHtmlDocument(`${caseCode} — ${spec.dossier_title}`, `${coverHtml}\n${pagesHtml}`);
+  return wrapHtmlDocument(`${caseCode} — ${spec.dossier_title}`, `${coverHtml}\n${pagesHtml}`, era);
 }

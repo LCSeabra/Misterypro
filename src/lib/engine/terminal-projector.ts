@@ -90,6 +90,13 @@ export function collectRequiredStoragePaths(
   const unlockedSet = new Set(unlockedFolderIds);
   const paths = new Set<string>();
 
+  if (blueprint.preamble?.video_storage_path) {
+    paths.add(blueprint.preamble.video_storage_path);
+  }
+  if (blueprint.preamble?.poster_storage_path) {
+    paths.add(blueprint.preamble.poster_storage_path);
+  }
+
   for (const suspect of blueprint.suspects) {
     paths.add(suspect.avatar_storage_path);
   }
@@ -384,6 +391,37 @@ export function projectTerminalState(input: ProjectTerminalStateInput): Terminal
     case_code: caseMeta.code,
     case_title: caseMeta.title,
     presentation: resolveCasePresentation(blueprint.era, blueprint.presentation_overrides),
+    ...(blueprint.preamble
+      ? {
+          preamble: {
+            eyebrow: blueprint.preamble.eyebrow,
+            title: blueprint.preamble.title,
+            commission_text: blueprint.preamble.commission_text,
+            ...(blueprint.preamble.video_storage_path
+              ? {
+                  video_signed_url: requireSignedUrl(
+                    signedUrlMap,
+                    blueprint.preamble.video_storage_path,
+                  ),
+                }
+              : { video_signed_url: null }),
+            ...(blueprint.preamble.poster_storage_path
+              ? {
+                  poster_signed_url: requireSignedUrl(
+                    signedUrlMap,
+                    blueprint.preamble.poster_storage_path,
+                  ),
+                }
+              : { poster_signed_url: null }),
+            ...(blueprint.preamble.duration_seconds !== undefined
+              ? { duration_seconds: blueprint.preamble.duration_seconds }
+              : {}),
+            ...(blueprint.preamble.transcript !== undefined
+              ? { transcript: blueprint.preamble.transcript }
+              : {}),
+          },
+        }
+      : { preamble: null }),
     status: session.status,
     is_replay: session.is_replay ?? false,
     replay_count: session.replay_count ?? 0,
@@ -405,6 +443,14 @@ export function projectTerminalState(input: ProjectTerminalStateInput): Terminal
         name: suspect.name,
         role: suspect.role,
         short_bio: suspect.short_bio,
+        ...(suspect.relationship_to_victim
+          ? { relationship_to_victim: suspect.relationship_to_victim }
+          : {}),
+        ...(suspect.suspected_motive ? { suspected_motive: suspect.suspected_motive } : {}),
+        ...(suspect.declared_alibi ? { declared_alibi: suspect.declared_alibi } : {}),
+        ...(suspect.interrogation_notes
+          ? { interrogation_notes: suspect.interrogation_notes }
+          : {}),
         avatar_signed_url: requireSignedUrl(signedUrlMap, suspect.avatar_storage_path),
       })),
       motives: blueprint.motives.map((motive) => ({

@@ -15,25 +15,24 @@ export function renderEraSealSvg(era: PdfEra, label: string): string {
   if (era === 'medieval') {
     // Selo de Cera Carmesim vetorial
     return `
-      <svg class="era-seal era-seal--medieval" viewBox="0 0 140 140" width="108" height="108" aria-hidden="true">
+      <svg class="era-seal era-seal--medieval" viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
         <defs>
           <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#b8322a" />
-            <stop offset="65%" stop-color="#8b1d18" />
-            <stop offset="100%" stop-color="#580e0b" />
+            <stop offset="0%" stop-color="#c2352c" />
+            <stop offset="60%" stop-color="#8b1d18" />
+            <stop offset="100%" stop-color="#4e0c09" />
           </radialGradient>
         </defs>
         <path d="M70,8 C85,6 97,14 109,22 C121,30 132,42 133,57 C134,72 129,88 122,102 C115,116 102,128 86,131 C70,134 52,132 37,124 C22,116 12,102 9,86 C6,70 9,52 17,37 C25,22 39,13 54,10 Z" fill="url(#waxGrad)" stroke="#470907" stroke-width="2" />
-        <circle cx="70" cy="70" r="46" fill="none" stroke="#e4b6a8" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="4 3" />
+        <circle cx="70" cy="70" r="46" fill="none" stroke="#e9c49d" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="4 3" />
         <circle cx="70" cy="70" r="39" fill="none" stroke="#f0d5c8" stroke-opacity="0.45" stroke-width="1" />
-        <text x="70" y="67" text-anchor="middle" fill="#f7e2d5" font-family="Georgia, serif" font-size="9.5" font-weight="bold" letter-spacing="1.2">${safeLabel}</text>
-        <text x="70" y="83" text-anchor="middle" fill="#e4b6a8" font-family="Georgia, serif" font-size="7.5" letter-spacing="2">SIGILLUM</text>
+        <text x="70" y="67" text-anchor="middle" fill="#f9e6d6" font-family="Georgia, serif" font-size="9.2" font-weight="bold" letter-spacing="1.2">${safeLabel}</text>
+        <text x="70" y="83" text-anchor="middle" fill="#e9c49d" font-family="Georgia, serif" font-size="7.5" letter-spacing="2">SIGILLUM</text>
       </svg>
     `;
   }
 
   if (era === 'antiquity') {
-    // Carimbo Epigráfico de Terracota / Bronze
     return `
       <svg class="era-seal era-seal--antiquity" viewBox="0 0 180 72" width="150" height="60" aria-hidden="true">
         <rect x="4" y="4" width="172" height="64" fill="none" stroke="#8a4b2a" stroke-width="2.5" />
@@ -45,13 +44,38 @@ export function renderEraSealSvg(era: PdfEra, label: string): string {
     `;
   }
 
-  // Carimbo Oficial Retangular Rotacionado (Era Contemporânea)
   return `
     <svg class="era-seal era-seal--contemporary" viewBox="0 0 210 74" width="168" height="60" aria-hidden="true">
       <g transform="rotate(-5 105 37)">
         <rect x="6" y="8" width="198" height="58" rx="4" fill="none" stroke="#b91c1c" stroke-width="3" stroke-opacity="0.82" />
         <rect x="11" y="13" width="188" height="48" rx="2" fill="none" stroke="#b91c1c" stroke-width="1" stroke-opacity="0.65" />
         <text x="105" y="42" text-anchor="middle" fill="#b91c1c" fill-opacity="0.86" font-family="'Courier New', monospace" font-size="13" font-weight="bold" letter-spacing="2.2">${safeLabel}</text>
+      </g>
+    </svg>
+  `;
+}
+
+export function renderMedievalIlluminatedFrameSvg(): string {
+  return `
+    <svg class="medieval-frame-ornament" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Moldura dupla rubricada e ouro velho -->
+      <rect x="26" y="26" width="742" height="1071" fill="none" stroke="#7d1f1b" stroke-width="2.2" stroke-opacity="0.72" />
+      <rect x="33" y="33" width="728" height="1057" fill="none" stroke="#9b7236" stroke-width="1.1" stroke-opacity="0.8" />
+      <!-- Florões nos 4 cantos -->
+      <g fill="none" stroke="#7d1f1b" stroke-width="1.6" stroke-opacity="0.78">
+        <path d="M26 62 L62 26 M26 48 L48 26" />
+        <circle cx="42" cy="42" r="5" fill="#9b7236" fill-opacity="0.35" />
+        <path d="M768 62 L732 26 M768 48 L746 26" />
+        <circle cx="752" cy="42" r="5" fill="#9b7236" fill-opacity="0.35" />
+        <path d="M26 1061 L62 1097 M26 1075 L48 1097" />
+        <circle cx="42" cy="1081" r="5" fill="#9b7236" fill-opacity="0.35" />
+        <path d="M768 1061 L732 1097 M768 1075 L746 1097" />
+        <circle cx="752" cy="1081" r="5" fill="#9b7236" fill-opacity="0.35" />
+      </g>
+      <!-- Cruz ornamental central superior e inferior -->
+      <g stroke="#7d1f1b" stroke-width="1.3" fill="#9b7236" fill-opacity="0.45">
+        <polygon points="397,20 403,29 397,38 391,29" />
+        <polygon points="397,1085 403,1094 397,1103 391,1094" />
       </g>
     </svg>
   `;
@@ -67,10 +91,14 @@ export function renderAntiquityMeanderSvg(): string {
   `;
 }
 
+// Textura sutil de fibras de pergaminho envelhecido (inline SVG data URI 100% vetorial/offline)
+const PARCHMENT_SVG_NOISE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48 0 0 0 0 0.34 0 0 0 0 0.18 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E";
+
 export const BASE_PRINT_CSS = `
   @page {
     size: A4;
-    margin: 14mm 14mm 16mm 14mm;
+    margin: 0;
   }
 
   * {
@@ -82,24 +110,56 @@ export const BASE_PRINT_CSS = `
   html, body {
     margin: 0;
     padding: 0;
-    background: #ffffff;
+    background: #fafafa;
     color: #111827;
+  }
+
+  html:has(body.doc-root--medieval),
+  body.doc-root--medieval {
+    background-color: #eadcc0;
+    background-image:
+      radial-gradient(ellipse at 50% 45%, rgba(251, 244, 226, 0.72) 0%, rgba(226, 206, 168, 0.78) 72%, rgba(186, 154, 108, 0.9) 100%),
+      url("${PARCHMENT_SVG_NOISE}");
+  }
+
+  html:has(body.doc-root--antiquity),
+  body.doc-root--antiquity {
+    background-color: #efe2c8;
+    background-image:
+      radial-gradient(ellipse at 50% 45%, rgba(249, 242, 224, 0.8) 0%, rgba(225, 204, 167, 0.82) 100%),
+      url("${PARCHMENT_SVG_NOISE}");
   }
 
   .sheet {
     position: relative;
-    min-height: 262mm;
-    padding: 12mm 12mm 14mm 12mm;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 18mm 18mm 18mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     page-break-after: always;
     break-after: page;
+    overflow: hidden;
   }
 
   .sheet:last-child {
     page-break-after: auto;
     break-after: auto;
+  }
+
+  .sheet-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .medieval-frame-ornament {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
   }
 
   /* ==================== ERA CONTEMPORÂNEA ==================== */
@@ -168,82 +228,131 @@ export const BASE_PRINT_CSS = `
     color: #1e293b;
   }
 
-  /* ==================== IDADE MÉDIA ==================== */
+  /* ==================== IDADE MÉDIA (PERGAMINHO FULL-BLEED) ==================== */
   .sheet--medieval {
-    background: #f9f4e8;
-    border: 3px double #6e4f32;
+    background-color: #ecdcc0;
+    background-image:
+      radial-gradient(ellipse at 50% 44%, rgba(252, 245, 229, 0.85) 0%, rgba(235, 217, 183, 0.86) 66%, rgba(190, 156, 108, 0.92) 100%),
+      radial-gradient(circle at 8% 12%, rgba(139, 90, 43, 0.14), transparent 36%),
+      radial-gradient(circle at 92% 88%, rgba(120, 74, 34, 0.18), transparent 40%),
+      url("${PARCHMENT_SVG_NOISE}");
+    box-shadow: inset 0 0 38px rgba(84, 52, 24, 0.34);
     font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
-    color: #241911;
+    color: #26160b;
+    padding: 15.5mm 18mm 14.5mm 18mm;
   }
 
   .sheet--medieval .doc-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
-    border-bottom: 2px solid #7f1d1d;
-    padding-bottom: 10px;
-    margin-bottom: 16px;
+    gap: 14px;
+    border-bottom: 2px double #7c1d18;
+    padding-bottom: 8px;
+    margin-bottom: 11px;
   }
 
   .sheet--medieval .doc-institution {
-    font-size: 9.5pt;
+    font-size: 8.8pt;
     font-style: italic;
-    letter-spacing: 0.09em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #7f1d1d;
-    margin: 0 0 4px 0;
+    color: #7c1d18;
+    margin: 0 0 3px 0;
   }
 
   .sheet--medieval .doc-title {
-    font-size: 17pt;
+    font-size: 16pt;
     font-weight: 700;
     margin: 0;
-    color: #1c120b;
+    color: #1c1008;
+    letter-spacing: 0.015em;
   }
 
   .sheet--medieval .doc-protocol {
-    font-size: 9pt;
+    font-size: 8.5pt;
     font-style: italic;
-    color: #5c4028;
-    border: 1px solid #a88760;
-    background: #f3ead6;
-    padding: 5px 9px;
+    color: #4d3018;
+    border: 1.5px solid #96703c;
+    background: rgba(246, 234, 206, 0.72);
+    padding: 4px 8px;
     text-align: right;
   }
 
   .sheet--medieval .meta-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 14px;
-    border-top: 1px solid #a88760;
-    border-bottom: 1px solid #a88760;
-    padding: 9px 4px;
-    margin-bottom: 16px;
-    font-size: 9.5pt;
+    gap: 5px 12px;
+    border-top: 1.5px solid #96703c;
+    border-bottom: 1.5px solid #96703c;
+    background: rgba(145, 104, 52, 0.08);
+    padding: 7px 10px;
+    margin-bottom: 11px;
+    font-size: 8.9pt;
   }
 
   .sheet--medieval .section-heading {
-    font-size: 11pt;
+    font-size: 10.4pt;
     font-weight: 700;
-    color: #7f1d1d;
+    color: #7c1d18;
     letter-spacing: 0.04em;
-    margin: 14px 0 8px 0;
+    border-bottom: 1px solid rgba(124, 29, 24, 0.28);
+    padding-bottom: 2px;
+    margin: 10px 0 6px 0;
+  }
+
+  .sheet--medieval .doc-body p {
+    font-size: 9.7pt;
+    line-height: 1.45;
+    margin: 0 0 7px 0;
+  }
+
+  .sheet--medieval .doc-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .sheet--medieval .era-seal--medieval {
+    width: 92px;
+    height: 92px;
   }
 
   .sheet--medieval .doc-body p:first-of-type::first-letter {
     float: left;
-    font-size: 28pt;
-    line-height: 0.85;
-    padding-right: 6px;
-    padding-top: 2px;
-    color: #7f1d1d;
+    font-size: 29pt;
+    line-height: 0.84;
+    padding: 3px 7px 2px 3px;
+    margin-right: 5px;
+    margin-top: 2px;
+    color: #7c1d18;
+    background: rgba(155, 114, 54, 0.14);
+    border: 1px solid rgba(124, 29, 24, 0.4);
     font-weight: 700;
+  }
+
+  .sheet--medieval .ledger-table th {
+    background: rgba(124, 29, 24, 0.12);
+    color: #4a1410;
+    border-color: rgba(110, 74, 38, 0.45);
+  }
+
+  .sheet--medieval .ledger-table td {
+    border-color: rgba(110, 74, 38, 0.35);
+    background: rgba(252, 246, 232, 0.35);
+  }
+
+  .sheet--medieval .ticket-card {
+    border: 2px double #7c1d18;
+    background: rgba(250, 241, 218, 0.55);
   }
 
   /* ==================== IDADE ANTIGA ==================== */
   .sheet--antiquity {
-    background: #f7f1e3;
+    background-color: #f0e3c9;
+    background-image:
+      radial-gradient(ellipse at 50% 45%, rgba(250, 243, 227, 0.85) 0%, rgba(226, 204, 168, 0.9) 100%),
+      url("${PARCHMENT_SVG_NOISE}");
     border: 2px solid #8a4b2a;
     font-family: Georgia, "Times New Roman", serif;
     color: #261b12;
@@ -290,7 +399,7 @@ export const BASE_PRINT_CSS = `
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 14px;
-    background: #efe5cf;
+    background: rgba(176, 124, 86, 0.14);
     border: 1px solid #c39a74;
     padding: 9px 12px;
     margin-bottom: 16px;
@@ -313,24 +422,24 @@ export const BASE_PRINT_CSS = `
 
   .doc-subtitle {
     margin: 4px 0 0 0;
-    font-size: 10pt;
-    opacity: 0.8;
+    font-size: 9.8pt;
+    opacity: 0.82;
   }
 
   .doc-body p {
-    font-size: 10.5pt;
-    line-height: 1.55;
-    margin: 0 0 10px 0;
+    font-size: 10.2pt;
+    line-height: 1.56;
+    margin: 0 0 9px 0;
     text-align: justify;
   }
 
   .correspondence-box {
-    border-left: 3px solid currentColor;
-    padding: 4px 0 4px 14px;
+    border-left: 3px solid #7c1d18;
+    padding: 6px 0 6px 15px;
     margin: 10px 0;
+    font-style: italic;
   }
 
-  /* Arquétipo: press-clipping (Recorte de Imprensa / Édito em 2 colunas) */
   .press-masthead {
     border-top: 3px double currentColor;
     border-bottom: 3px double currentColor;
@@ -340,9 +449,9 @@ export const BASE_PRINT_CSS = `
   }
 
   .press-masthead-name {
-    font-size: 15pt;
+    font-size: 14.5pt;
     font-weight: 800;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     margin: 0;
   }
@@ -355,7 +464,7 @@ export const BASE_PRINT_CSS = `
   }
 
   .press-headline {
-    font-size: 20pt;
+    font-size: 19pt;
     font-weight: 800;
     line-height: 1.18;
     margin: 0 0 12px 0;
@@ -364,7 +473,7 @@ export const BASE_PRINT_CSS = `
   .press-columns {
     column-count: 2;
     column-gap: 18px;
-    column-rule: 1px solid rgba(15, 23, 42, 0.22);
+    column-rule: 1px solid rgba(90, 56, 28, 0.35);
   }
 
   .press-columns .section-heading {
@@ -372,10 +481,9 @@ export const BASE_PRINT_CSS = `
     margin-top: 10px;
   }
 
-  /* Arquétipo: ticket-stub (Recibo / Comprovante / Salvo-Conduto destacado) */
   .ticket-card {
     border: 2px dashed rgba(15, 23, 42, 0.55);
-    padding: 16px 18px;
+    padding: 15px 17px;
     margin: 12px 0;
     background: rgba(255, 255, 255, 0.55);
   }
@@ -384,25 +492,25 @@ export const BASE_PRINT_CSS = `
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px dashed rgba(15, 23, 42, 0.35);
+    border-bottom: 1px dashed rgba(90, 56, 28, 0.45);
     padding-bottom: 8px;
     margin-bottom: 12px;
     font-family: "Consolas", "Courier New", monospace;
-    font-size: 9.5pt;
+    font-size: 9.2pt;
     font-weight: 700;
   }
 
   .ledger-table {
     width: 100%;
     border-collapse: collapse;
-    margin: 12px 0 16px 0;
-    font-size: 9.5pt;
+    margin: 12px 0 14px 0;
+    font-size: 9.2pt;
   }
 
   .ledger-table th,
   .ledger-table td {
     border: 1px solid rgba(15, 23, 42, 0.25);
-    padding: 6px 8px;
+    padding: 6px 7px;
     text-align: left;
   }
 
@@ -410,8 +518,8 @@ export const BASE_PRINT_CSS = `
     background: rgba(15, 23, 42, 0.08);
     font-weight: 700;
     text-transform: uppercase;
-    font-size: 8.5pt;
-    letter-spacing: 0.06em;
+    font-size: 8.2pt;
+    letter-spacing: 0.05em;
   }
 
   .ledger-table td.amount,
@@ -422,9 +530,9 @@ export const BASE_PRINT_CSS = `
   }
 
   .doc-footer {
-    margin-top: 22px;
+    margin-top: 18px;
     padding-top: 12px;
-    border-top: 1px solid rgba(15, 23, 42, 0.2);
+    border-top: 1px solid rgba(90, 56, 28, 0.32);
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -438,25 +546,24 @@ export const BASE_PRINT_CSS = `
   .signature-line {
     border-top: 1px solid currentColor;
     padding-top: 5px;
-    margin-top: 24px;
+    margin-top: 20px;
     font-size: 9.5pt;
     font-weight: 700;
   }
 
   .signature-role {
     font-size: 8.5pt;
-    opacity: 0.8;
+    opacity: 0.82;
     margin: 2px 0 0 0;
   }
 
   .footnotes {
-    margin-top: 12px;
+    margin-top: 10px;
     padding-left: 16px;
-    font-size: 8.5pt;
-    opacity: 0.78;
+    font-size: 8.4pt;
+    opacity: 0.82;
   }
 
-  /* ==================== CAPA DO DOSSIÊ IMPRIMÍVEL ==================== */
   .cover-sheet {
     justify-content: space-between;
     text-align: center;
@@ -466,30 +573,30 @@ export const BASE_PRINT_CSS = `
     font-size: 10pt;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    opacity: 0.78;
+    opacity: 0.82;
     margin-bottom: 12px;
   }
 
   .cover-title {
-    font-size: 26pt;
+    font-size: 27pt;
     font-weight: 800;
     margin: 0 0 10px 0;
   }
 
   .cover-subtitle {
     font-size: 12pt;
-    opacity: 0.85;
-    margin: 0 auto 24px auto;
-    max-width: 82%;
+    opacity: 0.86;
+    margin: 0 auto 22px auto;
+    max-width: 84%;
   }
 
   .cover-toc {
     text-align: left;
-    margin: 24px auto;
+    margin: 22px auto;
     max-width: 88%;
-    border: 1px solid rgba(15, 23, 42, 0.25);
+    border: 1.5px solid rgba(110, 74, 38, 0.45);
     padding: 14px 18px;
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(252, 245, 229, 0.55);
   }
 
   .cover-toc h2 {
@@ -502,15 +609,16 @@ export const BASE_PRINT_CSS = `
   .cover-toc ol {
     margin: 0;
     padding-left: 20px;
-    font-size: 10pt;
+    font-size: 9.8pt;
     line-height: 1.7;
   }
 
   .cover-warning {
-    font-size: 9pt;
-    border: 1px dashed rgba(15, 23, 42, 0.35);
+    font-size: 8.8pt;
+    border: 1px dashed rgba(124, 29, 24, 0.48);
     padding: 10px 14px;
-    margin-top: 16px;
+    margin-top: 14px;
     text-align: left;
+    background: rgba(124, 29, 24, 0.06);
   }
 `;

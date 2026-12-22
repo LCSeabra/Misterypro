@@ -160,12 +160,28 @@ export const HintDTOSchema = z
     }
   });
 
+export const PreambleDTOSchema = z
+  .object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    commission_text: z.string().min(1),
+    video_signed_url: z.string().url().nullable().optional(),
+    poster_signed_url: z.string().url().nullable().optional(),
+    duration_seconds: z.number().int().positive().optional(),
+    transcript: z.string().nullable().optional(),
+  })
+  .strict();
+
 export const VerdictSuspectOptionDTOSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
     role: z.string().min(1),
     short_bio: z.string().min(1),
+    relationship_to_victim: z.string().min(1).optional(),
+    suspected_motive: z.string().min(1).optional(),
+    declared_alibi: z.string().min(1).optional(),
+    interrogation_notes: z.string().min(1).optional(),
     avatar_signed_url: z.string().url(),
   })
   .strict();
@@ -394,6 +410,7 @@ export const TerminalStateDTOSchema = z
     case_code: z.string().min(1),
     case_title: z.string().min(1),
     presentation: CasePresentationSchema,
+    preamble: PreambleDTOSchema.nullable().optional(),
     status: SessionStatusSchema,
     is_replay: z.boolean(),
     replay_count: z.number().int().nonnegative(),
@@ -575,6 +592,7 @@ export type CaseDifficulty = z.infer<typeof CaseDifficultySchema>;
 export type EvidenceMark = z.infer<typeof EvidenceMarkSchema>;
 export type EvidenceMarksMap = z.infer<typeof EvidenceMarksMapSchema>;
 export type TestimonySceneDTO = z.infer<typeof TestimonySceneDTOSchema>;
+export type PreambleDTO = z.infer<typeof PreambleDTOSchema>;
 export type ProfileSummaryDTO = z.infer<typeof ProfileSummaryDTOSchema>;
 export type CaseSummaryDTO = z.infer<typeof CaseSummaryDTOSchema>;
 export type EvidenceDTO = z.infer<typeof EvidenceDTOSchema>;

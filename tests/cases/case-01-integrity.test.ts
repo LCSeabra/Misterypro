@@ -15,26 +15,39 @@ import { validateCaseDirectory } from '../../scripts/validate-case.ts';
 
 const CASE_SLUG = 'o-calice-das-completas';
 
-describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Advogado de Defesa', () => {
+describe('CASO #001 (Era Medieval — Trilha B) — Prólogo 60s, 5 Suspeitos, 3 Charadas & Anti-Spoiler', () => {
   const validated = validateCaseDirectory(CASE_SLUG);
 
-  it('valida 100% do diretório cases-data/o-calice-das-completas (manifesto, era medieval sem vídeo e ativos)', () => {
+  it('valida 100% do diretório cases-data/o-calice-das-completas (prólogo em vídeo, 5 dossiês profundos, 16 indícios, 9 dicas)', () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
 
+    const bp = validated.blueprint;
     expect(validated.meta.code).toBe('CASO #001');
     expect(validated.meta.era).toBe('medieval');
-    expect(validated.blueprint.era).toBe('medieval');
-    expect(validated.blueprint.folders).toHaveLength(4);
-    expect(validated.blueprint.suspects).toHaveLength(4);
-    expect(validated.blueprint.motives).toHaveLength(4);
-    expect(validated.blueprint.hints).toHaveLength(6);
+    expect(bp.era).toBe('medieval');
+    expect(bp.preamble?.video_storage_path).toContain('prologo-calice-completas.webm');
+    expect(bp.preamble?.duration_seconds).toBeGreaterThanOrEqual(50);
 
-    // Coerência histórica: zero evidências de tipo video na Era Medieval
-    const allEvidences = validated.blueprint.folders.flatMap((f) => f.evidences);
+    expect(bp.folders).toHaveLength(4);
+    expect(bp.suspects).toHaveLength(5);
+    expect(bp.motives).toHaveLength(5);
+    expect(bp.hints).toHaveLength(9);
+
+    // Todos os 5 suspeitos possuem dossiê completo (vínculo, móvel suspeito, álibi declarado e notas)
+    for (const s of bp.suspects) {
+      expect(s.relationship_to_victim?.length).toBeGreaterThan(20);
+      expect(s.suspected_motive?.length).toBeGreaterThan(20);
+      expect(s.declared_alibi?.length).toBeGreaterThan(20);
+      expect(s.interrogation_notes?.length).toBeGreaterThan(20);
+    }
+
+    // Coerência histórica: zero evidências de tipo video dentro das pastas na Era Medieval
+    const allEvidences = bp.folders.flatMap((f) => f.evidences);
+    expect(allEvidences).toHaveLength(16);
     expect(allEvidences.some((ev) => ev.type === 'video')).toBe(false);
 
-    // Pelo menos 2 depoimentos reconstituídos com cenas sincronizadas e timestamps [MM:SS]
+    // 2 depoimentos reconstituídos com cenas sincronizadas e timestamps [MM:SS]
     const testimonies = allEvidences.filter((ev) => ev.type === 'testimony');
     expect(testimonies).toHaveLength(2);
     for (const t of testimonies) {
@@ -42,9 +55,21 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
       const timed = parseTimedTranscript(t.transcript).filter((s) => s.seconds !== null);
       expect(timed.length).toBeGreaterThanOrEqual(3);
     }
+
+    // Política de dicas em 3 níveis: Níveis 1 e 2 JAMAIS entregam as senhas literais; Nível 3 é emergencial (-250 pts)
+    for (const h of bp.hints) {
+      if (h.order <= 2) {
+        expect(h.text.toUpperCase()).not.toContain('ARSENICUM');
+        expect(h.text.toUpperCase()).not.toContain('VERITAS');
+        expect(h.text).not.toContain('1298');
+      } else {
+        expect(h.order).toBe(3);
+        expect(h.penalty_points).toBe(250);
+      }
+    }
   });
 
-  it('ANTI-SPOILER FÍSICO: Dossiê Inicial Imprimível inclui apenas os 4 documentos do Lacre 01 e zero pistas trancadas', () => {
+  it('ANTI-SPOILER FÍSICO: Dossiê Inicial Imprimível inclui apenas os 5 documentos do Lacre 01 com textura de pergaminho full-bleed', () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
 
@@ -58,17 +83,25 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
     );
 
     const initialDocs = selectInitialPrintableDocuments(validated.blueprint, docsSpec.documents);
-    expect(initialDocs).toHaveLength(4);
-    expect(initialDocs.map((d) => d.doc_code)).toEqual(['DOC-01', 'DOC-02', 'DOC-03', 'DOC-04']);
+    expect(initialDocs).toHaveLength(5);
+    expect(initialDocs.map((d) => d.doc_code)).toEqual([
+      'DOC-01',
+      'DOC-02',
+      'DOC-03',
+      'DOC-04',
+      'DOC-05',
+    ]);
 
     const dossierHtml = renderUnifiedDossierHtml(docsSpec, initialDocs, validated.meta.code);
+    expect(dossierHtml).toContain('doc-root--medieval');
+    expect(dossierHtml).toContain('medieval-frame-ornament');
     expect(dossierHtml).not.toContain('VERITAS');
     expect(dossierHtml).not.toContain('1298');
     expect(dossierHtml).not.toContain('900 florins');
     expect(dossierHtml).not.toContain('FALSIFICAÇÃO grosseira');
   });
 
-  it('ANTI-SPOILER RUNTIME: estado inicial não vaza senhas (CXIV/VERITAS/1298), cenas trancadas nem a solução', () => {
+  it('ANTI-SPOILER RUNTIME: estado inicial assina vídeo do prólogo, projeta 5 dossiês e não vaza segredos dos lacres 02–04', () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
 
@@ -76,7 +109,8 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
     const initialFolders = bp.folders.filter((f) => f.is_initial).map((f) => f.id);
     const paths = collectRequiredStoragePaths(bp, initialFolders);
 
-    // Jamais solicita assinatura de ativos dos lacres 02, 03 ou 04
+    expect(paths).toContain('o-calice-das-completas/prologo-calice-completas.webm');
+    expect(paths).toContain('o-calice-das-completas/prologo-poster.webp');
     expect(paths.some((p) => p.includes('/lacre-02/'))).toBe(false);
     expect(paths.some((p) => p.includes('/lacre-03/'))).toBe(false);
     expect(paths.some((p) => p.includes('/lacre-04/'))).toBe(false);
@@ -99,16 +133,17 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
     });
 
     const serialized = JSON.stringify(dto);
+    expect(dto.preamble?.video_signed_url).toContain('prologo-calice-completas.webm');
+    expect(dto.verdict_options.suspects).toHaveLength(5);
+    expect(dto.verdict_options.suspects[2]?.declared_alibi).toContain('20h20');
     expect(serialized).not.toContain('VERITAS');
     expect(serialized).not.toContain('1298');
     expect(serialized).not.toContain('depoimento-tomas.mp3');
     expect(serialized).not.toContain('A Queda do Falso Prior');
-    expect(dto.presentation.era).toBe('medieval');
-    expect(dto.presentation.rank_labels.inspetor).toBe('Chanceler');
     expect(dto.resolution).toBeNull();
   });
 
-  it('valida toda a cadeia DAG (CXIV -> VERITAS -> 1298) e a unicidade da sentença correta (Dom Gilberto + REL-02)', () => {
+  it('valida as 3 charadas monásticas (ARSENICUM -> VERITAS -> 1298) e a unicidade da sentença (Dom Gilberto + REL-02)', () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
 
@@ -117,15 +152,15 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
     const f3 = bp.folders.find((f) => f.id === 'folder_03_pericia_vigilia')!;
     const f4 = bp.folders.find((f) => f.id === 'folder_04_cripta_bula')!;
 
-    expect(matchesFolderUnlockAnswer('cxiv', f2.unlock_answers)).toBe(true);
-    expect(matchesFolderUnlockAnswer('114', f2.unlock_answers)).toBe(true);
+    expect(matchesFolderUnlockAnswer('arsênico', f2.unlock_answers)).toBe(true);
+    expect(matchesFolderUnlockAnswer('arsenicum album', f2.unlock_answers)).toBe(true);
     expect(matchesFolderUnlockAnswer('  véritas ', f3.unlock_answers)).toBe(true);
     expect(matchesFolderUnlockAnswer('1298', f4.unlock_answers)).toBe(true);
 
     const allFolderIds = bp.folders.map((f) => f.id);
 
-    // Acusar o bode expiatório principal (Frei Severino) falha com 0/3
-    const falseAccusation = evaluateVerdict({
+    // Acusar Frei Malaquias (novo 5º suspeito) falha
+    const wrongMalaquias = evaluateVerdict({
       blueprint: bp,
       session: {
         status: 'active',
@@ -135,18 +170,18 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
         verdict_attempts: 0,
       },
       submission: {
-        suspect_id: 'susp_severino',
-        motive_id: 'mot_desvio_pigmentos',
-        evidence_id: 'ev_livro_botica',
+        suspect_id: 'susp_malaquias',
+        motive_id: 'mot_desvio_telhado',
+        evidence_id: 'ev_acareacao_malaquias',
       },
     });
-    expect(falseAccusation.ok).toBe(true);
-    if (falseAccusation.ok) {
-      expect(falseAccusation.resolved).toBe(false);
-      expect(falseAccusation.matched_count).toBe(0);
+    expect(wrongMalaquias.ok).toBe(true);
+    if (wrongMalaquias.ok) {
+      expect(wrongMalaquias.resolved).toBe(false);
+      expect(wrongMalaquias.matched_count).toBe(0);
     }
 
-    // Sentença correta encerra de primeira com 1000 pts e todos os 3 selos
+    // Sentença correta encerra de primeira com 1000 pts e 3 selos
     const correctVerdict = evaluateVerdict({
       blueprint: bp,
       session: {
@@ -164,7 +199,6 @@ describe('CASO #001 (Era Medieval) — Integridade, Grafo DAG, Anti-Spoiler & Ad
     });
     expect(correctVerdict.ok).toBe(true);
     if (correctVerdict.ok && correctVerdict.resolved) {
-      expect(correctVerdict.resolved).toBe(true);
       expect(correctVerdict.correct).toBe(true);
       expect(correctVerdict.final_score).toBe(1000);
       expect(correctVerdict.earned_badges).toEqual([

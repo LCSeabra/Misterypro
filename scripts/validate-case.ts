@@ -106,6 +106,12 @@ export function validateCaseDirectory(slug: string) {
   // Coleta e valida existência local de todos os storage_paths
   const referencedPaths = new Set<string>();
   referencedPaths.add(blueprint.printable_dossier_storage_path);
+  if (blueprint.preamble?.video_storage_path) {
+    referencedPaths.add(blueprint.preamble.video_storage_path);
+  }
+  if (blueprint.preamble?.poster_storage_path) {
+    referencedPaths.add(blueprint.preamble.poster_storage_path);
+  }
   for (const suspect of blueprint.suspects) {
     referencedPaths.add(suspect.avatar_storage_path);
   }

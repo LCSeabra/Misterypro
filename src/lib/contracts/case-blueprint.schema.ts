@@ -33,7 +33,9 @@ export const BlueprintPresentationOverridesSchema = z
     unlock_button_label: z.string().min(1).optional(),
     unlock_dialog_prefix: z.string().min(1).optional(),
     unlock_input_label: z.string().min(1).optional(),
+    unlock_placeholder: z.string().min(1).optional(),
     unlock_submit_label: z.string().min(1).optional(),
+    preamble_button_label: z.string().min(1).optional(),
     hints_button_label: z.string().min(1).optional(),
     hints_dialog_title: z.string().min(1).optional(),
     verdict_button_label: z.string().min(1).optional(),
@@ -88,6 +90,20 @@ export const CaseSuspectSchema = z.object({
   role: z.string().min(1),
   avatar_storage_path: SafeStoragePathSchema,
   short_bio: z.string().min(1),
+  relationship_to_victim: z.string().min(1).optional(),
+  suspected_motive: z.string().min(1).optional(),
+  declared_alibi: z.string().min(1).optional(),
+  interrogation_notes: z.string().min(1).optional(),
+});
+
+export const CasePreambleSchema = z.object({
+  eyebrow: z.string().min(1),
+  title: z.string().min(1),
+  commission_text: z.string().min(1),
+  video_storage_path: SafeStoragePathSchema.nullable().optional(),
+  poster_storage_path: SafeStoragePathSchema.nullable().optional(),
+  duration_seconds: z.number().int().positive().optional(),
+  transcript: z.string().nullable().optional(),
 });
 
 export const CaseMotiveSchema = z.object({
@@ -169,6 +185,7 @@ export const CaseBlueprintSchema = z
       .regex(/^[a-z0-9-]+$/, 'slug deve conter apenas letras minúsculas, números e hífens'),
     era: BlueprintEraSchema.default('contemporary'),
     presentation_overrides: BlueprintPresentationOverridesSchema.optional(),
+    preamble: CasePreambleSchema.nullable().optional(),
     printable_dossier_storage_path: SafeStoragePathSchema,
     scoring: CaseScoringConfigSchema,
     suspects: z.array(CaseSuspectSchema).min(2),

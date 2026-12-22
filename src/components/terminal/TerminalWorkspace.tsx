@@ -4,14 +4,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  CircleHelp,
   Download,
   FileCheck2,
-  Gavel,
-  Lightbulb,
-  LockOpen,
   Monitor,
-  NotebookPen,
   RotateCcw,
   Tv,
   X,
@@ -30,9 +25,11 @@ import {
   AudioEvidencePlayer,
   type AudioSeekRequest,
 } from '@/components/terminal/AudioEvidencePlayer';
-import { DetectiveNotebookDrawer } from '@/components/terminal/DetectiveNotebookDrawer';
+import { CasePreambleModal } from '@/components/terminal/CasePreambleModal';
+import { EraNavGlyph, EraSealGlyph } from '@/components/terminal/EraGlyphs';
 import { EvidenceLightboxDialog } from '@/components/terminal/EvidenceLightboxDialog';
 import { EvidenceViewer } from '@/components/terminal/EvidenceViewer';
+import { FloatingDetectiveNotebook } from '@/components/terminal/FloatingDetectiveNotebook';
 import { FolderSidebar } from '@/components/terminal/FolderSidebar';
 import { HintsDrawer } from '@/components/terminal/HintsDrawer';
 import { HowToPlayDialog } from '@/components/terminal/HowToPlayDialog';
@@ -59,7 +56,8 @@ function findFirstEvidence(state: TerminalStateDTO): EvidenceDTO | null {
 
 export function TerminalWorkspace({ initialState, profile }: TerminalWorkspaceProps) {
   const [terminalState, setTerminalState] = useState<TerminalStateDTO>(initialState);
-  const [activeView, setActiveView] = useState<'evidence' | 'suspects' | 'board'>('evidence');
+  // Abertura padrão na Tábua de Indícios & Vigílias / Quadro & Cronologia (logo após o Prólogo)
+  const [activeView, setActiveView] = useState<'evidence' | 'suspects' | 'board'>('board');
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceDTO | null>(() =>
     findFirstEvidence(initialState),
   );
@@ -68,6 +66,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
   const [currentAudioSeconds, setCurrentAudioSeconds] = useState<number>(-1);
   const [lightboxEvidence, setLightboxEvidence] = useState<EvidenceDTO | null>(null);
   const [folderToUnlock, setFolderToUnlock] = useState<FolderDTO | null>(null);
+  const [isPreambleOpen, setIsPreambleOpen] = useState(false);
   const [isHintsOpen, setIsHintsOpen] = useState(false);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -81,6 +80,20 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
     null,
   );
 
+  // Abre o Prólogo Cinematográfico automaticamente na 1ª visita a esta sessão (quando o caso possui preamble)
+  useEffect(() => {
+    if (!initialState.preamble || initialState.status !== 'active') return;
+    try {
+      const storageKey = `agencia_preamble_seen_${initialState.session_id}_${initialState.replay_count}`;
+      const alreadySeen = window.localStorage.getItem(storageKey) === '1';
+      if (!alreadySeen) {
+        setIsPreambleOpen(true);
+      }
+    } catch {
+      setIsPreambleOpen(true);
+    }
+  }, [initialState.preamble, initialState.replay_count, initialState.session_id, initialState.status]);
+
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(TV_MODE_STORAGE_KEY) === 'true';
@@ -93,6 +106,17 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
       document.documentElement.dataset.tvMode = 'false';
     };
   }, []);
+
+  function handlePreambleComplete() {
+    setIsPreambleOpen(false);
+    setActiveView('board');
+    try {
+      const storageKey = `agencia_preamble_seen_${terminalState.session_id}_${terminalState.replay_count}`;
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore storage write restrictions
+    }
+  }
 
   async function refreshAuthoritativeState(sessionId: string) {
     try {
@@ -245,6 +269,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
   const activePersona = profile.era_personas[presentation.era] ?? null;
   const detectiveName = activePersona?.codename ?? profile.display_name ?? profile.email;
   const hasNotes = notes.trim().length > 0;
+  const hasPreamble = Boolean(terminalState.preamble);
 
   return (
     <div data-era={presentation.era} className="era-shell flex min-h-dvh flex-col">
@@ -314,27 +339,55 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
               </span>
             )}
 
+            {hasPreamble && (
+              <button
+                type="button"
+                onClick={() => setIsPreambleOpen(true)}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+              >
+                <EraNavGlyph
+                  era={presentation.era}
+                  kind="preamble"
+                  className="h-4 w-4 text-[var(--accent-amber)]"
+                />
+                <span>{presentation.preamble_button_label}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsManualOpen(true)}
               aria-label={presentation.manual_dialog_title}
               className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
             >
-              <CircleHelp className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
+              <EraNavGlyph
+                era={presentation.era}
+                kind="manual"
+                className="h-4 w-4 text-[var(--accent-amber)]"
+              />
               <span className="hidden sm:inline">{presentation.manual_button_label}</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setIsNotebookOpen(true)}
-              className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
+              onClick={() => setIsNotebookOpen((prev) => !prev)}
+              aria-pressed={isNotebookOpen}
+              className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                isNotebookOpen
+                  ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]'
+                  : 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]'
+              }`}
             >
-              <NotebookPen className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
+              <EraNavGlyph
+                era={presentation.era}
+                kind="diary"
+                className="h-4 w-4 text-[var(--accent-amber)]"
+              />
               <span>{presentation.notebook_button_label}</span>
               {hasNotes && (
                 <span
                   aria-label="Possui anotações salvas"
-                  className="h-2 w-2 rounded-full bg-emerald-400"
+                  className="h-2 w-2 rounded-full bg-[var(--accent-amber)]"
                 />
               )}
             </button>
@@ -367,7 +420,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
                 href={`/api/sessions/${terminalState.session_id}/dossier-pdf?redirect=1`}
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
+                <Download className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
                 {presentation.dossier_pdf_button_label}
               </a>
             )}
@@ -378,7 +431,11 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
                 onClick={() => setIsHintsOpen(true)}
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-amber)] hover:text-[var(--accent-amber)]"
               >
-                <Lightbulb className="h-4 w-4 text-[var(--accent-amber)]" aria-hidden="true" />
+                <EraNavGlyph
+                  era={presentation.era}
+                  kind="hints"
+                  className="h-4 w-4 text-[var(--accent-amber)]"
+                />
                 {presentation.hints_button_label}
               </button>
             )}
@@ -397,7 +454,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
                 onClick={() => setIsVerdictOpen(true)}
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-amber)] px-4 py-2 text-xs font-semibold text-slate-950 transition hover:brightness-110"
               >
-                <Gavel className="h-4 w-4" aria-hidden="true" />
+                <EraNavGlyph era={presentation.era} kind="verdict" className="h-4 w-4" />
                 {presentation.verdict_button_label}
               </button>
             )}
@@ -410,21 +467,23 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         <div
           role="status"
           aria-live="polite"
-          className="border-b border-emerald-500/40 bg-emerald-950/60 px-6 py-3"
+          className="border-b border-[var(--accent-amber)]/45 bg-[var(--accent-amber-soft)] px-6 py-3"
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded border-2 border-emerald-400/70 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-widest text-emerald-300 uppercase">
-                <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded border-2 border-[var(--accent-amber)]/75 bg-[var(--surface-header)] px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-widest text-[var(--accent-amber)] uppercase">
+                <EraSealGlyph era={presentation.era} unlocked={true} className="h-4 w-4" />
                 SIGILO ROMPIDO • {unlockedStamp.code}
               </span>
-              <p className="text-sm font-medium text-emerald-100">{unlockedStamp.message}</p>
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {unlockedStamp.message}
+              </p>
             </div>
             <button
               type="button"
               onClick={() => setUnlockedStamp(null)}
               aria-label="Ocultar aviso de desbloqueio"
-              className="cursor-pointer rounded p-1 text-emerald-300/80 hover:text-emerald-100"
+              className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -432,7 +491,7 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <FolderSidebar
           folders={terminalState.folders}
           evidenceMarks={evidenceMarks}
@@ -455,43 +514,107 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
               evidenceMarks={evidenceMarks}
               suspects={terminalState.verdict_options.suspects}
               presentation={presentation}
+              hasPreamble={hasPreamble}
               onInspectEvidence={(ev) => {
                 setSelectedEvidence(ev);
                 setActiveView('evidence');
               }}
+              onSelectSuspects={() => setActiveView('suspects')}
+              onRequestUnlockFolder={(folder) => setFolderToUnlock(folder)}
+              onOpenPreamble={() => setIsPreambleOpen(true)}
             />
           ) : activeView === 'suspects' ? (
             <section
               aria-labelledby="suspects-heading"
-              className="era-panel space-y-4 rounded-2xl border p-5 sm:p-6"
+              className="era-panel manuscript-frame space-y-6 rounded-2xl border p-5 sm:p-7"
             >
-              <h2 id="suspects-heading" className="text-2xl font-bold text-[var(--text-primary)]">
-                {presentation.suspects_tab_label}
-              </h2>
-              <p className="text-sm text-[var(--text-muted)]">{presentation.suspects_intro}</p>
+              <header className="border-b border-[var(--border-strong)]/80 pb-4">
+                <p className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--accent-amber)] uppercase">
+                  Dossiês Individuais • Confronto de Móveis e Álibis
+                </p>
+                <h2 id="suspects-heading" className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+                  {presentation.suspects_tab_label}
+                </h2>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">{presentation.suspects_intro}</p>
+              </header>
 
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="space-y-5">
                 {terminalState.verdict_options.suspects.map((suspect) => (
                   <li
                     key={suspect.id}
-                    className="flex items-start gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4"
+                    className="riddle-parchment rounded-xl p-5"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={suspect.avatar_signed_url}
-                      alt={`Retrato de ${suspect.name}`}
-                      className="h-20 w-20 shrink-0 rounded-lg border border-[var(--border-strong)] object-cover"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="text-base font-bold text-[var(--text-primary)]">
-                        {suspect.name}
-                      </h3>
-                      <p className="text-xs font-medium text-[var(--accent-amber)]">
-                        {suspect.role}
-                      </p>
-                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                        {suspect.short_bio}
-                      </p>
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={suspect.avatar_signed_url}
+                        alt={`Retrato de ${suspect.name}`}
+                        className="h-28 w-28 shrink-0 rounded-xl border-2 border-[var(--border-strong)] object-cover shadow-lg"
+                      />
+                      <div className="min-w-0 flex-1 space-y-3">
+                        <div>
+                          <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                            {suspect.name}
+                          </h3>
+                          <p className="font-mono text-xs font-semibold tracking-wider text-[var(--accent-amber)] uppercase">
+                            {suspect.role}
+                          </p>
+                          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {suspect.short_bio}
+                          </p>
+                        </div>
+
+                        {(suspect.relationship_to_victim ||
+                          suspect.suspected_motive ||
+                          suspect.declared_alibi ||
+                          suspect.interrogation_notes) && (
+                          <dl className="grid gap-3 border-t border-[var(--border-subtle)] pt-3.5 text-xs sm:grid-cols-2">
+                            {suspect.relationship_to_victim && (
+                              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3">
+                                <dt className="font-mono text-[0.68rem] font-bold tracking-wider text-[var(--accent-amber)] uppercase">
+                                  Vínculo &amp; Passado
+                                </dt>
+                                <dd className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                                  {suspect.relationship_to_victim}
+                                </dd>
+                              </div>
+                            )}
+
+                            {suspect.suspected_motive && (
+                              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3">
+                                <dt className="font-mono text-[0.68rem] font-bold tracking-wider text-[#e08b8b] uppercase">
+                                  Móvel Suspeito / Tensão
+                                </dt>
+                                <dd className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                                  {suspect.suspected_motive}
+                                </dd>
+                              </div>
+                            )}
+
+                            {suspect.declared_alibi && (
+                              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3">
+                                <dt className="font-mono text-[0.68rem] font-bold tracking-wider text-[var(--accent-amber)] uppercase">
+                                  Álibi Declarado
+                                </dt>
+                                <dd className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                                  {suspect.declared_alibi}
+                                </dd>
+                              </div>
+                            )}
+
+                            {suspect.interrogation_notes && (
+                              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3">
+                                <dt className="font-mono text-[0.68rem] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                                  Observações da Visitadoria
+                                </dt>
+                                <dd className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                                  {suspect.interrogation_notes}
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+                        )}
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -517,6 +640,17 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         </main>
       </div>
 
+      {/* Diário Flutuante Sempre à Disposição (não-bloqueante!) */}
+      <FloatingDetectiveNotebook
+        sessionId={terminalState.session_id}
+        isOpen={isNotebookOpen}
+        hasBottomAudioBar={activeAudio !== null}
+        presentation={presentation}
+        notes={notes}
+        onNotesChange={setNotes}
+        onToggleOpen={() => setIsNotebookOpen((prev) => !prev)}
+      />
+
       <AudioEvidencePlayer
         evidence={activeAudio}
         seekRequest={audioSeekRequest}
@@ -532,14 +666,16 @@ export function TerminalWorkspace({ initialState, profile }: TerminalWorkspacePr
         onClose={() => setLightboxEvidence(null)}
       />
 
-      <DetectiveNotebookDrawer
-        sessionId={terminalState.session_id}
-        isOpen={isNotebookOpen}
-        presentation={presentation}
-        notes={notes}
-        onNotesChange={setNotes}
-        onClose={() => setIsNotebookOpen(false)}
-      />
+      {terminalState.preamble && (
+        <CasePreambleModal
+          isOpen={isPreambleOpen}
+          caseCode={terminalState.case_code}
+          caseTitle={terminalState.case_title}
+          preamble={terminalState.preamble}
+          presentation={presentation}
+          onComplete={handlePreambleComplete}
+        />
+      )}
 
       <HowToPlayDialog
         isOpen={isManualOpen}

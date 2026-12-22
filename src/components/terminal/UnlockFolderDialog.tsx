@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { KeyRound, LockOpen, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type {
   FolderDTO,
   TerminalStateDTO,
   UnlockFolderResponse,
 } from '@/lib/contracts/terminal-dto.schema';
 import type { CasePresentation } from '@/lib/presentation/era-presets';
+import { EraSealGlyph } from '@/components/terminal/EraGlyphs';
 import { useNativeModalDialog } from '@/components/terminal/useDialogControl';
 
 interface UnlockFolderDialogProps {
@@ -51,7 +52,7 @@ export function UnlockFolderDialog({
 
     const trimmed = answer.trim();
     if (!trimmed) {
-      setErrorMessage('Digite o código ou pista antes de enviar.');
+      setErrorMessage('Informe sua resposta à charada antes de tentar romper o selo.');
       inputRef.current?.focus();
       return;
     }
@@ -71,7 +72,7 @@ export function UnlockFolderDialog({
       if (!response.ok) {
         const msg =
           payload?.error?.message ??
-          'Não foi possível validar o código agora. Tente novamente.';
+          'Não foi possível validar o selo agora. Tente novamente.';
         setErrorMessage(msg);
         return;
       }
@@ -82,7 +83,7 @@ export function UnlockFolderDialog({
         dialogRef.current?.close();
       } else {
         setErrorMessage(
-          `Código incorreto. Restam ${data.attempts_left_in_window} tentativa(s) nesta janela de 1 minuto.`,
+          `Resposta recusada pelo selo. Restam ${data.attempts_left_in_window} tentativa(s) nesta janela de 1 minuto.`,
         );
         inputRef.current?.focus();
       }
@@ -100,15 +101,17 @@ export function UnlockFolderDialog({
       {...({ closedby: 'any' } as Record<string, string>)}
     >
       {folder && (
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4">
+        <div className="manuscript-frame bg-[var(--surface-panel)] p-6 text-[var(--text-primary)]">
+          <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400">
-                <KeyRound className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)]">
+                <EraSealGlyph era={presentation.era} unlocked={false} className="h-6 w-6" />
               </div>
               <div>
-                <p className="font-mono text-xs text-amber-400 uppercase">{folder.code}</p>
-                <h1 id={titleId} className="text-lg font-bold text-slate-100">
+                <p className="font-mono text-xs font-semibold tracking-widest text-[var(--accent-amber)] uppercase">
+                  {folder.code} • Enigma do Selo
+                </p>
+                <h1 id={titleId} className="text-lg font-bold text-[var(--text-primary)]">
                   {presentation.unlock_dialog_prefix} {folder.title}
                 </h1>
               </div>
@@ -118,20 +121,28 @@ export function UnlockFolderDialog({
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Fechar janela de desbloqueio"
-              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-[#191d2b] hover:text-slate-100"
+              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
+            {/* Pergaminho da Charada */}
+            <blockquote
+              id={promptId}
+              className="riddle-parchment rounded-xl p-4 text-sm leading-relaxed whitespace-pre-line italic text-[var(--text-primary)]"
+            >
+              {folder.lock_prompt ?? 'Decifre a inscrição que libera este arquivo.'}
+            </blockquote>
+
             <div className="space-y-1.5">
-              <label htmlFor={answerId} className="block text-sm font-medium text-slate-200">
+              <label
+                htmlFor={answerId}
+                className="block text-sm font-semibold text-[var(--text-secondary)]"
+              >
                 {presentation.unlock_input_label}
               </label>
-              <p id={promptId} className="text-sm text-slate-300">
-                {folder.lock_prompt ?? 'Digite o código que libera esta pasta:'}
-              </p>
               <input
                 ref={inputRef}
                 id={answerId}
@@ -150,10 +161,10 @@ export function UnlockFolderDialog({
                   setAnswer(e.target.value);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                placeholder="Ex.: PLK-4E21"
-                className="mt-2 min-h-12 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] px-4 py-3 font-mono text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                placeholder={presentation.unlock_placeholder}
+                className="mt-1 min-h-12 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] px-4 py-3 font-mono text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--text-muted)]">
                 Maiúsculas, acentos, espaços e hífens são normalizados automaticamente no servidor.
               </p>
             </div>
@@ -161,26 +172,26 @@ export function UnlockFolderDialog({
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-500/40 bg-red-950/50 px-4 py-3 text-sm text-red-200"
+                className="rounded-lg border border-red-500/45 bg-red-950/60 px-4 py-3 text-sm text-red-200"
               >
                 {errorMessage}
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <div className="flex flex-wrap justify-end gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="min-h-11 cursor-pointer rounded-lg border border-[#3a425e] px-4 py-2 text-sm font-medium text-slate-300 hover:bg-[#191d2b]"
+                className="min-h-11 cursor-pointer rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-amber)] px-5 py-2 text-sm font-bold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <LockOpen className="h-4 w-4" aria-hidden="true" />
+                <EraSealGlyph era={presentation.era} unlocked={true} className="h-4 w-4" />
                 {isSubmitting ? 'Verificando...' : presentation.unlock_submit_label}
               </button>
             </div>

@@ -1,36 +1,28 @@
-# Matriz da Verdade — CASO #001: O Cálice das Completas
+# Matriz da Verdade — CASO #001: O Cálice das Completas (Edição Aprofundada 60+ min)
 
 > **CONFIDENCIAL (SERVER / AUTORIA ONLY)** — Jamais importar em `src/**`.
 
 ## 1. Verdade Absoluta (14 de Outubro de 1347 — Abadia de São Cipriano do Vale)
 - **Vítima:** Frei Anselmo de Valença (58 anos), Mestre Iluminador do *Scriptorium*.
 - **Culpado Real:** `susp_gilberto` — **Prior Dom Gilberto de Santarém**.
-- **Móvel Real:** `mot_bula_reliquia` — Ocultar a falsificação da Bula de Nomeação de 1341 (comprovada pela perícia caligráfica de Frei Anselmo) e a venda secreta do verdadeiro Cálice Relicário de ouro de São Cipriano (substituído por uma réplica de cobre 110 g mais leve).
-- **Prova Que Derruba o Álibi (`key_evidence_id`):** `ev_testimony_sineiro` (`REL-02`) — Depoimento jurado de Irmão Tomás (sineiro do campanário) + vistoria da Sacristia: desmente frontalmente o juramento de Dom Gilberto (`REL-01`) de que não saiu da Sacristia nem subiu ao *Scriptorium* após as Vésperas (18h30), colocando-o saindo às pressas do *Scriptorium* às **20h52** (reconhecido pela barra púrpura do hábito abacial e pelo molho tríplice de chaves) e confirmando vestígios frescos de **pigmento azul-ultramarino + cera de mirra** na aldrava interna da Sacristia e no punho direito do Prior.
+- **Móvel Real:** `mot_bula_reliquia` — Ocultar a falsificação da Bula de Nomeação de 1341 e a venda ilícita do Cálice Relicário de ouro de 420g (substituído por réplica de cobre de 310g).
+- **Prova Que Derruba o Álibi (`key_evidence_id`):** `ev_testimony_sineiro` (`REL-02`) — Depoimento jurado do sineiro Irmão Tomás + vistoria imediata da Sacristia: coloca Dom Gilberto saindo às pressas do Scriptorium às **20h52** (barra púrpura do hábito + molho tríplice de chaves) e recolhe **azul-ultramarino + cera de mirra** na aldrava interna da Sacristia e no punho direito do hábito do Prior, demolindo frontalmente seu juramento (`REL-01`).
 
-## 2. Cronologia Real dos Fatos
-- **03/05/1341:** Morte súbita do antigo Abade; posse de Dom Gilberto amparada por uma bula forjada. No inventário oficial dessa data (`DOC-09`), o Cálice Relicário de ouro pesava **420 gramas**.
-- **13/10/1347 (Vésperas):** Dona Beatriz envia missiva selada (`DOC-04`) oferecendo 300 maravedis para que Anselmo suprima o **Fólio CXIV** do *Códice Genealógico da Casa de Alencastro*. Anselmo recusa.
-- **14/10/1347 — 16h30:** Dom Gilberto usa sua chave-mestra para retirar **2 dracmas de arsênico branco (*arsenicum album*)** da botica de Frei Severino sem assinar o Livro de Pesos (`DOC-02`).
-- **14/10/1347 — 19h15:** Temendo represálias do Prior após confrontá-lo pela manhã, Frei Anselmo esconde dentro da Bíblia do *Scriptorium* o salmo cifrado em acróstico (`DOC-06`), cujas iniciais formam **`VERITAS`**.
-- **14/10/1347 — 20h05:** Frei Severino sai pelo Portão Norte sob registro oficial (`DOC-03`, `PORTA-4819`) para atender ao parto no Molar do Rio.
-- **14/10/1347 — 20h20:** Frei Anselmo finaliza sua anotação pericial no verso do **Fólio CXIV** (`DOC-08`), inocentando a linhagem de Dona Beatriz e documentando a fraude da Bula de 1341 e a venda do Cálice por 900 florins.
-- **14/10/1347 — 20h35–20h42:** Dona Beatriz sobe à porta do *Scriptorium* para suplicar novamente, é dispensada por Anselmo, deixa cair um lenço na escada e retorna em prantos à Capela dos Hóspedes (vista às 20h48 durante todas as Completas).
-- **14/10/1347 — 20h45:** Dom Gilberto sobe ao *Scriptorium* trazendo uma vela de **cera de abelha pura com mirra** de seu oratório (`DOC-05`) e um cálice de *hipocrás* limpo como pretexto de paz. Enquanto Anselmo limpa a pena, Gilberto mistura o arsênico branco fresco na **concha de tinta azul-ultramarino**, sabendo que o mestre umedece o pincel nos lábios.
-- **14/10/1347 — 20h52:** Dom Gilberto sai apressado do *Scriptorium* rumo à Sacristia; é avistado do campanário por Irmão Tomás sob relâmpago e deixa pigmento azul e cera de mirra na aldrava da Sacristia (`REL-02`).
-- **14/10/1347 — 21h00–21h25:** Dom Gilberto conduz o Ofício das Completas no altar diante de 18 monges; Irmão Tomás toca os 12 sinos no campanário; por volta das **21h10**, Frei Anselmo tomba envenenado no *Scriptorium*.
-- **14/10/1347 — 21h30:** Frei Severino retorna pelo Portão Norte encharcado de chuva (`DOC-03`).
-- **14/10/1347 — 21h32:** Irmão Tomás sobe ao *Scriptorium*, vê o mestre morto e, temendo que Anselmo tivesse denunciado seus contratos falsificados no verso do fólio, arranca o **Fólio CXIV** com estilete e o oculta na Cripta sob a lápide do 3º abade (`1298`).
-- **14/10/1347 — 21h35:** O corpo é encontrado; o Visitador Episcopal lacra os autos.
+## 2. Elenco Completo (5 Suspeitos com Dossiês Profundos)
+1. **`susp_severino` (Frei Severino de Coimbra — Boticário) — INOCENTE:** Desviou 3 onças de lápis-lazúli (substituindo por azurita) para o veneziano Contarini, mas saiu pelo Portão Norte às 20h05 e só retornou às 21h30 (`DOC-04`), e o arsênico precipita em 40 min na goma-arábica (`DOC-09`).
+2. **`susp_beatriz` (Dona Beatriz de Alencastro — Viúva Benfeitora) — INOCENTE:** Tentou subornar Anselmo (`DOC-05`) e discutiu na escada às 20h38 deixando um lenço, mas ficou na Capela dos Hóspedes das 20h48 às 21h25, sem chave da botica nem cera de mirra; sua linhagem estava limpa (`DOC-11`).
+3. **`susp_malaquias` (Frei Malaquias de Évora — Cantor-Mor & Tesoureiro) — INOCENTE:** Discutiu com Anselmo às 19h00 por causa de 140 florins desviados em reparos fictícios de telhado e sumiu do coro entre 20h20 e 20h56 voltando com pó branco nas mãos — porém a acareação (`DOC-07`) prova tratar-se de **giz/cal** do nicho onde escondeu notas fiscais frias, sem chave da botica nem azul-ultramarino.
+4. **`susp_tomas` (Irmão Tomás de Braga — Copista-Aprendiz & Sineiro) — INOCENTE:** Falsificou selos em arrendamentos e arrancou o Fólio CXIV às 21h32 por pânico, mas esteve fisicamente nas cordas do sino no campanário de 20h48 às 21h28.
+5. **`susp_gilberto` (Prior Dom Gilberto de Santarém — Prior da Abadia) — CULPADO:** Possuía a 2ª chave da botica (`DOC-03`), exclusividade das velas de cera de abelha com mirra (`DOC-06`), motivo fatal (`DOC-11`, `DOC-12`) e álibi demolido por `REL-02`.
 
-## 3. Grafo Acíclico de Desbloqueio (DAG)
-1. **LACRE 01 (`folder_01_scriptorium`, Inicial):** `DOC-01`, `IMG-01`, `DOC-02`, `DOC-03`, `DOC-04`.
-2. **LACRE 02 (`folder_02_sacristia`):** Destravado por **`CXIV`** (aceita `CXIV`, `114`, `FOLIO CXIV`, `FOLIO 114`) deduzido de `DOC-01` e `DOC-04`. Contém `REL-01`, `DOC-05`, `DOC-06`.
-3. **LACRE 03 (`folder_03_pericia_vigilia`):** Destravado por **`VERITAS`** (acróstico vertical dos 7 versos de `DOC-06`). Contém `DOC-07`, `IMG-02`, `REL-02` (`key_evidence_id`).
-4. **LACRE 04 (`folder_04_cripta_bula`):** Destravado por **`1298`** (aceita `1298`, `MCCXCVIII`) revelado por Irmão Tomás em `REL-02`. Contém `DOC-08` e `DOC-09`.
-
-## 4. Auditoria Advogado de Defesa
-- **Frei Severino (`susp_severino`):** Inocente — ausente da abadia de 20h05 a 21h30 (`DOC-03`) e o arsênico precipita na goma-arábica fria em 40 min (`DOC-07`), exigindo mistura tardia (~20h45).
-- **Dona Beatriz (`susp_beatriz`):** Inocente — sem acesso à botica nem à cera de mirra do Prior; acompanhada na Capela dos Hóspedes de 20h48 a 21h25; sua linhagem estava limpa no Fólio CXIV (`DOC-08`).
-- **Irmão Tomás (`susp_tomas`):** Inocente — fisicamente no campanário puxando os sinos de 20h48 a 21h28; seu único delito foi o furto em pânico do fólio após a morte, confessado voluntariamente em `REL-02`.
-- **Unicidade de `key_evidence_id`:** Somente `REL-02` contradiz diretamente o juramento de localização de Dom Gilberto (`REL-01`) com prova ocular + vestígio físico na aldrava da Sacristia e no punho do hábito.
+## 3. Grafo Acíclico das 3 Charadas Monásticas (DAG) & Escala de 9 Dicas (3 Níveis + Emergencial)
+1. **LACRE 01 (`folder_01_scriptorium`, Inicial):** `DOC-01`, `IMG-01`, `DOC-02` (Regra das 7 Horas Canônicas), `DOC-03` (Livro da Botica com 8 linhas p/ auditoria), `DOC-04` (Salvo-Conduto), `DOC-05` (Missiva Beatriz).
+2. **LACRE 02 (`folder_02_sacristia`) — Charada Alquímica da Botica:**
+   - Exige fazer o cálculo `Estoque Matinal - Assinado vs Peso Aferido` nas 8 linhas de `DOC-03` para achar a única substância branca mortífera com déficit inexplicado de 2 dracmas: **`ARSENICUM`** (aceita `ARSENICUM`, `ARSENICUM ALBUM`, `ARSENICO`, `ARSENICO BRANCO`).
+   - Dicas: N1 (`-50`) sutil → N2 (`-100`) ensina o cálculo linha a linha → N3 Emergencial (`-250`) entrega a resposta.
+3. **LACRE 03 (`folder_03_pericia_vigilia`) — Charada das Sete Horas Canônicas:**
+   - Exige cruzar a ordem litúrgica de `DOC-02` (*Matinas → Prima → Terça → Sexta → Noa → Vésperas → Completas*) com os 7 versos embaralhados de `DOC-08` (*Prece das Horas de Frei Anselmo*) para reordená-los e formar **`VERITAS`**!
+   - Dicas: N1 (`-50`) sutil → N2 (`-100`) aponta a reordenação pela Regra de `DOC-02` → N3 Emergencial (`-250`) entrega a resposta.
+4. **LACRE 04 (`folder_04_cripta_bula`) — Charada Epigráfica dos Cinco Abades:**
+   - Exige cruzar o relato de Irmão Tomás (`REL-02` — *"sob a lápide do Abade que fundiu o Grande Sino e ostenta as chaves de São Pedro"*) com o *Rol Epigráfico* (`DOC-10`) e calcular `1284 + 10 + 4 = 1298` (`1298`, `MCCXCVIII`).
+   - Dicas: N1 (`-50`) sutil → N2 (`-100`) indica somar os dois períodos a partir da Grande Geada de 1284 em `DOC-10` → N3 Emergencial (`-250`) entrega a resposta.
